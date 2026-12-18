@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#182141">
+<title>Only in Queens</title>
+<meta name="description" content="A turn-based RPG across Queens. Follow Brendan and Chumley across Howard Beach, the Jamaica Bay Wildlife Refuge and Broad Channel. Investigate a haunted Stop &amp; Shop on Cross Bay Boulevard.">
+<style>
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:#17203b;color:#fff;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;outline:none;user-select:none;touch-action:none}
+#reader{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(100%);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="screen" role="application" tabindex="0" aria-label="Only in Queens. Use arrows or WASD to choose and walk. Hold Shift to run. Space or Enter to talk and choose. During the opening, Space advances, P pauses and Escape skips. M opens the map, J opens the Journal with Neighbors and the Bestiary, F opens the Bestiary, B opens the bag, C opens character stats and skills, G opens equipment. R opens Rosa and N opens Nicholas after they join. In Equipment or Bag, R cycles through the party. P opens Chumley for XP, food, collars and moves, Escape opens the menu. Tap a party portrait for details. In battle, tap a skill to preview it, then tap again to choose it. You can click or tap to move.">An adventure through Howard Beach, the Jamaica Bay Wildlife Refuge and Broad Channel in Queens. Requires HTML canvas and JavaScript.</canvas>
+<div id="reader" role="status" aria-live="polite"></div>
+<script src="ink.js"></script>
+<script src="sprites.js"></script>
+<script src="enemy-art.js"></script>
+<script src="wildlife.js"></script>
+<script src="neighbors.js"></script>
+<script src="residents.js"></script>
+<script src="borough.js"></script>
+<script src="addabbo.js"></script>
+<script src="channel.js"></script>
+<script src="channel-art.js"></script>
+<script src="tug-art.js"></script>
+<script src="overdraft.js"></script>
+<script src="channel-foes.js"></script>
+<script src="refuge.js"></script>
+<script src="marsh.js"></script>
+<script src="stats.js"></script>
+<script src="conditions.js"></script>
+<script src="equipment.js"></script>
+<script src="gear-art.js"></script>
+<script src="chumley.js"></script>
+<script src="rosa.js"></script>
+<script src="fire.js"></script>
+<script src="market.js"></script>
+<script src="market-art.js"></script>
+<script src="aisle-foes.js"></script>
+<script src="game.js"></script>
+<script src="play.js"></script>
+<script src="streets.js"></script>
+<script src="moves.js"></script>
+<script src="move-art.js"></script>
+<script src="move-view.js"></script>
+<script src="tactics.js"></script>
+<script src="combat.js"></script>
+<script src="party-battle.js"></script>
+<script src="turns.js"></script>
+<script src="tactic-art.js"></script>
+<script src="arena.js"></script>
+<script src="party-art.js"></script>
+<script src="stat-view.js"></script>
+<script src="medicine.js"></script>
+<script src="gear-view.js"></script>
+<script src="bestiary.js"></script>
+<script src="bestiary-view.js"></script>
+<script src="title-art.js"></script>
+<script src="title.js"></script>
+<script src="petco.js"></script>
+<script src="pup-view.js"></script>
+<script src="trail-map.js"></script>
+<script src="home.js"></script>
+<script src="opening-art.js"></script>
+<script src="new-park.js"></script>
+<script src="news.js"></script>
+<script src="opening.js"></script>
+<script src="channel-map.js"></script>
+<script src="transit.js"></script>
+<script src="train-art.js"></script>
+<script src="nicholas.js"></script>
+<script src="ice.js"></script>
+<script src="ui.js"></script>
+<script>init()</script>
+</body>
+</html>

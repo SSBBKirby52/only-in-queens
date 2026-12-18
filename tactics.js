@@ -1,0 +1,138 @@
+'use strict';
+// Each boss changes its pattern once, between actions. The first new
+// move always waits for a fresh command menu so the party can react.
+const phaseData={
+ king:{title:'Double Shift',line:'Lane 13 clocks in for another shift!',tip:'Ice Lock jams the scanner. Guard too!',speed:58,move:'Red Scan'},
+ tug:{title:'Full Steam',line:'The wheelhouse splits wide open!',tip:'Big Bark stops the Ghost Wake!',speed:39,move:'Ghost Wake'},
+ gull:{title:'Extra Cheese',line:'The Slice King ordered a second pie!',tip:'He gets 8 HP and dives faster.',speed:12,move:'Crust Dive'},
+ crab:{title:'Lockdown',line:'The kitchen timer goes off!',tip:'Shell up! Use Lab Spark or Big Bark.',speed:12,move:'Double Pinch'},
+ radio:{title:'Dead Air',line:'Radio Free Queens goes off the air.',tip:'Guard the signal or lose up to 4 SP.',speed:18,move:'Feedback'},
+ train:{title:'Express Service',line:'This train is now running express.',tip:'Express Rush hits both. Guard and Stay!',speed:32,move:'Express Rush'},
+ osprey:{title:'Tailwind',line:'The captain has turned off gravity.',tip:'Airborne! Use Lab Spark or Big Bark.',speed:28,move:'Power Dive'},
+ beacon:{title:'High Beam',line:'The stolen light is fighting back!',tip:'Guard the flash to avoid Daze.',speed:24,move:'Beacon Flash'}
+};
+function makeFoe(kind,slot,beacon=false){
+ const [name,hp,pow,xp,cash]=bestiary[kind],key=beacon?'beacon':kind;
+ const maxHP=beacon?246:slot?partnerHP(hp):hp;
+ return {kind,name,hp:maxHP,max:maxHP,pow,xp,cash,slot,speed:foeSpeed[kind],hit:-10,
+  boss:phaseData[key]?key:null,bigOn:['ball','fare'].includes(kind)?2:0,effects:{}}
+}
+const powerFactor=boss=>boss?1.25:1.2;
+const airborne=(b,f)=>f.kind==='osprey'&&!b.opening&&(f.second?bigMove(b,f):b.turn===2);
+const willSolo=(b,f)=>f.kind==='bass'&&!b.opening&&!b.soloThrough&&living(b).length>1&&!bigMove(b,f);
+const boosted=(b,f)=>f.kind!=='bass'&&b.turn<=b.soloThrough&&living(b).some(e=>e.kind==='bass');
+const noWake=b=>living(b).length>1&&living(b).some(f=>f.kind==='buoy');
+const noWakeHint='No Wake Zone! Focus on the buoy.';
+const electricScale=f=>f.kind==='eel'?.4:1;
+const areaScale=b=>noWake(b)?.3:1;
+const scaledHit=(d,scale)=>max(1,round(d*scale));
+const calling=(b,f)=>f.kind==='goose'&&!b.called&&!b.opening&&living(b).length<3;
+function bossChange(b){
+ const f=living(b).find(e=>e.boss&&!e.second&&e.hp*2<=e.max);
+ if(!f)return false;
+ const data=phaseData[f.boss];
+ f.second=true;f.speed=data.speed;f.specialAt=b.turn+1;
+ f.period=['train','tug','king'].includes(f.boss)?2:3;
+ if(f.kind==='gull')f.hp=min(f.max,f.hp+8);
+ if(f.kind==='osprey')f.tailwind=true;
+ b.phase='shift';b.shiftAt=time;b.acting=f;b.line=data.line;b.note=data.tip;
+ b.next=time+1.95;announce(data.title+'. '+b.line+' '+b.note);
+ chime(f.kind==='train'?[53,60,65,72]:[64,60,53,57],.11);
+ return true
+}
+function callDeputy(b){
+ // Reuse a vacated lane, but never mutate a KO that a queued action
+ // still points to. The deputy acts next round and cannot summon again.
+ let slot=b.foes.findIndex(e=>!e.hp);
+ if(slot<0)slot=b.foes.length;
+ if(slot>=3)return;
+ const guest=makeFoe('goose',slot);
+ guest.name='Deputy Goose';guest.hp=guest.max=round(bestiary.goose[1]*.5);
+ guest.xp=guest.cash=0;guest.arrival=time;
+ guest.bigOn=[0,2,1].find(n=>!living(b).some(e=>e.bigOn===n));
+ b.foes[slot]=guest;b.called=true;b.splitAim=true;b.specialAt=time;b.trick='call';
+ b.line='Civic Goose calls a special meeting!';
+ b.note='Deputy Goose seconded the motion.';
+ chime([55,60,55,67],.08)
+}
+function playSolo(b){
+ b.soloThrough=b.turn+2;b.specialAt=time;b.trick='solo';
+ b.line='Bass Solo cranks the amp to eleven!';
+ b.note='Allies hit 30% harder for 3 rounds.';
+ chime([43,50,55,58,62,67],.07)
+}
+// Never spend a point promised to a slower party member's pending move.
+function siphon(b,who,limit){
+ const nick=who==='Nicholas',rosa=who==='Rosa',r=nick?P.nick:rosa?P.rosa:P,s=nick?b.nickStats:rosa?b.rosaStats:b.stats;
+ const cost=max(0,(nick?b.nickAction:rosa?b.rosaAction:b.pending)?.cost||0);
+ const lost=min(limit,max(0,r.sp-cost));
+ if(!lost)return;
+ if(chance(s.luck)){if(!b.note)b.note='Lucky! Kept your SP.';return}
+ r.sp-=lost;
+ b.note=who+' lost '+lost+' SP!';b.specialAt=time;b.trick='drain'
+}
+function takeSnack(b){
+ if(b.stolen!=null)return;
+ const picks=food.map((_,i)=>i).filter(i=>P.bag[i]>0);
+ if(!picks.length)return;
+ const i=b.stolen=picks[int(0,picks.length-1)];
+ P.bag[i]--;b.note='Stole '+food[i][0]+'! Win it back.';
+ b.specialAt=time;b.trick='theft';chime([74,69,62],.055)
+}
+function onEnemyHit(b,f,aim,big){
+ if(b.opening||!b.lunge)return;
+ const dog=aim==='Chumley',rosa=aim==='Rosa',nick=aim==='Nicholas';
+ if(dog?b.dogGuard||b.dogStay:nick?b.nickGuard:rosa?b.rosaGuard:b.guarding)return;
+ if(f.kind==='waffle'&&(dog?pup().hp:nick?nickUp():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
+ if(f.kind==='squirrel'){takeSnack(b);return}
+ if(dog||!(nick?nickUp():rosa?rosaUp():P.hp))return;
+ if(f.kind==='cobra'&&big)siphon(b,aim,7);
+ if(f.kind==='eel')siphon(b,aim,big?5:3);
+ if(f.kind==='radio'&&f.second&&big)siphon(b,aim,4)
+}
+function expressRush(b,f){
+ // The train runs through both lanes. Guard Dog can intercept the
+ // entire rush. Staying out of its path works while Brendan is up.
+ b.lunge=true;b.specialAt=time;b.trick='express';
+ const hits=[],base=foeDamage(b,f,true);
+ if(P.hp&&(!pup().hp||!b.dogGuard)){
+  let d=max(1,round(base*(1-b.stats.defense/100)*(b.guarding?.2:1)));
+  if(d>=P.hp&&!b.heldOn&&chance(hangOnRate(b.stats))){b.heldOn=true;d=P.hp-1}
+  d=min(d,P.hp);P.hp-=d;b.hurt=time;
+  hits.push('Brendan -'+d)
+ }
+ if(pup().hp&&(!b.dogStay||!hits.length)){
+  const old=pup().hp;hitChumley(b,base*.75);
+  hits.push('Chumley -'+(old-pup().hp))
+ }
+ b.lunge=true;b.line='Express Rush! Stand clear!';b.note=hits.join('   /   ');
+ tone(41,0,.43,.14,'sawtooth',-16);tone(66,.12,.34,.09,'triangle',-14)
+}
+function tacticHint(b){
+ if(b.kind==='king')return 'Ice Lock jams Red Scan in phase two.';
+ if(living(b).some(f=>f.kind==='waffle'))return 'Syrup costs one turn. Guard to block!';
+ if(living(b).some(f=>f.kind==='snow'))return 'Freezer burn! Try fire damage.';
+ if(b.kind==='tug')return b.foes[0].second?'Save Pep to bark over the foghorn!':'Hull blocks 40%. Fire and volts work.';
+ const foes=living(b);
+ if(foes.some(f=>airborne(b,f)))return 'Airborne! Lab Spark and Big Bark hit.';
+ if(foes.some(f=>f.kind==='crab'&&f.second))return 'Shell up! Lab Spark and Big Bark hit.';
+ if(noWake(b))return noWakeHint;
+ if(foes.some(f=>calling(b,f)))return 'A goose can call for backup!';
+ if(foes.some(f=>boosted(b,f)))return 'KO Bass Solo to silence the amp.';
+ if(foes.some(f=>willSolo(b,f)))return 'Bass Solo can power up its allies.';
+ if(foes.some(f=>f.kind==='eel'))return 'Resists volts. Guard against SP loss.';
+ if(b.stolen!=null)return 'Win to recover '+food[b.stolen][0]+'.';
+ return ''
+}
+function tacticMoveHint(b,name,tip){
+ if(name==='Ice Lock'&&scanDue(b))return 'Goes first. Stops Red Scan for all!';
+ if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc'].includes(f.kind)))return 'Fire deals 40% more to ice or greens.';
+ if(b.kind==='tug'){
+  if(name==='Big Bark'&&wakeDue(b))return 'Goes first. Cancels Ghost Wake!';
+  if(physicalSkill(name))return 'Armored hull takes 40% less damage.'
+ }
+ if(noWake(b)&&['Static Storm','Heat Wave','Big Bark','Blizzard'].includes(name))return 'No Wake Zone cuts area damage by 70%.';
+ if(boltSkill(name)&&living(b).some(f=>f.kind==='eel'))return 'Surge Eel takes 60% less electric damage.';
+ if(physicalSkill(name)&&living(b).some(f=>airborne(b,f)))return 'Out of reach! Use Lab Spark or Bark.';
+ return tip
+}

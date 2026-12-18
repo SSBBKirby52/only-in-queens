@@ -1,0 +1,128 @@
+'use strict';
+// Unlock off the existing victory record, including saves made before the
+// trains ran. The same two agents handle map walks and direct interaction.
+const railStops=[
+ {agent:folk.find(n=>n.id==='station'),name:'Howard Beach'},
+ {agent:bcAgent,name:'Broad Channel'}
+];
+const railOpen=()=>won('tug');
+const isStation=n=>railStops.some(stop=>stop.agent===n);
+const ticketPrice=3,rideSeconds=2.8;
+let ticket=null;
+function railHint(agent){
+ if(!railOpen()){
+  if(agent===bcAgent)return 'Noel Rd   /   Service suspended';
+  return bridgeOpen()?'Trains resume after the S.S. Overdraft.':'Coleman Square   /   Meet the conductor'
+ }
+ return 'Ride to '+railStops.find(s=>s.agent!==agent).name+'   /   $'+ticketPrice+' per person'
+}
+function railQuote(agent){
+ const from=railStops.find(s=>s.agent===agent),to=railStops.find(s=>s.agent!==agent);
+ // All human party members travel, including at zero HP.
+ const passengers=['Brendan',...(P.rosa?['Rosa']:[]),...(P.nick?['Nicholas']:[])];
+ return {from,to,passengers,total:passengers.length*ticketPrice,south:agent!==bcAgent}
+}
+function ticketDescription(){
+ const {from,to,total,passengers}=ticket;
+ return 'A train from '+from.name+' to '+to.name+'. '+passengers.join(' and ')+
+  ', $'+ticketPrice+' each. Chumley rides free. Total $'+total+'. You have $'+P.money+'. '+
+  (P.money>=total?'Enter to board. Escape to leave.':'You need $'+(total-P.money)+' more. Leave selected.')
+}
+function offerTrain(agent){
+ if(!railOpen()||!isStation(agent)||dist(P,agent)>43)return;
+ see(agent.id);ticket=railQuote(agent);
+ openUI('fare');announce(ticketDescription())
+}
+function leaveStation(){
+ if(mode!=='fare')return;
+ ticket=null;buttons=[];roam()
+}
+function boardTrain(quote){
+ // Only the displayed ticket can be paid. Repeated taps, old controls
+ // and canceled purchases cannot start another trip.
+ if(mode!=='fare'||!ticket||ticket!==quote)return;
+ const {from,to,total}=ticket;
+ if(!railOpen()||dist(P,from.agent)>43){leaveStation();return}
+ if(railQuote(from.agent).total!==total){offerTrain(from.agent);return}
+ if(P.money<total){sfx('bad');announce(ticketDescription());return}
+ halt();buttons=[];inputList=[];selected=0;mode='ride';sub='';backMode='world';
+ routeX=routeY=null;trail=[];walk=0;
+ P.money-=total;
+ P.x=to.agent.x;P.y=to.agent.y+35;P.face=0;
+ dog={x:P.x-24,y:P.y+2,step:0,face:0};
+ scatterEnemies(3);
+ // Store the fare and the new location together, even if the page
+ // reloads during the crossing. No walking, healing or status ticks.
+ save();
+ ticket.elapsed=0;
+ announce('Paid $'+total+'. Next stop, '+to.name+'. Press Enter to skip the ride.');
+ chime([71,66],.19);
+ if(titleMotion.matches)finishRide()
+}
+function rideTick(dt){
+ ticket.elapsed+=dt;
+ if(ticket.elapsed>=rideSeconds)finishRide()
+}
+function finishRide(){
+ if(mode!=='ride'||!ticket)return;
+ const {to,total}=ticket;
+ ticket=null;buttons=[];roam();
+ chime([62,69,74],.105);notify(to.name+'   /   Paid $'+total+'   /   $'+P.money+' left')
+}
+function railMarker(x,y){
+ const v=y-11+(titleMotion.matches?0:round(sin(time*3)));
+ poly(INK,x-5,v+7,x+5,v+7,x,v+15);
+ poly(MINT,x-3,v+8,x+3,v+8,x,v+13);
+ oval(x,v,11,11,INK);oval(x,v,10,10,MINT);oval(x,v,8,8,'#2358c7');
+ mid('A',x,v-3,MILK,1,1)
+}
+function fareView(){
+ const q=ticket,{from,to,total,passengers}=q;
+ const {x,y,w,h}=modal('     From '+from.name,350,288);
+ const l=x+12,r=x+w-12,span=w-24,cx=x+round(w/2);
+ oval(x+21,y+15,9,9,'#2863d1');mid('A',x+21,y+12,MILK,1,1);
+ const top=y+30,sceneH=h-154;
+ frame(l-1,top-1,span+2,sceneH+2,INK,INK);
+ railScene(l,top,span,sceneH,q,false);
+ const a=top+sceneH;
+ mid('To '+to.name,cx,a+8,MILK,2,1);
+ const names=[...passengers,'Chumley'];
+ const stride=floor(span/names.length);
+ names.forEach((name,i)=>{
+  const midX=l+round((i+.5)*stride),dog=name==='Chumley';
+  if(i)box(l+i*stride,a+32,1,21,EDGE);
+  mid(name,midX,a+33,FADE,1,measure(name,1,1)<stride-3?1:0);
+  mid(dog?'Free':'$'+ticketPrice,midX,a+45,dog?MINT:MILK,1,1)
+ });
+ for(let i=0;i<span-1;i+=5)box(l+i,a+61,3,1,'#596283');
+ const canPay=P.money>=total;
+ label('Fare  $'+total,l,a+70,GOLD,1,1);
+ label('Cash  $'+P.money,r,a+70,canPay?MINT:ROSE,1,1,'right');
+ const by=y+h-38;
+ if(canPay){
+  simpleList([['Ride for $'+total,()=>boardTrain(q)],['Leave',leaveStation]],l,by,span,27,4,2)
+ }else{
+  const half=floor((span-4)/2);
+  cut(l,by,half,27,'#3e2c49',3);
+  mid('Need $'+(total-P.money)+' more',l+floor(half/2),by+10,ROSE,1,1);
+  simpleList([['Leave',leaveStation]],l+half+4,by,span-half-4,27)
+ }
+}
+function rideView(){
+ const q=ticket,progress=clamp(q.elapsed/rideSeconds,0,1);
+ railScene(0,0,W,H,q,true);
+ const w=min(W-18,318),x=round((W-w)/2),cy=round(W/2);
+ panel(x,9,w,40);
+ oval(x+19,28,10,10,'#2863d1');mid('A',x+19,25,MILK,1,1);
+ const a=x+39,b=x+w-15;
+ label(q.from.name,a-3,18,FADE,1,1);
+ label(q.to.name,b+3,18,GOLD,1,1,'right');
+ box(a,33,b-a,3,EDGE);box(a,33,(b-a)*progress,3,MINT);
+ oval(a,34,4,4,MINT);oval(b,34,4,4,GOLD);oval(b,34,2,2,NAVY);
+ const u=round(a+(b-a)*progress);
+ oval(u,34,5,5,INK);oval(u,34,4,4,MILK);oval(u,34,2,2,'#2964d5');
+ const text='Next stop   '+q.to.name;
+ cut(cy-floor(measure(text,1,1)/2)-9,H-61,measure(text,1,1)+18,19,'#10152ee8',4);
+ mid(text,cy,H-55,MILK,1,1);
+ inputList=[finishRide];cols=1;choice('Skip ride',cy-44,H-35,88,25,0,finishRide,true)
+}
