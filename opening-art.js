@@ -121,16 +121,31 @@ function livingRoom(t,l,r,top,bottom,news){
   box(26,59,47,24,'#3c406e');oval(50,71,12,12,'#54729d');pawPrint(50,71,GOLD)
  }
  for(let y=60;y<86;y+=3)box(27,y,45,1,'#12193736');
- // Sneakers by the door.
- for(let x of [242,255]){
-  cut(x-3,141,10,13,INK);box(x-2,143,7,7,'#345693');cut(x-8,149,15,7,INK);
-  box(x-7,151,12,3,MILK);box(x-1,145,4,1,MILK);box(x-1,147,4,1,MILK)
+ // Shoes lined up by the door (no-shoes house).
+ const doorShoes=(x,y,c)=>{
+  for(const a of [x,x+13]){
+   cut(a-3,y,10,13,INK);box(a-2,y+2,7,7,c);cut(a-8,y+8,15,7,INK);
+   box(a-7,y+10,12,3,MILK);box(a-1,y+4,4,1,MILK);box(a-1,y+6,4,1,MILK)
+  }
+ };
+ const guests=!news?[['nick',P.nick,'#2479b7'],['rosa',P.rosa,'#6952a4']].filter(g=>g[1]):[];
+ if(guests.length===2)doorShoes(248,121,worn('foot',P.nick?.gear)?.colors[1]||'#2479b7');
+ if(guests.length>=1){
+  const [,member,fallback]=guests.at(-1);
+  doorShoes(246,guests.length===2?132:129,worn('foot',member?.gear)?.colors[1]||fallback)
  }
- oval(123,140,20,4,'#6125388c');at(122,139,()=>{g.scale(2,2);person(0,0,'hero',news?3:0,0,mod(t,4.7)<.13,false,{})});
+ doorShoes(242,guests.length===2?143:141,(!news&&worn('foot')?.colors[1])||'#345693');
+ const heroX=!news&&P.nick&&P.rosa?132:122;
+ oval(heroX+1,140,20,4,'#6125388c');at(heroX,139,()=>{g.scale(2,2);person(0,0,'hero',news?3:0,0,mod(t,4.7)<.13,false,{socks:true})});
  oval(180,110,21,4,'#20304b6b');at(181,110,()=>{g.scale(2,2);puppy(0,0,news?3:0,sin(t*2.2)>.5?1:0,news?null:wornCollar())});
  if(!news&&P.rosa){
-  oval(222,141,18,4,'#6125388c');
-  at(222,140,()=>{g.scale(2,2);person(0,0,'rosa',0,0,mod(t+1.6,4.9)<.14,false,{})})
+  oval(217,141,18,4,'#6125388c');
+  at(216,140,()=>{g.scale(2,2);person(0,0,'rosa',0,0,mod(t+1.6,4.9)<.14,false,{socks:true})})
+ }
+ if(!news&&P.nick){
+  const nx=P.rosa?88:216,ny=P.rosa?143:140;
+  oval(nx+1,ny+1,18,4,'#6125388c');
+  at(nx,ny,()=>{g.scale(2,2);person(0,0,'nick',0,0,mod(t+2.4,4.4)<.14,false,{socks:true})})
  }
  if(news){cut(199,52,17,17,INK);cut(200,53,15,15,GOLD);mid('!',208,57,INK,1,1);poly(GOLD,200,65,204,67,199,72)}
  else if(sin(t*1.7)>.3)icon('heart',199,62+round(2*sin(t*3)));

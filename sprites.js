@@ -93,11 +93,23 @@ function heroGlasses(profile,far,blink,frames=false){
   dot(0,-22,INK);
  }
 }
+// Indoor socks for a no-shoes house, matched to each party member.
+function sockFoot(who,profile,far,d){
+ const pal={
+  k:INK,w:'#fff8e6',s:'#cfd7ea',
+  c:who==='rosa'?'#8c4fb8':who==='nick'?'#26a9d8':'#3874d6',
+  t:who==='rosa'?'#d4b5ea':who==='nick'?'#a6e5f7':'#a9c1e2'
+ };
+ if(!profile&&d<0)g.scale(-1,1);
+ if(far)bitmap(-3,-4,'kwwwwk kcccck kswwsk kssssk .kkkk.',pal);
+ else if(profile)bitmap(-3,-4,'kwwwwk.. kcccckk. kswwwttk ksswwttk .kkkkkk.',pal);
+ else bitmap(-3,-4,'kwwwwk. kcccck. kswwttk ksswttk .kkkkk.',pal)
+}
 function person(x,y,who='hero',dir=0,step=0,blink=false,small=false,gear=P.gear,kick=0){
  let frost=who==='nick',artist=who==='rosa',main=who==='hero'||artist||frost,cook=who==='chef',girl=artist||['librarian','kid','pilot'].includes(who), suit=who==='host',cap=who==='conductor'||who==='ranger',rev=dir===3,profile=dir===1||rev,far=dir===2,shift=step===0?0:1;
  let outfit=({chef:5,librarian:4,kid:2,neighbor:1,conductor:0,ranger:3,pilot:5,host:4,clerk:3})[who]||0;
  let col={...cloth,...jackets[outfit]}, skin={...hair};
- const shoe=main&&worn('foot',gear),coat=main&&worn('body',gear),head=main&&worn('head',gear);
+ const socks=main&&gear?.socks,shoe=main&&!socks&&worn('foot',gear),coat=main&&worn('body',gear),head=main&&worn('head',gear);
  if(frost){Object.assign(col,{p:'#123761',b:'#2479b7',l:'#8cebff',z:'#182f55'});Object.assign(skin,{s:'#242342',m:'#283b69',l:'#4477a3',o:'#a2e4ef',f:'#cc8558',h:'#eeb078',d:'#905349',a:'#71313f'})}
  if(artist){Object.assign(col,{p:'#342456',b:'#6952a4',l:'#c39beb',z:'#ab2944'});Object.assign(skin,{s:'#672439',m:'#b4373b',l:'#ef633a',o:'#ffb04c',f:'#e39262',h:'#ffbf86',d:'#af5545'})}
  if(coat){
@@ -128,7 +140,9 @@ function person(x,y,who='hero',dir=0,step=0,blink=false,small=false,gear=P.gear,
   continue
  }
  at(a,-lift,()=>{
-  if(shoe){
+  if(socks){
+   bitmap(-3,-9,'kmmmmk kjmmjk kjmjjk kjjjjk kjjjjk',col);sockFoot(who,profile,far,d)
+  }else if(shoe){
    bitmap(-3,-9,'kmmmmk kjmmjk kjmjjk kjjjjk',col);gearShoe(shoe,profile,far,d)
   }else bitmap(-3,-9,'kmmmmk kjmmjk kjmjjk kjjjjk knnnnk kzzzzk kzwzwk kzzwwwk kwwwwwk .kkkkk.',col)
  })}
