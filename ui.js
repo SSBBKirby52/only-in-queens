@@ -176,7 +176,8 @@ function overlay(){
  else if(mode==='stats')statsView();
  else if(mode==='pup')pupView();
  else if(mode==='menu'){
- let {x,y,w,h}=modal(GAME_NAME,310,253);
+ const cur=currentChapter();
+ let {x,y,w,h}=modal(GAME_NAME+'   /   Ch. '+cur.number,310,253);
  const row=floor((h-134)/4);
  const soundX=x+w-46;
  if(button(soundX-13,y+3,26,24,soundToggle,'Sound (V)'))cut(soundX-10,y+6,20,17,EDGE);
@@ -187,7 +188,7 @@ function overlay(){
  simpleList([
   ['Map',()=>openUI('map')],['Bag',()=>openUI('bag')],['Equipment',()=>openGear()],
   ['Journal',()=>openUI('journal')],['Stats',()=>openUI('stats')],['How to play',()=>openUI('help')],
-  ['Resume',roam],[inMarket()||objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?'Island map':'Go to goal'):inRefuge()?'Go to goal':P.done?'Replay scene':'Go to goal',()=>{if(inMarket())return visitShopPoint(storeGoal()[1]);if(objective()[1]==='market')return visitStop(marketDoor);if(inChannel()){const i=channelGoal()[1];if(i<0)openUI('map');else visitChannel(i)}else if(inRefuge())visitTrail(refugeGoal()[1]);else if(P.done)finale();else goToMap(objective()[1])}],['Title screen',showTitle]
+  ['Resume',roam],[inMarket()?(won('king')?'Replay scene':'Go to goal'):objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?(won('tug')?'Replay scene':'Island map'):'Go to goal'):inRefuge()?'Go to goal':P.done?'Replay scene':'Go to goal',()=>{if(inMarket()){if(won('king'))showChapterEnd(3);else visitShopPoint(storeGoal()[1]);return}if(objective()[1]==='market')return visitStop(marketDoor);if(inChannel()){const i=channelGoal()[1];if(i<0){if(won('tug'))showChapterEnd(2);else openUI('map')}else visitChannel(i)}else if(inRefuge())visitTrail(refugeGoal()[1]);else if(P.done)finale();else goToMap(objective()[1])}],['Title screen',showTitle]
  ],x+12,y+111,w-24,row-3,3,3);
  const pupWidth=floor((w-30)/3),lastY=y+111+row*3;
  if(P.nick){
@@ -232,25 +233,85 @@ function overlay(){
  paragraph(restartWarning,x+13,y+39,w-26,MILK,13);
  simpleList([['Cancel',closeUI],['Start over',beginChapter]],x+13,y+84,w-26,23,4,2)
  }else if(mode==='neighbors')neighborView();
- else if(mode==='journal'){
- if(inMarket()){storeJournal();return}
- if(inChannel()){channelJournal();return}
- if(inRefuge()){trailJournal();return}
- const count=streetWins(),pct=chapterPercent();
- let {x,y,w,h}=modal('Journal     '+pct+'% complete',317,224);
- label('Chapter '+chapter.number+' / '+chapter.area,x+13,y+35,ICE,1,1);
- for(let [i,[place,id]] of [['New Park Pizza','gull'],['Vetro','crab'],['Charles Memorial Park','radio'],['Howard Beach - JFK Airport','train']].entries()){
- let a=y+i*14+50;frame(x+14,a,7,7,FADE,NAVY);if(won(id))box(x+16,a+2,3,3,MINT);
- label(place,x+27,a,won(id)?MINT:MILK);label(id===chapter.boss&&railOpen()?'Open':won(id)?'Clear':id===chapter.boss?'Boss '+chapter.number:'Note '+(i+1),x+w-13,a,won(id)?MINT:GOLD,1,0,'right')
+ else if(mode==='journal')journalView();else inventory()
+}
+let journalTab=1;
+function setJournalTab(n){
+ journalTab=clamp(n,1,3);selected=0;inputList=[];buttons=[];sfx('tap');
+ const ch=chapters[journalTab-1];
+ announce('Chapter '+ch.number+'. '+ch.title+'. '+(chapterUnlocked(journalTab)?chapterPercent(journalTab)+' percent complete.':'Locked.'))
+}
+function journalView(){
+ const n=journalTab,ch=chapters[n-1],open=chapterUnlocked(n),pct=open?chapterPercent(n):0;
+ const {x,y,w,h}=modal(open?'Journal   /   '+pct+'% complete':'Journal   /   Locked',326,244);
+ const tight=h<234,ty=y+30,th=tight?16:19,tw=floor((w-24+3)/3);
+ for(let i=1;i<=3;i++){
+  const bx=x+12+(i-1)*tw,on=n===i,avail=chapterUnlocked(i),done=chapterCleared(i);
+  const hot=button(bx,ty,tw-3,th,()=>setJournalTab(i),'Chapter '+i);
+  cut(bx,ty,tw-3,th,on?'#255f78':hot?EDGE:avail?'#313e63':'#252c4a',2);
+  if(on)box(bx+2,ty+th-2,tw-7,2,done?MINT:ICE);
+  const tag='Ch. '+i+(done?' *':'');
+  mid(tag,bx+floor((tw-3)/2),ty+floor((th-7)/2),on?MILK:done?MINT:avail?FADE:'#6e7a9c',1,1)
  }
- box(x+13,y+107,w-26,1,EDGE);label('Around the neighborhood',x+13,y+115,ICE,1,1);
- label('Street wins',x+14,y+131);label(min(count,streetGoal)+'/'+streetGoal+'    Bonus '+max(0,count-streetGoal)+'/'+(townPatrols-streetGoal),x+w-14,y+131,GOLD,1,1,'right');
- label('Subway tokens',x+14,y+145);label(P.tokens.length+' / 8',x+w-14,y+145,GOLD,1,1,'right');
- label(P.read?'Learned Rewind':'Visit the library',x+14,y+159,P.read?MINT:MILK);
- label(told('reward')?'Golden Paw':'Return 8 tokens',x+w-14,y+159,told('reward')?MINT:MILK,1,0,'right');
- mid(pct===100?'100%   Howard Beach Hall of Fame!':told('bestdog')?'Best Dog   /   Wedding complete':told('tie')?"Deliver the tie to Russo's On The Bay":'Wedding   /   Meet Gia at St. Helen',W/2,y+176,GOLD,1,W<290?0:1);
- simpleList([['Map',()=>openUI('map')],['Neighbors',()=>openUI('neighbors')],['Bestiary',openBestiary],['Close',closeUI]],x+12,y+191,w-24,22,3,4)
- }else inventory()
+ const top=ty+th+5,by=y+h-30,step=tight?12:14,l=x+13,r=x+w-13;
+ function checkRow(idx,name,done,tag){
+  const a=top+13+idx*step;
+  frame(l+1,a,7,7,FADE,NAVY);if(done)box(l+3,a+2,3,3,MINT);
+  label(name,l+14,a,done?MINT:MILK);
+  label(tag,r,a,done?MINT:GOLD,1,0,'right')
+ }
+ if(!open){
+  const cy=round((top+by)/2);
+  mid('Chapter '+ch.number+'   /   '+ch.area,W/2,cy-18,GOLD,1,1);
+  mid(n===2?'Defeat The Phantom A in Chapter 1':'Defeat S.S. Overdraft in Chapter 2',W/2,cy-2,MILK);
+  mid(n===2?'to cross Addabbo Bridge.':'to unlock Stop & Shop.',W/2,cy+11,FADE);
+  simpleList([['Map',()=>openUI('map')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,3);
+  return
+ }
+ if(n===1){
+  label('Chapter 1 / Howard Beach',l,top,ICE,1,1);
+  for(const [i,[place,id]] of [['New Park Pizza','gull'],['Vetro','crab'],['Charles Memorial Park','radio'],['Howard Beach - JFK Airport','train']].entries()){
+   checkRow(i,place,won(id),id==='train'&&railOpen()?'Open':won(id)?'Clear':id==='train'?'Boss 1':'Note '+(i+1))
+  }
+  const div=top+15+4*step;
+  box(l,div,w-26,1,EDGE);
+  const count=streetWins();
+  label('Street wins',l+1,div+5);label(min(count,streetGoal)+'/'+streetGoal+'   Bonus '+max(0,count-streetGoal)+'/'+(townPatrols-streetGoal),r,div+5,GOLD,1,1,'right');
+  label('Subway tokens',l+1,div+5+step);label(P.tokens.length+' / 8',r,div+5+step,GOLD,1,1,'right');
+  label(P.read?'Learned Rewind':'Visit the library',l+1,div+5+2*step,P.read?MINT:MILK);
+  label(told('reward')?'Golden Paw':'Return 8 tokens',r,div+5+2*step,told('reward')?MINT:MILK,1,0,'right');
+  mid(pct===100?'100%   Howard Beach Hall of Fame!':told('bestdog')?'Best Dog   /   Wedding complete':told('tie')?"Deliver the tie to Russo's On The Bay":'Wedding   /   Meet Gia at St. Helen',W/2,by-13,GOLD,1,W<290?0:1);
+  simpleList([['Map',()=>openUI('map')],['Neighbors',()=>openUI('neighbors')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
+ }else if(n===2){
+  const head='Chapter 2 / Jamaica Bay & Broad Channel';
+  label(head,l,top,ICE,1,measure(head,1,1)<=w-26?1:0);
+  checkRow(0,'Visitor Center',told('fern'),told('fern')?'Clear':'Refuge');
+  checkRow(1,'Captain Osprey',won('osprey'),won('osprey')?'Note 4':'Mini-boss');
+  checkRow(2,'Shad Creek   /   Rosa',!!P.rosa,P.rosa?'Joined':'Pier');
+  checkRow(3,'S.S. Overdraft',won('tug'),won('tug')?'Note 5':'Boss 2');
+  const div=top+15+4*step;
+  box(l,div,w-26,1,EDGE);
+  label('Refuge patrols',l+1,div+5);label(trailWins()+' / '+refugePatrols.length,r,div+5,GOLD,1,1,'right');
+  label('Island patrols',l+1,div+5+step);label(channelWins()+' / '+channelPatrols.length,r,div+5+step,GOLD,1,1,'right');
+  label('Neighbors  '+channelFolk.filter(f=>told(f.id)).length+'/'+channelFolk.length,l+1,div+5+2*step,MILK);
+  label('A train  '+(railOpen()?'Open':'Suspended'),r,div+5+2*step,railOpen()?MINT:GOLD,1,0,'right');
+  const note=won('tug')?'Chapter 2 complete!   First Mate Collar':inRefuge()?refugeGoal()[0]:channelGoal()[0];
+  mid(note,W/2,by-13,won('tug')?MINT:GOLD,1,measure(note,1,1)<=w-20?1:0);
+  simpleList([['Map',()=>openUI('map')],['Neighbors',()=>openUI('neighbors')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
+ }else{
+  label('Chapter 3 / Stop & Shop',l,top,ICE,1,1);
+  checkRow(0,'Officer Marino',!!P.shopKey,P.shopKey?'Store key':'Howard Beach');
+  checkRow(1,'Walk-in Freezer',!!P.nick,P.nick?'Nicholas':'Find voice');
+  checkRow(2,'The Clopen King',won('king'),won('king')?'Note 6':'Boss 3');
+  const div=top+18+3*step;
+  box(l,div,w-26,1,EDGE);
+  label('Store patrols',l+1,div+8);label(marketClears()+' / '+shopPatrols.length,r,div+8,GOLD,1,1,'right');
+  label('Lunch bags',l+1,div+10+step);label((Number(!!P.staffCache)+Number(!!P.bakery))+' / 2',r,div+10+step,GOLD,1,1,'right');
+  const goalText=won('king')?'Chapter 3 complete!   Sixth note found':inMarket()?storeGoal()[0]:'Enter Stop & Shop (Howard Beach 13)';
+  mid(goalText,W/2,by-13,won('king')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
+  const act=won('king')?['Replay',()=>showChapterEnd(3)]:['Go to goal',()=>{if(inMarket())visitShopPoint(storeGoal()[1]);else if(!inRefuge()&&!inChannel())visitStop(marketDoor);else openUI('map')}];
+  simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
+ }
 }
 // The two bag tabs, deli and pharmacy share their item layout in medicine.js.
 function neighborLabel(n){return n.name+' at '+n.place+(told(n.id)?'. Met.':'. New.')}
@@ -393,35 +454,75 @@ function mapView(){
  const hint=mapStops[selected]===marketDoor?marketHint():isStation(mapStops[selected])?railHint(mapStops[selected]):mapStops[selected]===brendanHome?'Rest on 89th St to heal everyone.':mapStops[selected]===bridgeOfficer?crossingHint():inRefuge()?'Choose a Howard Beach stop.':objective()[0];
  mid(hint,W/2,ty+15,GOLD,1,measure(hint,1,1)<w-14?1:0)
 }
-function continueEnd(){if(time<lock)return;P.ending=false;roam();save()}
+function continueEnd(){
+ if(time<lock)return;
+ const finished=endChapter;
+ P.ending=false;roam();save();
+ if(finished===1)notify('Chapter 2   /   Jamaica Bay & Broad Channel');
+ else if(finished===2&&P.shopKey)notify('Chapter 3   /   Stop & Shop');
+ else if(finished===3)notify('Chapter 3 complete!   Sixth note recovered!')
+}
 function endView(){
- for(let j=0;j<65;j++)box(0,H*j/65,W,Math.ceil(H/65)+1,'rgb('+round(47+j*3.7)+','+round(47+j*1.9)+','+round(115+j*1.2)+')');
+ const ch=chapters[endChapter-1]||chapters[0],t=titleMotion.matches?0:time;
  let x=round(W/2),h=round(H*.65),r=min(44,round(H*.127));
- oval(x,h-15,r,r,'#ffe49a');
- for(let i=0;i<32;i++){let a=(i*i*67+35)%W,y=i*47%floor(h*.72);if(sin(time+i)>.44)shine(a,y,'#fffec4',1)}
- for(let i=0;i<W;i+=6){let dy=round(6+sin(i*.12)*4+cos(i*.58)*6);box(i,h-dy,6,dy+3,'#754874')}
- box(0,h,W,H-h,'#514176');for(let i=0;i<275;i++){
- let y=h+mod(i*19,round(H*.24)),a=mod(i*i*53+time*5,W);box(a,y,4+i%14,1,abs(a-x)<(y-h+25)*.7?'#f3a783':'#766192')
+ if(ch.number===2){
+  ghostBay(W,H,t,'dawn',.5,H);
+  box(0,h+43,W,H-h,'#262140');
+  for(let i=0;i<W;i+=19){box(i,h+43,18,1,'#dfa67e');box(i+4,h+44,2,2,'#6b4560')}
+  if(P.rosa){
+   person(x-22,h+42,'rosa',2,0,false,false,P.rosa.gear);
+   person(x,h+42,'hero',2);puppy(x+20,h+42,2)
+  }else{person(x-7,h+42,'hero',2);puppy(x+13,h+42,2)}
+ }else if(ch.number===3){
+  for(let j=0;j<65;j++)box(0,H*j/65,W,Math.ceil(H/65)+1,'rgb('+round(18+j*.8)+','+(22+round(j*1.1))+','+round(60+j*1.4)+')');
+  oval(x,h-18,round(r*.72),round(r*.72),'#dff8ff');oval(x-2,h-20,round(r*.64),round(r*.64),MILK);
+  for(let i=0;i<54;i++){let a=(i*i*67+35)%W,y=i*47%floor(h*.76);if(sin(t*1.6+i)>.3)shine(a,y,i%3?MILK:ICE,1);else dot(a,y,'#8ca0d8')}
+  for(let i=0;i<W;i+=12){
+   let dy=10+mod(i*13,22);box(i,h-dy,11,dy+3,'#1a2044');
+   for(let j=h-dy+3;j<h-2;j+=5)if((i+j)%3)box(i+3,j,3,2,GOLD)
+  }
+  box(0,h,W,H-h,'#182754');
+  for(let i=0;i<220;i++){
+   let y=h+mod(i*19,round(H*.24)),a=mod(i*i*53+t*4,W);
+   box(a,y,4+i%14,1,abs(a-x)<(y-h+24)*.65?'#bfeefb':'#36528c')
+  }
+  box(0,h+43,W,H-h,'#202242');
+  for(let i=0;i<W;i+=19){box(i,h+43,18,1,'#7d92bf');box(i+4,h+44,2,2,'#46537a')}
+  const group=[...(P.rosa?['rosa']:[]),'hero','pup',...(P.nick?['nick']:[])];
+  const gap=21,start=x-round((group.length-1)*gap/2);
+  group.forEach((who,i)=>{
+   const px=start+i*gap;
+   if(who==='pup')puppy(px,h+42,2);
+   else person(px,h+42,who,2,0,false,false,who==='rosa'?P.rosa.gear:who==='nick'?P.nick.gear:P.gear)
+  })
+ }else{
+  for(let j=0;j<65;j++)box(0,H*j/65,W,Math.ceil(H/65)+1,'rgb('+round(47+j*3.7)+','+round(47+j*1.9)+','+round(115+j*1.2)+')');
+  oval(x,h-15,r,r,'#ffe49a');
+  for(let i=0;i<32;i++){let a=(i*i*67+35)%W,y=i*47%floor(h*.72);if(sin(t+i)>.44)shine(a,y,'#fffec4',1)}
+  for(let i=0;i<W;i+=6){let dy=round(6+sin(i*.12)*4+cos(i*.58)*6);box(i,h-dy,6,dy+3,'#754874')}
+  box(0,h,W,H-h,'#514176');for(let i=0;i<275;i++){
+   let y=h+mod(i*19,round(H*.24)),a=mod(i*i*53+t*5,W);box(a,y,4+i%14,1,abs(a-x)<(y-h+25)*.7?'#f3a783':'#766192')
+  }
+  box(0,h+43,W,H-h,'#24213e');for(let i=0;i<W;i+=19){box(i,h+43,18,1,'#986279');box(i+4,h+44,2,2,'#633f63')}
+  person(x-7,h+42,'hero',2);puppy(x+13,h+42,2)
  }
- box(0,h+43,W,H-h,'#24213e');for(let i=0;i<W;i+=19){box(i,h+43,18,1,'#986279');box(i+4,h+44,2,2,'#633f63')}
- person(x-7,h+42,'hero',2);puppy(x+13,h+42,2);
- mid(chapter.area,x,h-111,INK,2,1);mid(chapter.area,x,h-113,MILK,2,1);
- mid('Chapter '+chapter.number+' complete',x,h-90,GOLD,1,1);
- mid(chapterTeaser,x,h-65,INK);mid(chapterTeaser,x,h-66,MILK);
- if(bridgeOpen()){
-  const notice='Wildlife Refuge open!   Map stop 11';
-  const half=round(measure(notice,1,1)/2)+8;
-  cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,GOLD,1,1)
- }
- choice('Keep exploring',x-74,H-32,148,22,0,continueEnd,true);inputList=[continueEnd]
+ mid(ch.area,x,h-111,INK,2,1);mid(ch.area,x,h-113,MILK,2,1);
+ mid('Chapter '+ch.number+' complete',x,h-90,GOLD,1,1);
+ mid(ch.teaser,x,h-65,INK);mid(ch.teaser,x,h-66,MILK);
+ const notice=ch.unlock,bold=measure(notice,1,1)<W-28?1:0;
+ const half=round(measure(notice,1,bold)/2)+8;
+ cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,ch.number===3?MINT:GOLD,1,bold);
+ const btn=ch.number===1&&!won('tug')?'Begin Chapter 2':ch.number===2&&!won('king')?'Begin Chapter 3':'Keep exploring';
+ choice(btn,x-76,H-32,152,22,0,continueEnd,true);inputList=[continueEnd]
 }
 function resetGame(){
- let was=P.mute;P=JSON.parse(JSON.stringify(fresh));P.mute=was;dog={x:P.x-24,y:P.y+2,face:0,step:0};walk=0;trail=[];prepareStreets();roam();chime([62,64,67,72])
+ let was=P.mute;P=JSON.parse(JSON.stringify(fresh));P.mute=was;dog={x:P.x-24,y:P.y+2,face:0,step:0};walk=0;trail=[];prepareStreets();roam();notify('Chapter 1   /   Howard Beach');chime([62,64,67,72])
 }
 const arrows=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'];
 function navMenu(k){
  let n=inputList.length;if(n<2)return;
  let off=({arrowup:-cols,w:-cols,arrowdown:cols,s:cols,a:-1,arrowleft:-1,d:1,arrowright:1})[k];
+ if(mode==='journal'&&abs(off)===cols){setJournalTab(mod(journalTab-1+Math.sign(off),3)+1);return}
  if(mode==='home')selected=mod(selected+Math.sign(off),n);
  else if(mode==='battle'&&(movePicking(battle)||sub==='aim')&&abs(off)===cols)selected=selected>=cols?selected-cols:min(n-1,selected+cols);
  else if(mode==='battle'&&n===3&&abs(off)===2)selected=selected===2?0:2;
@@ -470,7 +571,7 @@ function navMenu(k){
 window.addEventListener('keydown',ev=>{
  let k=ev.key.toLowerCase();
  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
- if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','x','z'].includes(k))return;
+ if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','x','z','1','2','3'].includes(k))return;
  ev.preventDefault();if(ev.repeat)return;
  audioStart();focusMouse=false;hoverX=hoverY=-1;
  if(k==='v'){soundToggle();return}
@@ -491,6 +592,7 @@ window.addEventListener('keydown',ev=>{
  if(mode==='talk'){if([' ','enter','e','z'].includes(k))advance();return}
  if(mode==='win'||mode==='lose'){if([' ','enter','e','z'].includes(k))finishBattle();return}
  if(mode==='end'){if([' ','enter','e','z'].includes(k))continueEnd();return}
+ if(mode==='journal'&&['1','2','3'].includes(k)){setJournalTab(+k);return}
  if(k==='n'&&P.nick){
   if(mode==='nick')closeUI();
   else if(mode==='world'||mode==='menu')openNick();

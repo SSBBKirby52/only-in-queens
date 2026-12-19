@@ -95,6 +95,7 @@ function openUI(name){
  if(mode==='world')halt();if(name!=='neighbors')backMode=mode;
  mode=name;sub='';selected=0;inputList=[];buttons=[];toastTime=0;sfx('select');
  if(name==='bag')bagRosa=false;
+ if(name==='journal')journalTab=inMarket()?3:inRefuge()||inChannel()?2:currentChapter().number;
  if(name==='map'){
   channelMapOpen=inChannel();trailMapOpen=inRefuge();
   const stop=objective()[1];

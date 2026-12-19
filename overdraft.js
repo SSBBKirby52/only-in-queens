@@ -26,11 +26,11 @@ function releaseTug(){
   "The bell plays a fifth note. Chumley answers with one short bark. Every boat in the marina toots back.",
   "A little blue collar washes up at your feet. The tag reads FIRST MATE. Chumley immediately delegates all duties to you.",
   "Lou's voice booms across the bay. The A train to Howard Beach is back! Find me at stop 2 on your map. Three dollars a person. Chumley, put your wallet away."
- ],visitTug)
+ ],()=>showChapterEnd(2))
 }
 function harborView(){
  const clear=won('tug'),t=titleMotion.matches?0:time;
- const {x,y,w,h}=modal(clear?'Broad Channel   /   Clear!':'South Pier   /   Boss 2',384,286);
+ const {x,y,w,h}=modal(clear?'Chapter 2   /   Clear!':'South Pier   /   Boss 2',384,286);
  const left=x+10,top=y+31,span=w-20,rise=h-120;
  frame(left,top,span,rise,INK,INK,2);
  crop(left+2,top+2,span-4,rise-4,()=>at(left,top,()=>{

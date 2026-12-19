@@ -434,7 +434,9 @@ function victory(){
  if(b.levelUp)levelRecovery(P,hpMax(),spMax());
  else if(!P.hp)P.hp=1; // A companion finished the battle.
  if(b.kind==='tug'&&!pup().owned.includes('mate'))pup().owned.push('mate');
- if(b.kind===chapter.boss){P.done=true;P.ending=true}
+ if(b.kind===chapter.boss){P.done=true;P.ending=1}
+ if(b.kind==='tug')P.ending=2;
+ if(b.kind==='king')P.ending=3;
  if(bonusFood[b.kind]!==undefined)P.bag[bonusFood[b.kind]]++;
  save();if(b.instant){chime([67,72,76,84],.055);tone(91,.22,.16,.14,'triangle')}else sfx('win');
  const hero='Brendan gained '+b.xp+' XP.'+(b.levelUp?' Level '+level()+'! '+statGains(oldLv).join('. ')+'.':'');
@@ -467,6 +469,15 @@ function finishBattle(){
  if(b.trip)go(b.trip.x,b.trip.y,b.trip.who)
  }
 }
+let endChapter=1;
+function showChapterEnd(num){
+ const ch=chapters[num-1]||chapters[0];
+ endChapter=ch.number;mode='end';
+ chime(num===3?[64,67,72,76,79,84,88]:num===2?[62,66,69,74,78,81]:[64,67,72,79,74,76,72],.2);
+ tone(num===3?88:84,1.95,1,.1,'sine');
+ announce(ch.title+'. Chapter '+ch.number+' complete. '+ch.teaser+' '+ch.unlock);
+ lock=time+.35;save()
+}
 function finale(){
  talk('The conductor',[
  "A whole train of empty seats. Just one little ticket on the floor, punched all the way around the edge.",
@@ -474,11 +485,7 @@ function finale(){
  "Chumley trots up to the doors. For a second, it looks like he's about to get on.",
  "Then he turns around, sits down on your sneaker and looks up at you.",
  "\"Oh,\" says the conductor. \"He's already there.\""
- ],()=>{
-  mode='end';chime([64,67,72,79,74,76,72],.21);tone(84,1.95,1,.1,'sine');
-  announce(chapter.area+'. Chapter '+chapter.number+' complete. '+chapterTeaser+' Jamaica Bay Wildlife Refuge is open. Map stop 11. Keep exploring.');
-  lock=time+.35;save()
- })
+ ],()=>showChapterEnd(1))
 }
 const waves=surface(192,132),waveCtx=waves.getContext('2d'),buf=waveCtx.createImageData(192,132);
 let waveFrame=-1;

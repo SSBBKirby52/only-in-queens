@@ -164,7 +164,7 @@ function closeMarket(){
  chime([64,67,72,76,79,83,86],.17);
  talk('Lane 13',["The scanner goes dark. A receipt curls all the way down the aisle. At the very end is a little silver bell.",
   "You recovered the sixth note! The clock above the register finally ticks over to midnight.",
-  "Nicholas flips the receipt over, writes I QUIT on the back and signs his name. Chumley adds a paw print."],()=>{scatterEnemies(5);roam();notify('Sixth note recovered!')})
+  "Nicholas flips the receipt over, writes I QUIT on the back and signs his name. Chumley adds a paw print."],()=>{scatterEnemies(5);showChapterEnd(3)})
 }
 function visitShopPoint(i){
  const n=shopStops[i];if(!n||!inMarket())return;roam();toNPC(n)

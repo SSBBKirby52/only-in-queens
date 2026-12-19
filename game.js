@@ -1,5 +1,20 @@
 'use strict';
-const GAME_NAME='Only in Queens',chapter={number:1,area:'Howard Beach',boss:'train'};
+const GAME_NAME='Only in Queens';
+const chapters=[
+ {number:1,area:'Howard Beach',title:'Howard Beach',boss:'train',
+  teaser:'Somewhere across the bay, a fourth note rings.',
+  unlock:'Chapter 2 open!   Wildlife Refuge (Map 11)'},
+ {number:2,area:'Broad Channel',title:'Jamaica Bay & Broad Channel',boss:'tug',
+  teaser:'Back on Cross Bay, Stop & Shop sits at 11:59.',
+  unlock:'Chapter 3 open!   A train & Stop & Shop'},
+ {number:3,area:'Stop & Shop',title:'Stop & Shop',boss:'king',
+  teaser:'Beyond Broad Channel, the Rockaway Bridge waits.',
+  unlock:'All 3 chapters cleared!   6 notes found'}
+];
+const chapter=chapters[0];
+const currentChapter=()=>!bridgeOpen()?chapters[0]:!won('tug')?chapters[1]:chapters[2];
+const chapterUnlocked=n=>n===1||n===2&&bridgeOpen()||n===3&&won('tug');
+const chapterCleared=n=>n===1?bridgeOpen():n===2?won('tug'):won('king');
 const SAVE='hb.phantom.v1',startX=960,startY=446;
 const fresh={chumley:newPup(),x:startX,y:startY,face:0,hp:40,sp:12,xp:0,xpVersion,bag:[2,1,0],money:10,beaten:[],met:[],tokens:[],done:false,read:false,mute:false,ending:false};
 let P=JSON.parse(JSON.stringify(fresh));

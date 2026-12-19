@@ -2,8 +2,16 @@
 const restartWarning='Start over from New Park Pizza? This replaces your progress in this browser.';
 const chapterTeaser='Somewhere in Queens, a fourth note rings.';
 const atTitle=()=>mode==='title'||(backMode==='title'&&(mode==='confirm'||mode==='help'));
-function chapterPercent(){
- const completion=notes()+Number(!!P.done)+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
+function chapterPercent(num=currentChapter().number){
+ if(num===2){
+  const completion=Number(told('fern'))+Number(won('osprey'))+trailWins()+Number(!!P.rosa)+channelWins()+Number(won('tug'))+channelFolk.filter(n=>told(n.id)).length;
+  return floor(100*completion/(4+refugePatrols.length+channelPatrols.length+channelFolk.length))
+ }
+ if(num===3){
+  const completion=Number(!!P.shopKey)+Number(!!P.nick)+Number(!!P.staffCache)+Number(!!P.bakery)+marketClears()+Number(won('king'));
+  return floor(100*completion/(5+shopPatrols.length))
+ }
+ const completion=notes()+Number(bridgeOpen())+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
  return floor(100*completion/(15+streetGoal))
 }
 function titleOptions(){
@@ -14,8 +22,9 @@ function showTitle(){
  if(mode==='menu')save();
  halt();mode='title';backMode='world';buttons=[];sub='';selected=0;cols=1;
  inputList=titleOptions().map(a=>a[1]);
- announce(GAME_NAME+'. Chapter '+chapter.number+'. '+chapter.area+'. '+
-  (hasGame?'Continue, level '+level()+', '+chapterPercent()+' percent complete. Or choose New Game or Watch intro.':'New Game or How to Play.')+
+ const cur=hasGame?currentChapter():chapters[0];
+ announce(GAME_NAME+'. Chapter '+cur.number+'. '+cur.title+'. '+
+  (hasGame?'Continue, level '+level()+', '+chapterPercent(cur.number)+' percent complete. Or choose New Game or Watch intro.':'New Game or How to Play.')+
   ' Use arrows to choose and Enter to select.')
 }
 function beginChapter(){
@@ -24,7 +33,12 @@ function beginChapter(){
 function resumeChapter(){
  buttons=[];backMode='world';titleScene=null;inputList=[];selected=0;
  if(P.wokeAtHome){openHome();return}
- if(P.ending)finale();else{roam();sfx('select');sendOfficer()}
+ if(P.ending){
+  const num=P.ending===true?1:P.ending;
+  if(num===1)finale();else showChapterEnd(num);
+  return
+ }
+ roam();sfx('select');sendOfficer()
 }
 // An eight-bar theme built around the three chime notes.
 const titleChords=[
@@ -64,10 +78,11 @@ function titleSign(l,t){
   box(a,y+h-2,8,H,INK);box(a+1,y+h,4,H,'#373966');box(a+1,y+h+2,1,H,'#b57170')
  }
  panel(x,y,w,h,'#ffe7b6','#18213f');
- const ch='CH. '+chapter.number,badge=measure(ch,1,1)+10;
- const left=cx-round((badge+7+measure(chapter.area,1,1))/2),cy=y+round(header/2)+2;
+ const cur=hasGame?currentChapter():chapters[0];
+ const ch='CH. '+cur.number,badge=measure(ch,1,1)+10;
+ const left=cx-round((badge+7+measure(cur.area,1,1))/2),cy=y+round(header/2)+2;
  cut(left,cy-7,badge,14,ICE,3);mid(ch,left+badge/2,cy-4,NAVY,1,1);
- label(chapter.area,left+badge+7,cy-4,MILK,1,1);
+ label(cur.area,left+badge+7,cy-4,MILK,1,1);
  const options=titleOptions();
  if(mode==='title'){inputList=options.map(a=>a[1]);cols=1}
  options.forEach(([name,fn],i)=>{
@@ -83,7 +98,7 @@ function titleSign(l,t){
   const bold=measure(name,z,1)<=ww-5?1:0;
   const ty=yy+floor((hh-7*z-(detail?12:0))/2);
   mid(name,xx+floor(ww/2),ty,color,z,bold);
-  if(detail)mid('Lv. '+level()+'  /  '+chapterPercent()+'% complete',cx,ty+7*z+4,active?'#543242':ICE);
+  if(detail)mid('Lv. '+level()+'  /  '+chapterPercent(cur.number)+'% complete',cx,ty+7*z+4,active?'#543242':ICE);
   if(active&&!split&&measure(name,z,1)+31<=ww){
    const d=10+round(sin(t*4)*1.4);
    for(let side of [-1,1]){
