@@ -1,5 +1,119 @@
 'use strict';
 let buttonList=[],focusMouse=false;
+const phantomFrame=surface(74,58);
+function visitPhantom(){
+ halt();openUI('phantom');
+ tone(38,0,.68,.13,'triangle',-2);chime([74,78,81],.16);
+ announce('Coleman Square. The Phantom A. Boss 1. Level 5 or above recommended. Play the chime to fight or leave the platform.')
+}
+function summonPhantom(){
+ if(bridgeOpen()||mode!=='phantom')return;
+ chime([74,78,81],.14);tone(34,.36,.85,.18,'triangle',-3);
+ talk('The conductor',[
+  "The Phantom A has been circling Jamaica Bay all day. We've called every stop on the line. It keeps asking for one more.",
+  "You've got the three missing notes! If we can get close enough, we could play the chime and open those doors.",
+  "Chumley has been staring at the first car for a long time. He's wagging his tail."
+ ],()=>startBattle('train'))
+}
+function phantomView(){
+ const t=titleMotion.matches?0:time;
+ const {x,y,w,h}=modal('Coleman Square   /   Boss 1',384,286);
+ const left=x+10,top=y+31,span=w-20,rise=h-120;
+ frame(left,top,span,rise,INK,INK,2);
+ crop(left+2,top+2,span-4,rise-4,()=>at(left,top,()=>{
+  const horizon=round(rise*.69);
+  const sky=['#111335','#211c56','#3d3382','#306d97','#5cc5bd'];
+  for(let i=0;i<28;i++){
+   const p=i/27*(sky.length-1),a=sky[floor(p)],b=sky[min(sky.length-1,1+floor(p))];
+   const c=[1,3,5].map(n=>round(parseInt(a.slice(n,n+2),16)*(1-p%1)+parseInt(b.slice(n,n+2),16)*(p%1)));
+   box(0,i*horizon/28,span,Math.ceil(horizon/28)+1,'rgb('+c.join(',')+')')
+  }
+  for(let i=0;i<58;i++){
+   const sx=mod(i*87+i*i*23,span),sy=mod(i*793,horizon);
+   if(sin(2*t+i*3)>.93)shine(sx,sy,MILK,1);else dot(sx,sy,i%3?'#827bd3':'#f4defa')
+  }
+  const r=max(9,min(round(rise*.12),round(span*.084))),mx=round(span*.26),my=round(rise*.30);
+  for(const n of [7,4])oval(mx,my,r+n,r+n,'#b6fff619');
+  oval(mx,my,r,r,'#b8fcf3');oval(mx-1,my-1,r-2,r-2,'#f4ffe6');
+  for(let i=0;i<8;i++){
+   const cx=mod(853*i+t*3+i*i*5,span+90)-45,cy=round(horizon*.26)+mod(i*43,round(.48*horizon));
+   box(cx-24,cy,48,2,'#8d86cf66');box(cx-12,cy-2,24,2,'#8d86cf66')
+  }
+  titlePlane(mod(round(span*.36+t*6),span+36)-18,round(horizon*.24));
+  // Howard Beach skyline and distant station buildings.
+  for(let i=0;i<span;i+=10){
+   const dy=4+floor(5*(1+sin(i*1.3)))+(i%3===0?5:0);
+   box(i,horizon-dy,11,dy,'#2f376b')
+  }
+  for(let i=0;i<span+26;i+=26){
+   const ht=6+mod(i*7,10),roof=horizon-ht;
+   box(i,roof,22,ht,'#141936');
+   for(let j=4;j<19;j+=6)if((i+j)%3)box(i+j,roof+2,3,3,'#ffd477')
+  }
+  // Elevated track bed, ties, steel rails and signal mast.
+  box(0,horizon,span,rise-horizon,'#161b39');
+  box(0,horizon,span,2,'#44537c');
+  for(let j=horizon+5;j<rise;j+=6)box(0,j,span,2,'#21294f');
+  for(let rx=88;rx<span;rx+=14){
+   box(rx,horizon+6,6,rise-horizon-12,'#2a2d4e');
+   box(rx+1,horizon+7,4,1,'#4d577c')
+  }
+  for(const ry of [rise-22,rise-10]){
+   box(78,ry,span-78,4,INK);box(78,ry+1,span-78,2,'#6b7ea4');box(78,ry+1,span-78,1,'#cde6f0')
+  }
+  const sigX=span-16;
+  box(sigX,horizon-18,3,rise-horizon+12,INK);box(sigX+1,horizon-17,1,rise-horizon+10,'#69799c');
+  cut(sigX-3,horizon-28,9,17,INK,2);
+  oval(sigX+1,horizon-23,2,2,'#ff4f5a');oval(sigX+1,horizon-16,2,2,'#346080');
+  if(sin(t*3)>.4)shine(sigX+1,horizon-23,ROSE,2);
+  // Hovering Phantom A on the right side of the tracks.
+  const z=min((span-90)/68,(rise-14)/52,3.0);
+  const bx=round(span*.66),by=round(rise*.86+sin(t*2.4)*3);
+  for(const n of [44,32,21])oval(bx,by-20*z,round(n*z*.72),round(n*z*.52),'#4bf5ea14');
+  for(let j=0;j<10;j++){
+   const px=bx+round(sin(j*17+t*1.2)*26*z),py=by-mod(round(t*14+j*19),round(42*z));
+   box(px,py,max(1,round(z*.6)),max(2,round(z)),j%2?'#74ffefaa':'#9b82ff99')
+  }
+  // Spectral reflection across the rails beneath the hovering car.
+  oval(bx,rise-14,round(25*z),round(4*z),'#0a1029bb');
+  for(let i=0;i<7;i++){
+   const rw=round((24-i*2.5)*z),rx=bx-rw+round(sin(t*3+i)*3);
+   box(rx,rise-18+i*2,rw*2,1,i%2?'#52e9f077':'#7c6cff55')
+  }
+  on(phantomFrame,()=>{
+   g.clearRect(0,0,74,58);
+   at(37,52,()=>foeArt.train(t,0,false))
+  });
+  stamp(phantomFrame,bx-37*z,by-52*z,z);
+  for(const d of [-1,1]){
+   const hx=bx+d*16*z,hy=by-10*z;
+   poly('#8dfff326',hx-2*z,hy,hx+2*z,hy,hx+d*14*z-22,rise,hx+d*14*z+22,rise)
+  }
+  // Howard Beach platform on the left with safety yellow edge and A sign.
+  const foot=rise-13,pw=82;
+  box(0,foot,pw,16,INK);box(0,foot+1,pw-2,3,'#b6becf');box(0,foot+4,pw-2,3,GOLD);
+  for(let i=3;i<pw-4;i+=10)box(i,foot+4,2,3,'#d78b31');
+  box(0,foot+8,pw,5,'#353d5f');
+  for(const px of [10,44,72])frame(px,foot+8,7,14,INK,'#272d4c');
+  // Station sign post behind the party.
+  box(9,18,3,foot-18,INK);box(10,18,1,foot-18,'#7c8ba6');
+  frame(4,20,42,14,INK,'#161b34');box(5,21,40,1,MILK);
+  oval(12,27,4,4,'#2f75e7');mid('A',12,24,MILK);label('JFK',20,24,MILK,1,1);
+  // Party watching from the platform edge, with the 3 recovered notes hovering.
+  person(28,foot,'hero',1,0,mod(t+1,4.8)<.14,false,P.gear);
+  puppy(58,foot,1,sin(t*4)>.3?1:0);
+  const noteColors=[GOLD,MINT,ROSE];
+  for(let i=0;i<3;i++){
+   const nx=46+i*13,ny=foot-40-i*5+round(sin(t*3.6+i*1.7)*2);
+   staffNote(nx+1,ny+1,2,INK);staffNote(nx,ny,2,noteColors[i]);
+   if(sin(t*3+i*2)>.55)shine(nx+6,ny,MILK,2)
+  }
+ }));
+ mid('The Phantom A',W/2,y+h-81,GOLD,2,1);
+ mid('A ghost train is circling Jamaica Bay.',W/2,y+h-61,MILK);
+ mid('Lv. 5+   /   Guard & Stay for Express.',W/2,y+h-48,ICE);
+ simpleList([['Play the chime',summonPhantom],['Leave platform',roam]],x+12,y+h-36,w-24,25,4,2)
+}
 function choice(name,x,y,w,h,i,action,force=false){
  let hot=button(x,y,w,h,action,name);
  let on=force||selected===i;
@@ -54,6 +168,7 @@ function overlay(){
  else if(mode==='map')mapView();
  else if(mode==='bestiary')bestiaryView();
  else if(mode==='harbor')harborView();
+ else if(mode==='phantom')phantomView();
  else if(mode==='beacon')beaconView();
  else if(mode==='nick')nickView();
  else if(mode==='rosa')rosaView();
@@ -327,6 +442,7 @@ function navMenu(k){
  sfx('tap')
  if(mode==='fare')announce(inputList[selected]===leaveStation?'Leave the station.':ticketDescription());
  if(mode==='harbor')announce(won('tug')?'Keep exploring':selected?'Leave the pier':'Ring the bell and fight');
+ if(mode==='phantom')announce(selected?'Leave the platform':'Play the chime and fight');
  if(mode==='home')announce(homeOptions()[selected][0]);
  if(mode==='title')announce(titleOptions()[selected][0])
  if(mode==='confirm')announce(selected?'Start over. Replaces your saved game.':'Cancel. Keep your saved game.')

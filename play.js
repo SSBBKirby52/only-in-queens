@@ -175,11 +175,7 @@ function speak(n){
  else talk(N,"There's that sound again. A ball hitting a glove, a plane overhead, and the bay against the rocks. Glad we got it back.");break;
  case 'station':
  if(bridgeOpen()){talk(N,["Welcome home, Brendan. We kept a seat for your little friend. He takes up two, actually.","Service to Broad Channel is suspended. That tug at the South Pier keeps trying to tow the station away. Stop the S.S. Overdraft and we'll roll again."]);break}
- if(notes()===3)talk(N,[
- "The Phantom A has been circling Jamaica Bay all day. We've called every stop on the line. It keeps asking for one more.",
- "You've got the three missing notes! If we can get close enough, we could play the chime and open those doors.",
- "Chumley has been staring at the first car for a long time. He's wagging his tail."
- ],()=>startBattle('train'));
+ if(notes()===3){visitPhantom();break}
  else talk(N,["My train rolled in without a sound. Then the doors sealed up. We need all three notes from the chime to open them.",'Listen near '+[!won('gull')?'New Park Pizza':'',!won('crab')?'Vetro':'',!won('radio')?'Charles Park':''].filter(Boolean).join(', ')+'. Your map can take you there.']);break;
  case 'chapel':
  if(!told('tie')){see('tie');talk(N,["The ceremony was perfect. Then my brother left his bow tie on the pew and went to the reception at Russo's On The Bay.","Mind taking it down to 162nd on Cross Bay? Your dog seems very interested in the position of best man.","Got the red bow tie! The star on your map marks the party."])}
