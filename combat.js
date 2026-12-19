@@ -69,7 +69,7 @@ function physicalHit(b,f,damage){
  }
  hitFoe(b,f,damage);return damage
 }
-const instantWinLevel=kinds=>round(max(...kinds.map(k=>bestiary[k][2]))*.65)+5+(kinds.length-1)*2;
+const instantWinLevel=kinds=>round(max(...kinds.map(k=>bestiary[k][2]))*.8)+8+(kinds.length-1)*2;
 const canInstantWin=(kinds,id='wild')=>id.startsWith('wild')&&kinds.every(k=>!phaseData[k])&&level()>=instantWinLevel(kinds);
 function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false}={},opening=''){
  halt();mode='battle';selected=0;inputList=[];sub='';lock=time+.28;
