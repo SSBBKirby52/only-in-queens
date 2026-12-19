@@ -65,10 +65,10 @@ function titleLayout(){
  const my=H-mh-(stacked?clamp(round(H*.05),13,56):round(H*.072));
  const feet=stacked?my-clamp(round(H*.046),12,42):H-round(H*.103);
  const scale=stacked?clamp(floor((feet+13)/120),2,4):mx<205||H<305?2:3;
- const span=stacked?W:mx;
- const z=P.rosa?min(scale,max(1,floor(span/66))):scale;
- const separation=P.rosa?min(18,floor(span/(2*z))-15):worn('weapon')?34:25;
- const px=round(P.rosa?span*.5-separation*z:(stacked?W*.50:mx*.525+W*.02)-(separation-1)*z/2);
+ const span=stacked?W:mx,extra=!!(P.rosa||P.nick),full=!!(P.rosa&&P.nick);
+ const z=extra?min(scale,max(1,floor(span/(full?72:66)))):scale;
+ const separation=full?min(22,max(15,floor(span/(2*z))-13)):extra?min(18,floor(span/(2*z))-15):worn('weapon')?34:25;
+ const px=round(extra?span*.5-separation*z:(stacked?W*.50:mx*.525+W*.02)-(separation-1)*z/2);
  const deck=feet-clamp(round(H*.05),10,24),rail=stacked?round(feet*.645):min(my-12,round(H*.554));
  return {stacked,small,large,mx,my,mw,mh,header,first,second,feet,z,px,separation,deck,rail}
 }
@@ -112,21 +112,31 @@ function titleSign(l,t){
 const titleMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let titleScene=null;
 function titleView(){
- const key=[W,H,!!worn('weapon'),!!P.rosa].join('/');
+ const key=[W,H,!!worn('weapon'),!!P.rosa,!!P.nick].join('/');
  if(titleScene?.key!==key)titleScene=buildTitleScene(key,titleLayout());
  const t=titleMotion.matches?3:time,{layout:l}=titleScene;
  drawTitleScene(titleScene,t);
  at(l.px,l.feet,()=>{
   g.scale(l.z,l.z);
-  const dy=P.rosa?-4:0,cy=P.rosa?6:2;
-  oval(0,dy,12,3,'#11133199');oval(l.separation,cy,10,2,'#11133199');
-  if(P.rosa){
+  const extra=!!(P.rosa||P.nick),dy=extra?-4:0,cy=extra?6:2;
+  const outfit=gear=>l.px<26*l.z?{...gear,weapon:null}:gear;
+  if(P.rosa&&P.nick){
+   // Full 4-member party: Rosa on the left, Brendan in center, Nicholas on the right, Chumley in front.
+   oval(0,dy,12,3,'#11133199');oval(l.separation,dy-2,12,3,'#11133199');
+   oval(2*l.separation,dy,12,3,'#11133199');oval(l.separation,cy,10,2,'#11133199');
+   g.save();g.scale(-1,1);person(0,dy,'rosa',0,0,mod(t+2.3,5.1)<.13,false,outfit(P.rosa.gear));g.restore();
+   person(l.separation,dy-2,'hero',0,0,mod(t+1,4.8)<.15,false,{...P.gear,weapon:null});
+   person(2*l.separation,dy,'nick',0,0,mod(t+3.1,4.5)<.13,false,outfit(P.nick.gear))
+  }else if(extra){
    // Put Chumley in front, with the floating gear on the outer edges.
-   const outfit=gear=>l.px<26*l.z?{...gear,weapon:null}:gear;
-   oval(2*l.separation,dy,12,3,'#11133199');
+   const partner=P.rosa?'rosa':'nick',gear=P.rosa?P.rosa.gear:P.nick.gear;
+   oval(0,dy,12,3,'#11133199');oval(l.separation,cy,10,2,'#11133199');oval(2*l.separation,dy,12,3,'#11133199');
    g.save();g.scale(-1,1);person(0,dy,'hero',0,0,mod(t+1,4.8)<.15,false,outfit(P.gear));g.restore();
-   person(2*l.separation,dy,'rosa',0,0,mod(t+2.3,5.1)<.13,false,outfit(P.rosa.gear))
-  }else person(0,0,'hero',0,0,mod(t+1,4.8)<.15);
+   person(2*l.separation,dy,partner,0,0,mod(t+2.3,5.1)<.13,false,outfit(gear))
+  }else{
+   oval(0,0,12,3,'#11133199');oval(l.separation,2,10,2,'#11133199');
+   person(0,0,'hero',0,0,mod(t+1,4.8)<.15)
+  }
   puppy(l.separation,cy,0,sin(t*2.7)>.36?1:0)
  });
  titleSign(l,t)
