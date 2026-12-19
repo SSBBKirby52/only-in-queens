@@ -69,6 +69,8 @@ function physicalHit(b,f,damage){
  }
  hitFoe(b,f,damage);return damage
 }
+const instantWinLevel=kinds=>round(max(...kinds.map(k=>bestiary[k][2]))*.65)+5+(kinds.length-1)*2;
+const canInstantWin=(kinds,id='wild')=>id.startsWith('wild')&&kinds.every(k=>!phaseData[k])&&level()>=instantWinLevel(kinds);
 function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false}={},opening=''){
  halt();mode='battle';selected=0;inputList=[];sub='';lock=time+.28;
  const foes=[kind,partner,third].filter(Boolean).map((k,slot)=>makeFoe(k,slot,beacon&&!slot));
@@ -86,6 +88,10 @@ function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false}={},
   dogStats:dogStats(),pep:3+(wornCollar()?.pep||0),dogHurt:-10,hurt:-10,started:time,order:[],xp:rematch?round(fullXP*.75):fullXP,cash:foes.reduce((a,f)=>a+f.cash,0)};
  if(P.nick)Object.assign(battle,{nickStats:nickStats(),fork:worn('weapon',P.nick.gear),nickHurt:-10});
  if(P.rosa)Object.assign(battle,{rosaStats:rosaStats(),lantern:worn('weapon',P.rosa.gear),rosaHurt:-10});
+ if(!beacon&&canInstantWin(foes.map(f=>f.kind),id)){
+  for(const f of foes)f.hp=0;
+  battle.instant=true;victory();return
+ }
  if(opening==='foe'){battle.phase='ambush';battle.next=time+1.05;battle.enemyLeads=true}
  announce(line+' '+foes.map(f=>f.name).join(', ')+'. '+(enemyLeads(battle,'Attack')?'Foe moves first.':'You move first.'));
  chime(opening==='hero'?[60,67,72,79]:opening==='foe'?[63,57,51,44]:[46,54,57,68],.065)
@@ -392,7 +398,7 @@ function levelRecovery(member,hp,sp){
 function victory(){
  if(mode!=='battle')return;
  const b=battle,oldLv=level();
- mode='win';b.wonAt=time;lock=time+.45;
+ mode='win';b.wonAt=time;lock=time+(b.instant?.28:.45);
  // Each companion receives the entire reward. A resting Chumley must be
  // fed before the battle ends to earn XP, even if he acted earlier.
  b.oldDogLv=dogLevel();b.dogXP=pup().hp?b.xp:0;
@@ -430,12 +436,12 @@ function victory(){
  if(b.kind==='tug'&&!pup().owned.includes('mate'))pup().owned.push('mate');
  if(b.kind===chapter.boss){P.done=true;P.ending=true}
  if(bonusFood[b.kind]!==undefined)P.bag[bonusFood[b.kind]]++;
- save();sfx('win');
+ save();if(b.instant){chime([67,72,76,84],.055);tone(91,.22,.16,.14,'triangle')}else sfx('win');
  const hero='Brendan gained '+b.xp+' XP.'+(b.levelUp?' Level '+level()+'! '+statGains(oldLv).join('. ')+'.':'');
  const chum=b.dogXP?'Chumley gained '+b.dogXP+' XP.'+(b.dogLevelUp?' Level '+dogLevel()+'! '+dogGains(b.oldDogLv)+'.':''):'Chumley was resting and earned no XP.';
  const discoveries=b.learned.map(m=>m.owner+' learned '+m.name+'!').join(' ');
  if(discoveries)chime([72,76,79,84,88],.10);
- announce('Victory! '+b.winText+' $'+b.cash+'. '+(b.rematch?'Rematch. 75% XP. ':'')+hero+' '+chum+' '+(P.nick?'Nicholas earned '+b.nickXP+' XP. ':'')+(b.beacon?'Rosa joined! ':P.rosa?'Rosa earned '+b.rosaXP+' XP. ':'')+discoveries+(b.guideLine?' '+b.guideLine+'.':''))
+ announce((b.instant?'Instant win! ':'Victory! ')+b.winText+' $'+b.cash+'. '+(b.rematch?'Rematch. 75% XP. ':'')+hero+' '+chum+' '+(P.nick?'Nicholas earned '+b.nickXP+' XP. ':'')+(b.beacon?'Rosa joined! ':P.rosa?'Rosa earned '+b.rosaXP+' XP. ':'')+discoveries+(b.guideLine?' '+b.guideLine+'.':''))
 }
 function finishBattle(){
  if(time<lock)return;
@@ -536,7 +542,7 @@ function battleView(){
  if(b.kind==='tug')ghostBay(W,H,titleMotion.matches?0:time,b.foes[0].second?'storm':'night',.17,bot);
  else if(storeKinds.includes(b.kind))shopBackdrop(W,H,b.kind==='king');
  else battleBackdrop();
- if(mode==='win'||mode==='lose'){resultView();return}
+ if(mode==='win'||mode==='lose'){if(b.instant&&time-b.wonAt<.26){g.save();g.globalAlpha=.55*(1-(time-b.wonAt)/.26);box(0,0,W,H,MINT);g.restore()}resultView();return}
  const fn=battleChoices(),cn=battleCols(fn.length);
  if(b.phase==='choose')bindBattleInputs(fn);else inputList=[];
  const first=b.phase==='choose'?enemyLeads(b,fn[selected]?.[0]):b.enemyLeads;

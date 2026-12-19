@@ -156,7 +156,7 @@ function trioWin(b){
  const room=H-10-header-footer-learned.length*lineH;
  const members=[false,true,...(P.rosa?['rosa']:[]),...(P.nick?['nick']:[])];
  const row=min(44,floor((room-17)/members.length)),h=header+row*members.length+17+learned.length*lineH+footer,y=round((H-h)/2);
- panel(x,y,w,h,GOLD);label('You won!',l,y+11,GOLD,2,1);label('+$'+b.cash,x+w-12,y+11,MINT,2,1,'right');
+ panel(x,y,w,h,b.instant?MINT:GOLD);label(b.instant?'Instant win!':'You won!',l,y+11,b.instant?MINT:GOLD,2,1);label('+$'+b.cash,x+w-12,y+11,MINT,2,1,'right');
  title.forEach((s,i)=>mid(s,W/2,y+30+i*11));
  let top=y+header;
  for(const who of members){rewardRow(b,l,top,span,row,who);top+=row}

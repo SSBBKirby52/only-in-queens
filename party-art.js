@@ -212,8 +212,8 @@ function victoryView(b){
  while(summary.length&&base+spacing*summary.length+gap*learned.length>H-8)summary.pop();
  const h=base+spacing*summary.length+gap*learned.length;
  const y=round((H-h)/2);
- panel(x,y,w,h,GOLD);
- label('You won!',left+1,y+(roomy?14:11),GOLD,2,1);
+ panel(x,y,w,h,b.instant?MINT:GOLD);
+ label(b.instant?'Instant win!':'You won!',left+1,y+(roomy?14:11),b.instant?MINT:GOLD,2,1);
  label('+$'+b.cash,x+w-13,y+(roomy?14:11),MINT,2,1,'right');
  lines.forEach((l,i)=>mid(l,W/2,y+(roomy?34:30)+i*11));
  let top=y+header;

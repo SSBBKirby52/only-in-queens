@@ -56,6 +56,7 @@ function streetOpening(e){
  if(e.state==='chase'&&facing<-.6*dist(e,P))return 'foe';
  return ''
 }
+const patrolInstantWin=e=>canInstantWin([e.kind,e.partner,e.third].filter(Boolean),e.id);
 function streetBattle(e,trip=null){
  startBattle(e.kind,e.id,e,streetOpening(e));battle.trip=trip
 }
@@ -152,15 +153,24 @@ function updateStreets(dt){
    if(Date.now()<P.respawns[e.id]||dist(P,e.home)<90)continue;
    delete P.respawns[e.id];placeEnemy(e,true)
   }
-  const [sight,speed]=habits[e.kind],d=dist(e,P);
+  const [sight,speed]=habits[e.kind],d=dist(e,P),weak=patrolInstantWin(e);
   e.age+=dt;e.sparkle=max(0,e.sparkle-dt);
   if(e.avoid&&d>sight+15)e.avoid=false;
   const ready=!invuln&&!e.sparkle&&!e.avoid;
   if(e.state==='patrol'){
-   if(ready&&d<=sight&&!behindPatrol(e)&&clearStreet(e,P)){
+   if(ready&&weak&&d<=sight*.75&&clearStreet(e,P)){
+    changePace(e,'flee')
+   }else if(ready&&!weak&&d<=sight&&!behindPatrol(e)&&clearStreet(e,P)){
     changePace(e,'alert');
     chime([73,85],.065);announce(bestiary[e.kind][0]+' spotted you!')
    }else patrol(e,dt)
+  }else if(e.state==='flee'){
+   if(!weak||d>sight+25||!ready)changePace(e,'return');
+   else{
+    const nx=e.x+(e.x-P.x)/max(1,d)*dt*44,ny=e.y+(e.y-P.y)/max(1,d)*dt*44;
+    if(dist({x:nx,y:ny},e.home)<=85&&!blocked(nx,ny))strideTo(e,{x:nx,y:ny},dt*44);
+    else{e.dx=(e.x-P.x)/max(1,d);e.dy=(e.y-P.y)/max(1,d)}
+   }
   }else if(e.state==='alert'){
    if(e.age>=.34)changePace(e,'chase')
   }else if(e.state==='chase'){
@@ -182,9 +192,9 @@ function updateStreets(dt){
  }
 }
 function drawStreetEnemy(e){
- const chase=e.state==='chase',alert=e.state==='alert',rolling=['cart','case'].includes(e.kind);
+ const chase=e.state==='chase',alert=e.state==='alert',flee=e.state==='flee',weak=patrolInstantWin(e),rolling=['cart','case'].includes(e.kind);
  const stride=(e.state==='patrol'&&e.rest>0)||alert?0:sin(e.stride*.29);
- const lift=alert?round(5*sin(e.age*9)):round(abs(stride)*(rolling?1:chase?4:2));
+ const lift=alert?round(5*sin(e.age*9)):round(abs(stride)*(rolling?1:chase?4:flee?3:2));
  actorShadow(e.x,e.y,11,4);
  if(chase){
   for(let i=0;i<3;i++){
@@ -204,11 +214,17 @@ function drawStreetEnemy(e){
  }
  if(mode!=='world')return;
  const top=e.y-(e.partner==='raccoon'?62:43)-lift;
+ if(flee){
+  const drop=round(mod(time*14,6));
+  for(const d of [-1,1]){box(e.x+d*13,top+8+drop,2,3,ICE);dot(e.x+d*13,top+8+drop,MILK)}
+ }
  if(alert||chase)balloon(e.x,top,'!',alert);
  if(e.partner){
   cut(e.x+12,top-3,18,12,INK,2);mid(e.third?'x3':'x2',e.x+21,top-1,e.third?'#ff9b77':GOLD,1,1)
  }
- if(e.state==='patrol'){
+ if(weak&&(flee||e.state==='patrol'&&dist(e,P)<105&&clearStreet(e,P))){
+  cut(e.x-15,top-13,30,13,INK,2);mid('Win',e.x,top-10,MINT,1,1)
+ }else if(e.state==='patrol'){
   const sneak=behindPatrol(e)&&dist(e,P)<105&&clearStreet(e,P);
   const dx=e.axis==='x'?e.dir:0,dy=e.axis==='y'?e.dir:0;
   const x=e.x+dx*23,y=e.y+6+dy*10;
