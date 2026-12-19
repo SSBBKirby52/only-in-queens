@@ -22,12 +22,12 @@ function gearIcon(item,slot,x,y,z=1){
  const [s,b,h]=item?.colors||['#56688e','#8594b5','#c1ceed'];
  if(item?.nick){
   at(x,y,()=>{g.scale(z,z);line(2,12,10,4,INK,3);line(3,12,11,4,b,1);
-   if(item.id==='sleet'||item.id==='auric'){iceShard(10,9,4,7);shine(10,4,h,4)}
+   if(['sleet','auric','permafrost'].includes(item.id)){iceShard(10,9,4,7);shine(10,4,h,4)}
    else for(let i=0;i<3;i++){const a=6+2*i;line(a,a-2,a+3,a-5,INK,2);line(a,a-2,a+3,a-5,h)}
    box(1,11,3,3,s);dot(2,12,h)
   });return
  }
- const shape=item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones"})[item?.id]]||gearShapes[item?.slot||slot];
+ const shape=item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones",shades:"frames",sunhat:"cap",conchbell:"shellstar",atlantic:"solar",fins:"boots"})[item?.id]]||gearShapes[item?.slot||slot];
  bitmap(x,y,shape,{s,b,h,k:INK,w:MILK,r:'#e44854'},z)
 }
 function floatingWeapon(item,profile,far){
@@ -84,13 +84,18 @@ function gearJacket(item,profile,far){
   box(0,-14,1,8,h);box(-6,-15,13,2,MILK);box(-5,-13,11,1,'#c8deee');break;
  case 'hoodie':
   cut(-3,-10,7,3,s,1);box(-2,-9,5,1,b);
-  for(const x of [-2,2])box(x,-14,1,3,MILK);dot(0,-12,GOLD);break
+  for(const x of [-2,2])box(x,-14,1,3,MILK);dot(0,-12,GOLD);break;
+ case 'wetsuit':
+  box(-4,-14,9,1,h);box(0,-14,1,8,h);for(const x of [-6,5])box(x,-13,2,5,b);break;
+ case 'hawaiian':
+  for(const [fx,fy] of [[-4,-12],[3,-11],[-2,-8],[4,-8]]){box(fx,fy,2,2,h);dot(fx,fy,MILK)}
+  box(0,-14,1,7,s);break
  }
 }
 function gearHat(item,profile,far){
  const [s,b,h]=item.colors;
  switch(item.id){
- case 'skipper':case 'cap':
+ case 'skipper':case 'cap':case 'sunhat':
   cut(-10,-36,21,10,INK,4);cut(-9,-35,19,8,b,3);
   box(-6,-34,10,1,'#619ced');box(-1,-37,3,2,INK);
   if(far){cut(-4,-30,9,4,INK,1);box(-3,-29,7,2,s)}
@@ -107,6 +112,12 @@ function gearHat(item,profile,far){
   cut(-10,-36,21,7,INK,4);cut(-9,-35,19,5,b,3);cut(-8,-33,17,5,hair.m,3);
   for(const u of profile?[-6]:[-11,8]){
    cut(u,-27,5,9,INK,2);cut(u+1,-26,3,7,s,1);box(u+1,-25,2,4,b);dot(u+1,-25,h)
+  }break;
+ case 'shades':
+  if(!far){
+   const dx=profile?4:0;
+   box(-7+dx,-23,profile?8:15,2,INK);
+   for(const u of profile?[3]:[-7,1]){cut(u,-24,6,5,INK,1);box(u+1,-23,4,3,b);dot(u+1,-23,h)}
   }break
  }
 }

@@ -1,7 +1,7 @@
 'use strict';
 // This floor lives in a disconnected part of the walking grid. Only the front
 // doors transfer the party between it and Cross Bay Boulevard.
-const MX=550,MY=6400,inMarket=()=>P.y>=MY;
+const MX=550,MY=6400,inMarket=()=>P.y>=MY&&P.y<RY;
 const marketDoor={x:631,y:1097,id:'market',name:'Stop & Shop',place:'Cross Bay Blvd'};
 const shopPoint=(id,name,x,y)=>({id,name,x:MX+x,y:MY+y});
 const freezerBoy=shopPoint('nicholas','Nicholas',250,163);

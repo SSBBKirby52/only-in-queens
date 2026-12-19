@@ -8,6 +8,7 @@ function phaseLabel(b,f){
  if(b.phase==='shift')return 'PHASE 2';
  if(b.phase!=='choose'||b.opening)return '';
  const aim=enemyAim(b,f);
+ if(f.kind==='kraken'&&tideDue(b))return 'Tidal Surge > All   /   Ice Lock!';
  if(f.kind==='king'&&scanDue(b))return 'Red Scan > All   /   Ice Lock!';
  if(airborne(b,f))return (threatens(b,f)?'Airborne / Dive':'Airborne')+' > '+aim;
  if(f.kind==='tug'&&threatens(b,f))return f.second?'Ghost Wake > All':'Anchor Drop > '+aim;

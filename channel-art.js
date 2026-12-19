@@ -54,7 +54,8 @@ function channelLife(visible){
  if(railOpen()&&visible(1512,4100)){
   oval(1512,4097,3,3,EDGE);oval(1512,4105,3,3,'#32ed94');dot(1511,4104,MILK)
  }
- if(visible(1440,5873,150))southPier(t)
+ if(visible(1440,5873,150))southPier(t);
+ if(visible(CB,6036,150))rockBridgeGate()
 }
 function lifeRing(x,y,r=9){
  oval(x,y,r+1,r+1,INK);oval(x,y,r,r,MILK);box(x-2,y-r,5,2*r+1,'#eb3e39');box(x-r,y-2,r*2+1,5,'#eb3e39');
@@ -336,8 +337,6 @@ function buildChannel(){
  greenSign(1131,4270,'Church Rd');greenSign(1151,4802,'Channel Rd');
  greenSign(602,5760,'Big Egg Marsh');
  ballField();playCourt();islandWelcome();islandStation();adriennesDeck();
- // The next bridge stays outside the present playable area.
- frame(731,6036,136,12,INK,'#fff1c1');
- for(let x=734;x<859;x+=16)poly('#dc5844',x,6037,x+7,6037,x+14,6046,x+7,6046);
- greenSign(739,6038,'Rockaway Bridge');block(700,6038,188,26)
+ // Cross Bay Veterans Memorial Bridge approach (opens after Chapter 3).
+ unblock(726,6030,144,30);block(700,6058,188,16)
 }

@@ -11,6 +11,10 @@ function chapterPercent(num=currentChapter().number){
   const completion=Number(!!P.shopKey)+Number(!!P.nick)+Number(!!P.staffCache)+Number(!!P.bakery)+marketClears()+Number(won('king'));
   return floor(100*completion/(5+shopPatrols.length))
  }
+ if(num===4){
+  const completion=Number(told('rico'))+rockWins()+rockFolk.filter(n=>told(n.id)).length+Number(won('kraken'));
+  return floor(100*completion/(2+rockPatrols.length+rockFolk.length))
+ }
  const completion=notes()+Number(bridgeOpen())+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
  return floor(100*completion/(15+streetGoal))
 }

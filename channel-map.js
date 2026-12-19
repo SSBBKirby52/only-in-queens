@@ -5,7 +5,7 @@ function visitChannel(i){
  const [name,n]=channelStop(i);
  if(n){roam();toNPC(n);return}
  // Switching maps browses walking routes. Board the train at an agent.
- channelMapOpen=false;trailMapOpen=i===9;
+ channelMapOpen=false;trailMapOpen=i===10;
  selected=0;inputList=[];buttons=[];sfx('tap');announce(name+'. Choose a destination to walk to.')
 }
 function channelMap(){
@@ -45,16 +45,16 @@ function channelMap(){
    if(!n)continue;
    const u=clamp(X(n.x),left+7,left+mw-8),v=clamp(Y(n.y),top+7,top+mh-8);
    const hot=button(u-7,v-7,15,15,()=>visitChannel(i),'Walk to '+name);
-   cut(u-6,v-6,13,13,INK,2);cut(u-5,v-5,11,11,hot||i===selected?GOLD:n===bcAgent&&railOpen()?MINT:n===jettyBell?(won('tug')?MINT:ROSE):n.storeName?MINT:MILK,2);
+   cut(u-6,v-6,13,13,INK,2);cut(u-5,v-5,11,11,hot||i===selected?GOLD:n===rockBridgeTrigger?(rockOpen()?MINT:ROSE):n===bcAgent&&railOpen()?MINT:n===jettyBell?(won('tug')?MINT:ROSE):n.storeName?MINT:MILK,2);
    mid(i+1,u,v-3,NAVY,1,1)
   }
   const u=X(P.x),v=Y(P.y);
   oval(u,v,4,4,INK);oval(u,v,3,3,ICE);if(sin(time*5)>.2)dot(u,v,MILK)
  });
  const bx=stack?x+11:x+w-127,by=stack?top+mh+7:top;
- const entries=channelStops.map((_,i)=>[(i<9?i+1+'  ':'')+channelStop(i)[0],()=>visitChannel(i)]);
+ const entries=channelStops.map((_,i)=>[(i<10?i+1+'  ':'')+channelStop(i)[0],()=>visitChannel(i)]);
  simpleList(entries,bx,by,stack?w-22:116,row-2,2,stack?2:1);
- const desc=['Athletic Club   /   Meet Kit',railHint(bcAgent),'High Tide   /   Clothing and shoes','Salty Paws   /   Food and collars','Drift Weapons   /   Magic gear',P.rosa?'Visit Beck on the docks':'Help Rosa relight the pier','Library   /   West 17th Rd',"Adrienne's NYC   /   Takeout",won('tug')?'South Pier   /   Boss defeated':'South Pier   /   Boss 2','Show Jamaica Bay walking routes','Show Howard Beach walking routes'];
+ const desc=['Athletic Club   /   Meet Kit',railHint(bcAgent),'High Tide   /   Clothing and shoes','Salty Paws   /   Food and collars','Drift Weapons   /   Magic gear',P.rosa?'Visit Beck on the docks':'Help Rosa relight the pier','Library   /   West 17th Rd',"Adrienne's NYC   /   Takeout",won('tug')?'South Pier   /   Boss defeated':'South Pier   /   Boss 2',rockOpen()?'Cross Bay Bridge to Rockaway Beach!':'Opens after clearing Stop & Shop','Show Jamaica Bay walking routes','Show Howard Beach walking routes'];
  mid(desc[selected]||'Choose a stop to walk there.',W/2,y+h-17,GOLD,1,1)
 }
 function channelJournal(){

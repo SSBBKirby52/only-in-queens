@@ -2,6 +2,7 @@
 // Each boss changes its pattern once, between actions. The first new
 // move always waits for a fresh command menu so the party can react.
 const phaseData={
+ kraken:{title:'High Tide',line:'King Tide raises the Atlantic surf!',tip:'Ice Lock freezes Tidal Surge! Big Bark halves it.',speed:64,move:'Tidal Surge'},
  king:{title:'Double Shift',line:'Lane 13 clocks in for another shift!',tip:'Ice Lock jams the scanner. Guard too!',speed:58,move:'Red Scan'},
  tug:{title:'Full Steam',line:'The wheelhouse splits wide open!',tip:'Big Bark stops the Ghost Wake!',speed:39,move:'Ghost Wake'},
  gull:{title:'Extra Cheese',line:'The Slice King ordered a second pie!',tip:'He gets 8 HP and dives faster.',speed:12,move:'Crust Dive'},
@@ -32,7 +33,7 @@ function bossChange(b){
  if(!f)return false;
  const data=phaseData[f.boss];
  f.second=true;f.speed=data.speed;f.specialAt=b.turn+1;
- f.period=['train','tug','king'].includes(f.boss)?2:3;
+ f.period=['train','tug','king','kraken'].includes(f.boss)?2:3;
  if(f.kind==='gull')f.hp=min(f.max,f.hp+8);
  if(f.kind==='osprey')f.tailwind=true;
  b.phase='shift';b.shiftAt=time;b.acting=f;b.line=data.line;b.note=data.tip;
@@ -84,7 +85,7 @@ function onEnemyHit(b,f,aim,big){
  const dog=aim==='Chumley',rosa=aim==='Rosa',nick=aim==='Nicholas';
  if(dog?b.dogGuard||b.dogStay:nick?b.nickGuard:rosa?b.rosaGuard:b.guarding)return;
  if(f.kind==='waffle'&&(dog?pup().hp:nick?nickUp():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
- if(f.kind==='squirrel'){takeSnack(b);return}
+ if(f.kind==='squirrel'||f.kind==='pelican'){takeSnack(b);return}
  if(dog||!(nick?nickUp():rosa?rosaUp():P.hp))return;
  if(f.kind==='cobra'&&big)siphon(b,aim,7);
  if(f.kind==='eel')siphon(b,aim,big?5:3);
@@ -109,6 +110,9 @@ function expressRush(b,f){
  tone(41,0,.43,.14,'sawtooth',-16);tone(66,.12,.34,.09,'triangle',-14)
 }
 function tacticHint(b){
+ if(b.kind==='kraken')return b.foes[0].second?'Ice Lock freezes Tidal Surge! Weak to Lab Spark.':'Weak to Lab Spark! Guard Riptide Slam.';
+ if(living(b).some(f=>f.kind==='urchin'))return 'Spines block half physical hits. Try Ice!';
+ if(living(b).some(f=>f.kind==='bucket'))return 'Fire melts Sandcastle Knight (+40%).';
  if(b.kind==='king')return 'Ice Lock jams Red Scan in phase two.';
  if(living(b).some(f=>f.kind==='waffle'))return 'Syrup costs one turn. Guard to block!';
  if(living(b).some(f=>f.kind==='snow'))return 'Freezer burn! Try fire damage.';
@@ -125,8 +129,10 @@ function tacticHint(b){
  return ''
 }
 function tacticMoveHint(b,name,tip){
+ if(name==='Ice Lock'&&tideDue(b))return 'Goes first. Freezes Tidal Surge solid!';
+ if(name==='Big Bark'&&tideDue(b))return 'Goes first. Splits Tidal Surge in half!';
  if(name==='Ice Lock'&&scanDue(b))return 'Goes first. Stops Red Scan for all!';
- if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc'].includes(f.kind)))return 'Fire deals 40% more to ice or greens.';
+ if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc','bucket'].includes(f.kind)))return 'Fire deals 40% more to ice, greens or sand.';
  if(b.kind==='tug'){
   if(name==='Big Bark'&&wakeDue(b))return 'Goes first. Cancels Ghost Wake!';
   if(physicalSkill(name))return 'Armored hull takes 40% less damage.'

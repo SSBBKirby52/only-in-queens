@@ -96,7 +96,7 @@ function consumeEffect(f,k){
  if(--f.effects[k]===0)delete f.effects[k];
  return true
 }
-const dazeOnFirst=['bass','case','radio','pigeon','ball'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart'];
+const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket'];
 const trainCharged=f=>f.kind==='train'&&f.second;
 function foeDamage(b,f,big){
  let d=big?f.pow*2+3:f.pow+int(-1,1);
@@ -115,7 +115,9 @@ function enemyMove(b,f){
  b.acting=f;b.phase='enemy';b.note='';b.lunge=false;b.actionAt=time;b.foeCrit=false;b.trick='';
  let attacked=false;
  const paralyzed=consumeEffect(f,'paralysis');
- if(f.kind==='king'&&special){
+ if(f.kind==='kraken'&&special){
+  krakenAttack(b,f)
+ }else if(f.kind==='king'&&special){
   redScan(b,f)
  }else if(f.kind==='tug'&&big&&f.second&&b.barkTurn===b.turn){
   tugAttack(b,f)

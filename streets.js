@@ -13,9 +13,12 @@ const patrolHomes=[
 const townPatrols=patrolHomes.length;
 const channelPatrolStart=townPatrols+refugePatrols.length;
 const marketStart=channelPatrolStart+channelPatrols.length;
-const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
+const rockStart=marketStart+shopPatrols.length;
+const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
 // A group patrols, counts toward the Journal and respawns as one street stop.
 const patrolPairs={
+ [rockStart+4]:['pelican','Surf and turf on Rockaway Blvd!','Both agree to take a rain check.'],
+ [rockStart+5]:['urchin','A sandcastle with a spiky moat!','High tide settles the dispute.'],
  [marketStart+3]:['waffle','A frozen breakfast fights back!','Breakfast has been postponed.'],
  [marketStart+4]:['milk','A coupon for one free brawl!','Offer expires immediately.'],
  [marketStart+5]:['snow','The cold chain is unbroken.','Both agree to chill out.'],
@@ -34,6 +37,8 @@ const patrolPairs={
 };
 // The two southern patrols are the first formations with three enemies.
 const patrolTrios={
+ [rockStart+6]:['shark','bucket','Beach day turns into a brawl!','Everyone packs up their towels.'],
+ [rockStart+7]:['shark','urchin','The boardwalk lunch crowd strikes!','They waddle back toward the surf.'],
  [marketStart+7]:['milk','snow','The food pyramid topples!','They settle into a balanced diet.'],
  [marketStart+8]:['broc','waffle','Three for the price of one!','Keep the change.'],
  [marketStart+10]:['waffle','frank','An extreme couponing incident!','The receipt is two miles long.'],
@@ -64,6 +69,7 @@ const streetWins=()=>wild.filter(e=>e.index<townPatrols&&won(e.id)).length;
 const trailWins=()=>wild.filter(e=>e.index>=townPatrols&&e.index<channelPatrolStart&&won(e.id)).length;
 // Sight distance, running speed and patrol distance in world pixels.
 const habits={
+ shark:[136,162,32],urchin:[108,118,22],bucket:[115,126,26],pelican:[128,150,30],
  waffle:[105,136,24],snow:[115,108,29],frank:[122,171,22],broc:[110,138,24],cobra:[114,144,24],milk:[105,138,26],
  goose:[122,155,28],buoy:[116,113,27],eel:[132,164,31],bass:[125,133,30],
  squirrel:[135,173,32],wasp:[130,146,27],terrapin:[101,87,20],mantis:[131,141,30],
@@ -146,7 +152,8 @@ function pursue(e,target,dt,speed){
 function updateStreets(dt){
  invuln=max(0,invuln-dt);
  for(const e of wild){
-  if((e.index>=marketStart)!==inMarket())continue;
+  const isRock=e.index>=rockStart,isShop=e.index>=marketStart&&e.index<rockStart;
+  if(isRock!==inRockaway()||isShop!==inMarket())continue;
   if(e.index>=townPatrols&&!bridgeOpen())continue;
   if(!e.active){
    // Wait for an open sidewalk. Never materialize under the player.
@@ -205,7 +212,7 @@ function drawStreetEnemy(e){
  }
  at(e.x,e.y-lift,()=>{
   const dir=e.state==='patrol'&&e.axis==='x'?e.dir:e.dx;
-  if(['pigeon','goose','eel'].includes(e.kind)?dir>0:['cart','squirrel','terrapin','frank'].includes(e.kind)&&dir<0)g.scale(-1,1);
+  if(['pigeon','goose','eel','pelican'].includes(e.kind)?dir>0:['cart','squirrel','terrapin','frank','shark'].includes(e.kind)&&dir<0)g.scale(-1,1);
   if(e.partner==='raccoon')enemySprite('raccoon',0,-21,1,false,0);
   enemySprite(e.kind,0,0,1,false,stride)
  });

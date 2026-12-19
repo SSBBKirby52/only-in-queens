@@ -78,6 +78,7 @@ function outfitView(){
 }
 function shopLink(clerk){
  if(inMarket())return ['To exit',()=>{fitting=null;buttons=[];visitShopPoint(2)}];
+ if(inRockaway())return [clerk===weaponClerk?'Armory':"Boarder's",()=>{fitting=null;buttons=[];visitRockStop(clerk===weaponClerk?3:2)}];
  if(inChannel())return [clerk===weaponClerk?'Weapons':'High Tide',()=>{fitting=null;buttons=[];visitChannel(clerk===weaponClerk?4:2)}];
  const name=clerk===weaponClerk?(W<311?'Weapons':'Weapons (9)'):(W<311?'Bay Gear':'Bay Gear (8)');
  return [name,()=>{fitting=null;buttons=[];goToMap(folk.indexOf(clerk))}]
@@ -93,8 +94,8 @@ function gearRack(){
  if(showClerk){
   cut(x+12,ty,34,33,weapons?'#654380':'#196871',3);
   crop(x+12,ty,34,33,()=>drawResident(clerk,x+29,ty+39,mod(time,4.7)<.11));
-  fitLabel(clerk.name+'   /   Cross Bay Blvd',x+54,ty+4,w-68,GOLD);
-  const line=weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
+  fitLabel(clerk.name+'   /   '+(clerk.rock?'Rockaway Blvd':'Cross Bay Blvd'),x+54,ty+4,w-68,GOLD);
+  const line=clerk.rock?(weapons?(fitting.nick?'Forged in Atlantic sea spray.':fitting.rosa?'Bright enough for the whole coast.':'Salt-tested out on the East Jetty.'):['Sand shakes right out of these.','SPF fifty built into the stitching.','Blocks glare and pelican stares.'][fitting.slot]):weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
    ['Both shoes for one price.','Chumley wears a small, right?','All hats are one head wide.'][fitting.slot];
   label(line||'We take cash. No subway tokens.',x+54,ty+19,MILK);
   ty+=37
@@ -142,7 +143,7 @@ function gearRack(){
   const cy=round((top+bottom)/2);
   gearIcon(null,slot,W/2-15,cy-31,2);
   mid(weapons?'No weapons yet.':'No '+slot+' equipment yet.',W/2,cy+5,MILK,1,1);
-  const hint=inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
+  const hint=inRockaway()?(weapons?'Jetty Armory is at map stop 4.':"Boarder's Choice is at map stop 3."):inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
    (weapons?'Starline Weapons is at map stop 9.':'Bay Gear is at map stop 8.');
   mid(hint,W/2,cy+20,FADE)
  }

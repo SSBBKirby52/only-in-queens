@@ -46,9 +46,9 @@ function bagTab(medicine){
 }
 let bagRosa=false;
 function inventory(){
- const restaurant=mode==='adriennes',rx=mode==='pharmacy',store=restaurant||rx||mode==='shop',med=rx||mode==='medicine';
+ const restaurant=mode==='adriennes',rockStand=mode==='rockfood',rx=mode==='pharmacy',store=restaurant||rockStand||rx||mode==='shop',med=rx||mode==='medicine';
  const rosa=mode==='bag'&&human(bagRosa)?bagRosa:false;
- const {x,y,w,h}=modal(restaurant?"Adrienne's NYC":rx?'Walgreens':store?'Corner deli':rosa==='nick'?"Nicholas's bag":rosa?"Rosa's bag":"Brendan's bag",318,store?254:274);
+ const {x,y,w,h}=modal(rockStand?'Boardwalk Bites':restaurant?"Adrienne's NYC":rx?'Walgreens':store?'Corner deli':rosa==='nick'?"Nicholas's bag":rosa?"Rosa's bag":"Brendan's bag",324,store?254:282);
  label('$'+P.money,x+w-39,y+12,MINT,1,1,'right');
  const tight=h<249;
  if(store){
@@ -59,6 +59,12 @@ function inventory(){
    label('Mina   /   Cross Bay Blvd',l+size+7,y+(tight?33:37),GOLD,1,1);
    const line=activeConditions().length?'You look a little pixelated.':'The receipt is longer than the A.';
    label(line,l+size+7,y+(tight?47:53),MILK)
+  }else if(rockStand){
+   const size=tight?30:40,l=x+12;
+   cut(l,y+31,size,size,'#b83a4a',3);
+   crop(l,y+31,size,size,()=>drawResident(rockFood,l+floor(size/2),y+31+size+(tight?8:2),mod(time,4.5)<.1));
+   label('Marisol   /   Beach 97 Boardwalk',l+size+7,y+(tight?33:37),GOLD,1,1);
+   label('Keep your taco away from pelicans.',l+size+7,y+(tight?47:53),MILK)
   }else if(restaurant){
    const size=tight?30:40,l=x+12;
    cut(l,y+31,size,size,'#21676c',3);
@@ -80,20 +86,20 @@ function inventory(){
   else mid('HP '+human(rosa).hp+'/'+humanHP(rosa)+'     SP '+human(rosa).sp+'/'+humanSP(rosa),W/2,y+60,ICE,1,1);
  }
  const top=y+(store?(tight?64:78):74),bottom=y+h-(tight?52:59);
- const count=store||med||!hasTakeout()?3:6;
- const rh=floor((bottom-top)/count);
- inputList=[];cols=1;
+ const count=store||med?3:hasRockFood()?9:hasTakeout()?6:3;
+ const grid=count===9,rows=grid?5:count,rh=floor((bottom-top)/rows);
+ inputList=[];cols=grid?2:1;
  for(let index=0;index<count;index++){
-  const i=restaurant?index+3:index;
+  const i=rockStand?index+6:restaurant?index+3:index;
   const {name,kind,price}=med?remedies[i]:{name:food[i][0],price:food[i][2]};
-  const amount=med?medCount(i):(P.bag[i]||0),dy=top+rh*index,cy=dy+floor((rh-3)/2),active=med&&sick(kind);
+  const amount=med?medCount(i):(P.bag[i]||0),active=med&&sick(kind);
   const effect=med?'Cures '+kind:food[i][1],on=selected===index;
   const action=()=>{
    selected=index;
    if(store){
     if(P.money<price){sfx('bad');sub='Not enough cash.';announce(sub);return}
     P.money-=price;
-    if(rx){P.meds??=[0,0,0];P.meds[i]++}else{while(P.bag.length<=(restaurant?5:i))P.bag.push(0);P.bag[i]++}
+    if(rx){P.meds??=[0,0,0];P.meds[i]++}else{while(P.bag.length<=i)P.bag.push(0);P.bag[i]++}
     sub=name+' added to your bag.';sfx('item')
    }else{
     const err=med?cure(i):eat(i,rosa);sub=err||(med?remedies[i].relief:'Used '+name.toLowerCase()+'.');
@@ -102,10 +108,19 @@ function inventory(){
    announce(sub);save()
   };
   inputList.push(action);
+  if(grid){
+   const cw=floor((w-27)/2),bx=x+12+(index%2)*(cw+3),dy=top+floor(index/2)*rh,sw=index===8?w-24:cw,cy=dy+floor((rh-2)/2);
+   const hot=button(bx,dy,sw,rh-2,action,'Use '+name);
+   cut(bx,dy,sw,rh-2,on?GOLD:hot?EDGE:'#303e61',2);
+   label(name.replace('Boardwalk ',''),bx+6,cy-4,on?NAVY:MILK,1,measure(name,1,1)<sw-28?1:0);
+   label('x'+amount,bx+sw-6,cy-4,on?NAVY:MINT,1,1,'right');
+   continue
+  }
+  const dy=top+rh*index,cy=dy+floor((rh-3)/2);
   const hot=button(x+12,dy,w-24,rh-3,action,(store?'Buy ':'Use ')+name);
   cut(x+12,dy,w-24,rh-3,on?GOLD:hot?EDGE:'#303e61',3);
-  const left=x+(med||restaurant?40:22);
-  if(restaurant)plateIcon(i,x+25,cy);
+  const left=x+(med||restaurant||rockStand?40:22);
+  if(restaurant||rockStand)plateIcon(i,x+25,cy);
   if(med)bottle(i,x+17,cy-10);
   if(count===6){
    label(name,x+17,cy-4,on?NAVY:MILK,1,1);
@@ -118,13 +133,13 @@ function inventory(){
   label('x'+amount,x+w-(store?76:60),cy-4,on?NAVY:MINT,1,1,'right');
   label(store?'Buy $'+price:'Use',x+w-20,cy-4,on?NAVY:GOLD,1,1,'right')
  }
- const hint=restaurant?'Takeout   /   Use from your bag in battle.':med&&!store?(sick(remedies[selected]?.kind)?ailments[remedies[selected].kind].effect:'Select a medicine to use.'):store?'Select an item to buy.':touch?'Select an item to use.':'Left / Right to switch tabs.';
+ const hint=grid&&food[selected]?food[selected][0]+'   /   '+food[selected][1]:rockStand?'Boardwalk food   /   Use from your bag in battle.':restaurant?'Takeout   /   Use from your bag in battle.':med&&!store?(sick(remedies[selected]?.kind)?ailments[remedies[selected].kind].effect:'Select a medicine to use.'):store?'Select an item to buy.':touch?'Select an item to use.':'Left / Right to switch tabs.';
  mid(sub||hint,W/2,bottom+3,FADE);
  const by=y+h-(tight?33:38),half=floor((w-28)/2);
  if(med){
-  const jump=rx?()=>openUI('medicine'):inMarket()?()=>visitShopPoint(2):()=>goToMap(folk.indexOf(pharmacist));
+  const jump=rx?()=>openUI('medicine'):inRockaway()?()=>visitRockStop(1):inMarket()?()=>visitShopPoint(2):()=>goToMap(folk.indexOf(pharmacist));
   inputList.push(jump);
-  choice(rx?'Use medicine':inMarket()?'Walk to exit':'Walk to Walgreens',x+12,by,half,24,3,jump);
+  choice(rx?'Use medicine':inRockaway()?'Beach 90 A Train':inMarket()?'Walk to exit':'Walk to Walgreens',x+12,by,half,24,3,jump);
   inputList.push(closeUI);choice(rx?'Leave':'Back',x+16+half,by,half,24,4,closeUI)
  }else{
   if(store){

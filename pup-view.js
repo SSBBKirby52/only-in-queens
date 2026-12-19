@@ -4,7 +4,8 @@
 let pupMenu=null;
 const pupTabs=()=>pupMenu.shop?['Food','Collars']:['Food','Collars','Moves'];
 function collarRows(){
- return collars.filter(c=>c.reward?!pupMenu.shop&&pup().owned.includes(c.id):pupMenu.shop?!!c.island===!!pupMenu.store.island:!c.island||pup().owned.includes(c.id))
+ const tier=x=>x?.rock?'rock':x?.island?'island':'town';
+ return collars.filter(c=>c.reward?!pupMenu.shop&&pup().owned.includes(c.id):pupMenu.shop?tier(c)===tier(pupMenu.store):(!c.island&&!c.rock)||pup().owned.includes(c.id))
 }
 function openPup(shop=false,tab=0,store=petcoClerk){
  pupMenu={store,shop,atShop:shop,from:mode,previous:backMode,origin:selected,previousTab:sub};
@@ -33,7 +34,7 @@ function pupLabel(){
  }
  if(tab===1&&selected<collarRows().length){
   const c=collarRows()[selected];
-  return c.name+'. '+c.info+' '+(pup().owned.includes(c.id)?collarAction(c):'$'+c.price+(c.island?' at Salty Paws.':' at Petco.'))
+  return c.name+'. '+c.info+' '+(pup().owned.includes(c.id)?collarAction(c):'$'+c.price+(c.rock?' at Surf Paws.':c.island?' at Salty Paws.':' at Petco.'))
  }
  if(tab===2&&selected<moveBook(true).length)return moveBookLabel(true,selected);
  return buttons.find(a=>a.run===inputList[selected])?.desc||''
@@ -117,7 +118,7 @@ function pupView(){
  const m=pupMenu;
  if(m.item){collarReview();return}
  const {shop,tab,notice}=m,p=pup(),tabs=pupTabs();
- const {x,y,w,h}=gearTitle(shop?m.store.storeName+'   /   Cross Bay':'Party   /   Chumley',H>=380?342:301);
+ const {x,y,w,h}=gearTitle(shop?m.store.storeName+'   /   '+(m.store.rock?'Rockaway':'Cross Bay'):'Party   /   Chumley',H>=380?342:301);
  const left=x+12,width=w-24,short=h<265,tall=h>=330;
  const th=short?18:24,portrait=short?40:54,ty=y+35+portrait;
  pupHeader(left,y+31,width,portrait,wornCollar());
@@ -154,11 +155,11 @@ function pupView(){
   label(price,right,cy-4,equipped||owned?MINT:GOLD,1,1,'right')
  });
  const hint=tab===1?rows[selected]?.detail:
-  shop?(m.store.island?"Omar  /  Yes, we do take paw prints.":"Penny  /  He asked for a loyalty card."):!p.hp?'Feed Chumley or rest at home to revive him.':'Treats, dog food or rest at home heal him.';
+  shop?(m.store.rock?"Toby  /  Chumley already picked the sunny aisle.":m.store.island?"Omar  /  Yes, we do take paw prints.":"Penny  /  He asked for a loyalty card."):!p.hp?'Feed Chumley or rest at home to revive him.':'Treats, dog food or rest at home heal him.';
  mid(notice||hint||(touch?'Tap a tab to switch.':'Left / Right to switch tabs.'),W/2,by-(short?12:15),notice?GOLD:ICE);
  }
  const link=m.atShop?[shop?'Feed & gear':'Shop',()=>{m.shop=!m.shop;sfx('tap');pupTab(min(1,m.tab))}]:
   inMarket()?['To exit',()=>{pupMenu=null;fitting=null;visitShopPoint(2)}]:
-  inChannel()?['Salty Paws',()=>{pupMenu=null;fitting=null;visitChannel(3)}]:['Petco (10)',()=>{pupMenu=null;fitting=null;goToMap(folk.indexOf(petcoClerk))}];
+  inRockaway()?['Surf Paws',()=>{pupMenu=null;fitting=null;visitRockStop(4)}]:inChannel()?['Salty Paws',()=>{pupMenu=null;fitting=null;visitChannel(3)}]:['Petco (10)',()=>{pupMenu=null;fitting=null;goToMap(folk.indexOf(petcoClerk))}];
  gearFooter(left,by,width,[link,[tabs[(tab+1)%tabs.length]+' >',()=>{sfx('tap');pupTab(tab+1)}],[shop?'Leave':'Back',closeUI]],tall)
 }

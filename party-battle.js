@@ -79,8 +79,8 @@ function dogMove(b,action){
   }
   case 'Big Bark':{
    const scale=areaScale(b),damage=scaledHit(barkPower(s),scale),foes=living(b);let confused=0;
-   const answer=wakeDue(b);
-   if(answer){b.barkTurn=b.turn;b.note='Chumley drowns out the foghorn!'}
+   const answer=wakeDue(b)||tideDue(b);
+   if(answer){b.barkTurn=b.turn;b.note=tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
    if(scale<1)b.note=noWakeHint;
    for(const foe of foes){
     hitFoe(b,foe,damage);

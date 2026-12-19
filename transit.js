@@ -1,12 +1,14 @@
 'use strict';
 // Unlock off the existing victory record, including saves made before the
-// trains ran. The same two agents handle map walks and direct interaction.
+// trains ran. Rockaway Beach (Beach 90th St) opens after clearing Chapter 3.
 const railStops=[
- {agent:folk.find(n=>n.id==='station'),name:'Howard Beach'},
- {agent:bcAgent,name:'Broad Channel'}
+ {agent:folk.find(n=>n.id==='station'),name:'Howard Beach',short:'Howard Bch'},
+ {agent:bcAgent,name:'Broad Channel',short:'Broad Ch.'},
+ {agent:rockAgent,name:'Rockaway Beach',short:'Rockaway'}
 ];
 const railOpen=()=>won('tug');
-const isStation=n=>railStops.some(stop=>stop.agent===n);
+const activeRailStops=()=>rockOpen()?railStops:railStops.slice(0,2);
+const isStation=n=>activeRailStops().some(stop=>stop.agent===n);
 const ticketPrice=3,rideSeconds=2.8;
 let ticket=null;
 function railHint(agent){
@@ -14,13 +16,16 @@ function railHint(agent){
   if(agent===bcAgent)return 'Noel Rd   /   Service suspended';
   return bridgeOpen()?'Trains resume after the S.S. Overdraft.':'Coleman Square   /   Meet the conductor'
  }
- return 'Ride to '+railStops.find(s=>s.agent!==agent).name+'   /   $'+ticketPrice+' per person'
+ const opts=activeRailStops().filter(s=>s.agent!==agent);
+ return (opts.length>1?'A train to '+opts.map(s=>s.short).join(' or '):'Ride to '+opts[0].name)+'   /   $'+ticketPrice+' per person'
 }
-function railQuote(agent){
- const from=railStops.find(s=>s.agent===agent),to=railStops.find(s=>s.agent!==agent);
+function railQuote(agent,dest=null){
+ const stops=activeRailStops();
+ const from=stops.find(s=>s.agent===agent),options=stops.filter(s=>s.agent!==agent);
+ const to=dest&&options.includes(dest)?dest:options[0];
  // All human party members travel, including at zero HP.
  const passengers=['Brendan',...(P.rosa?['Rosa']:[]),...(P.nick?['Nicholas']:[])];
- return {from,to,passengers,total:passengers.length*ticketPrice,south:agent!==bcAgent}
+ return {from,to,options,passengers,total:passengers.length*ticketPrice,south:stops.indexOf(to)>stops.indexOf(from)}
 }
 function ticketDescription(){
  const {from,to,total,passengers}=ticket;
@@ -37,18 +42,21 @@ function leaveStation(){
  if(mode!=='fare')return;
  ticket=null;buttons=[];roam()
 }
-function boardTrain(quote){
+function boardTrain(quote,dest=quote?.to){
  // Only the displayed ticket can be paid. Repeated taps, old controls
  // and canceled purchases cannot start another trip.
  if(mode!=='fare'||!ticket||ticket!==quote)return;
- const {from,to,total}=ticket;
+ const stops=activeRailStops();
+ const {from,total}=ticket,to=dest||ticket.to;
  if(!railOpen()||dist(P,from.agent)>43){leaveStation();return}
- if(railQuote(from.agent).total!==total){offerTrain(from.agent);return}
+ if(railQuote(from.agent,to).total!==total){offerTrain(from.agent);return}
  if(P.money<total){sfx('bad');announce(ticketDescription());return}
+ ticket.to=to;ticket.south=stops.indexOf(to)>stops.indexOf(from);
  halt();buttons=[];inputList=[];selected=0;mode='ride';sub='';backMode='world';
  routeX=routeY=null;trail=[];walk=0;
  P.money-=total;
  P.x=to.agent.x;P.y=to.agent.y+35;P.face=0;
+ if(to.agent===rockAgent)P.enteredRockaway=true;
  dog={x:P.x-24,y:P.y+2,step:0,face:0};
  scatterEnemies(3);
  // Store the fare and the new location together, even if the page
@@ -77,8 +85,8 @@ function railMarker(x,y){
  mid('A',x,v-3,MILK,1,1)
 }
 function fareView(){
- const q=ticket,{from,to,total,passengers}=q;
- const {x,y,w,h}=modal('     From '+from.name,350,288);
+ const q=ticket,{from,to,options,total,passengers}=q;
+ const {x,y,w,h}=modal('     From '+from.name,356,288);
  const l=x+12,r=x+w-12,span=w-24,cx=x+round(w/2);
  oval(x+21,y+15,9,9,'#2863d1');mid('A',x+21,y+12,MILK,1,1);
  const top=y+30,sceneH=h-154;
@@ -100,7 +108,16 @@ function fareView(){
  label('Cash  $'+P.money,r,a+70,canPay?MINT:ROSE,1,1,'right');
  const by=y+h-38;
  if(canPay){
-  simpleList([['Ride for $'+total,()=>boardTrain(q)],['Leave',leaveStation]],l,by,span,27,4,2)
+  if(options.length>1){
+   const compact=span<296;
+   simpleList([
+    [compact?options[0].short:options[0].name,()=>boardTrain(q,options[0])],
+    [compact?options[1].short:options[1].name,()=>boardTrain(q,options[1])],
+    ['Leave',leaveStation]
+   ],l,by,span,27,4,3)
+  }else{
+   simpleList([['Ride for $'+total,()=>boardTrain(q,to)],['Leave',leaveStation]],l,by,span,27,4,2)
+  }
  }else{
   const half=floor((span-4)/2);
   cut(l,by,half,27,'#3e2c49',3);

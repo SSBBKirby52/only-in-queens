@@ -75,7 +75,7 @@ function fireMove(b,{cmd,cost,target}){
   const crit=(small||kick)&&chance(s.guts);b.critical=crit;
   const scale=wave?areaScale(b):1;
   if(scale<1)b.note=noWakeHint;
-  const damage=targets.map(foe=>scaledHit((base+int(0,3))*(crit?1.5:1)*(b.rosaDaze?.75:1),scale*(!kick&&['broc','snow'].includes(foe.kind)?1.4:1)));
+  const damage=targets.map(foe=>scaledHit((base+int(0,3))*(crit?1.5:1)*(b.rosaDaze?.75:1),scale*(!kick&&['broc','snow','bucket'].includes(foe.kind)?1.4:1)));
   b.rosaDaze=false;
   b.fire={targets,damage,sun,wave,small,kick,landed:false};
   b.line=kick?'Rosa winds up for a kick!':'Rosa cast '+cmd+'!';b.next=time+.32;

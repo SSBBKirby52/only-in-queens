@@ -32,7 +32,13 @@ const collars=[
  {id:'mate',reward:true,name:'First Mate Collar',color:'#1ab6cd',edge:'#284998',light:'#ffe680',attack:3,defense:6,pep:1,
   detail:'+3 ATK, +6 DEF, +1 Pep',info:'A tiny brass bell. Hit harder, take 6% less damage and start with 1 extra Pep.'},
  {id:'beacon',island:true,name:'Beacon Collar',price:49,color:'#efaa35',edge:'#a64a36',light:'#fff399',pep:2,endure:true,defense:10,
-  detail:'+10 DEF, full Pep, endure',info:'Block 10% more damage, start at full Pep and survive one knockout with 1 HP.'}
+  detail:'+10 DEF, full Pep, endure',info:'Block 10% more damage, start at full Pep and survive one knockout with 1 HP.'},
+ {id:'coralreef',rock:true,name:'Reef Collar',price:68,color:'#ff6e5e',edge:'#9e294d',light:'#ffe39e',attack:6,defense:8,
+  detail:'+6 ATK, +8 DEF',info:'Built for the Rockaway boardwalk. Heavy bites and tough defense.'},
+ {id:'riptide',rock:true,name:'Riptide Collar',price:82,color:'#2ad4d8',edge:'#174b8c',light:'#c2ffff',attack:5,speed:10,dodge:30,
+  detail:'+5 ATK, +10 SPD, 30% dodge',info:'Move fast and dodge nearly a third of incoming attacks.'},
+ {id:'surfking',reward:true,name:'Surf King Collar',color:'#ffb736',edge:'#9e3847',light:'#fff7b5',attack:6,defense:10,pep:2,endure:true,
+  detail:'+6 ATK, +10 DEF, full Pep, endure',info:'King Tide trophy collar. Maximum Pep, endure once and huge stats.'}
 ];
 const wornCollar=()=>collars.find(c=>c.id===pup().collar&&pup().owned.includes(c.id))||null;
 function dogStats(c=wornCollar(),lv=dogLevel()){

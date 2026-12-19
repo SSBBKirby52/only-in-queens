@@ -23,6 +23,7 @@ function planNick(b,hero,dog=null,rosa=null){
 }
 function nickChoices(b){
  const moves=iceSkills();
+ if(tideDue(b))moves[2][1]='Freezes Tidal Surge solid!';
  if(scanDue(b))moves[2][1]='Stops the scanner before it fires!';
  return [...moves,b.plannedDog||b.heroPlan||b.plannedRosa?['Back','Change the previous move.']:['Run','Leave this battle.']]
 }
@@ -68,7 +69,7 @@ function iceMove(b,{cmd,cost,target}){
   if(big)b.avalancheUsed=true;
   const dmg=strike?attackPower(s,b.fork):round(s.intelligence*(big?1.91:all?.68:lock?.85:.63))+(b.fork?.power||0)+(big?18:5);
   const damage=targets.map(f=>{
-   const mod=strike?1:['frank','milk'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
+   const mod=strike?1:['frank','milk','urchin','pelican'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
    return scaledHit((dmg+int(0,3)-(strike?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.nickDaze?.75:1)*mod,all?areaScale(b):1)
   });
   b.nickDaze=false;b.ice={strike,all,big,lock,targets,damage,landed:false};
@@ -86,7 +87,7 @@ function iceImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.iceCmd+' hit for '+a.damage.join(', ')+'.';
-  if(a.lock&&scanDue(b)){b.jammed=b.turn;b.note='The scanner is frozen solid!'}
+  if(a.lock&&(scanDue(b)||tideDue(b))){b.jammed=b.turn;b.note=tideDue(b)?'The wave crest is frozen solid!':'The scanner is frozen solid!'}
   else if(a.lock){
    // The current order is already locked. Slow the next three queues.
    b.target.chill=3;b.target.chilledOn=b.turn;b.note='Foe speed halved for 3 rounds.'

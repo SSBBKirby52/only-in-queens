@@ -196,7 +196,7 @@ function victoryView(b){
  const lines=wrap(b.winText,span),roomy=H>=310;
  const boss=b.kind===chapter.boss,note=['gull','radio','crab'].includes(b.kind);
  const trail=refugeSpecies.includes(b.kind);
- const summary=[storeKinds.includes(b.kind)?'Store patrols   '+marketClears()+' / '+shopPatrols.length:b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':channelSpecies.includes(b.kind)?
+ const summary=[b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':rockKinds.includes(b.kind)?'Rockaway patrols   '+rockWins()+' / '+rockPatrols.length:storeKinds.includes(b.kind)?'Store patrols   '+marketClears()+' / '+shopPatrols.length:b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':channelSpecies.includes(b.kind)?
   (b.rematch?'75% XP':'First win')+'   /   Island '+channelWins()+' of '+channelPatrols.length:b.kind==='osprey'?'Mini-boss cleared!   Fourth note':trail?
   (b.rematch?'75% XP':'First win')+'   /   Trails '+trailWins()+' of '+refugePatrols.length:note?'Door chime   '+notes()+' of 3 notes':boss?'Boss '+chapter.number+' cleared!  '+chapter.area:
   (b.rematch?'75% XP':'First win')+'   /   Streets '+streetWins()+' of '+townPatrols];

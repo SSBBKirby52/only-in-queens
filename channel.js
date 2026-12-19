@@ -2,7 +2,7 @@
 // Broad Channel continues on the same grid. Long stretches of the boulevard
 // and the numbered side roads are compressed to fit a walkable neighborhood.
 const channelStart=3545;
-const inChannel=()=>P.y>=channelStart&&!inMarket();
+const inChannel=()=>P.y>=channelStart&&!inMarket()&&!inRockaway();
 const channelSpecies=['buoy','goose','eel','bass'];
 const channelPatrols=[
  ['goose',512,3902],['buoy',1112,3888,'y'],['eel',1142,4100],['bass',335,4270],
@@ -54,10 +54,11 @@ const channelFolk=[
  adriennes
 ];
 const jettyBell={id:'dockbell',name:'Pier bell',x:1384,y:5887};
+const rockBridgeTrigger={id:'rockgate',name:'Rockaway Bridge',x:CB,y:6022};
 const channelStops=[
  ['Ball field',bcKit],['A train',bcAgent],['High Tide',bcClothes],['Salty Paws',bcPets],
  ['Drift Weapons',bcMagic],['Shad Creek',bcJetty],['Library',bcJune],["Adrienne's",adriennes],
- ['Pier bell',jettyBell],['Refuge map',null],['Howard Beach',null]
+ ['Pier bell',jettyBell],['Rockaway Bridge',rockBridgeTrigger],['Refuge map',null],['Howard Beach',null]
 ];
 const channelSites=[
  [539,4337,714,4429,bcClothes],[884,4337,1055,4429,bcPets],[884,4510,1057,4605,bcMagic],
@@ -66,6 +67,7 @@ const channelSites=[
 function channelTap(x,y){
  if(x>=1368&&x<1406&&y>=5848&&y<=5906||x>=1406&&x<=1543&&y>=5821&&y<=5913)return jettyBell;
  if(x>=1510&&x<=1655&&y>=3860&&y<=4320)return bcAgent;
+ if(x>=720&&x<=878&&y>=6005&&y<=6065)return rockBridgeTrigger;
  return channelSites.find(([a,b,r,d])=>x>=a&&x<=r&&y>=b&&y<=d)?.[4]
 }
 function channelLocation(){
@@ -87,6 +89,7 @@ function channelLocation(){
 function channelGoal(){
  if(!P.rosa)return ['Meet Rosa at Shad Creek docks',5];
  if(!won('tug'))return ["Ring the bell past Adrienne's",8];
+ if(won('king')&&!won('kraken'))return ['Cross Rockaway Bridge to Rockaway Beach',9];
  if(P.shopKey&&!won("king"))return ["A train to Howard Beach / Stop & Shop",1];
  if(!told(bcAgent.id))return ['Meet Lou at the A train on Noel Rd',1];
  if(!told(adriennes.id))return ["Visit Adrienne's on Van Brunt Rd",7];
@@ -105,4 +108,4 @@ function channelStep(from){
  }
 }
 const channelWins=()=>wild.filter(e=>e.index>=channelPatrolStart&&e.index<marketStart&&won(e.id)).length;
-const localNeighbors=()=>inChannel()?channelFolk:neighbors;
+const localNeighbors=()=>inRockaway()?rockFolk:inChannel()?channelFolk:neighbors;

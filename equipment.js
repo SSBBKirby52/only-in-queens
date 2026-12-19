@@ -38,7 +38,20 @@ const gearStock=[
  {id:'tidephones',island:true,slot:'head',name:'Sonar Headset',price:39,stats:{intelligence:6},immune:'daze',colors:['#422878','#b266e1','#96edff']},
  {id:'shellstar',island:true,slot:'weapon',name:'Echo Shell',price:44,power:6,stats:{intelligence:4},colors:['#9c3c61','#ff8b78','#ffedac'],notes:[72,79,83,86]},
  {id:'tidegem',island:true,slot:'weapon',name:'Tide Prism',price:52,power:7,stats:{speed:5},colors:['#2551aa','#25cfc5','#adffea'],notes:[64,71,76,83]},
- {id:'solar',island:true,slot:'weapon',name:'Sun Dial',price:65,power:9,stats:{guts:4},colors:['#a0294f','#ff963d','#fff79e'],notes:[62,69,74,78,81]}
+ {id:'solar',island:true,slot:'weapon',name:'Sun Dial',price:65,power:9,stats:{guts:4},colors:['#a0294f','#ff963d','#fff79e'],notes:[62,69,74,78,81]},
+ // Rockaway Beach stock (Boarder's Choice & Jetty Armory).
+ {id:'sandals',rock:true,slot:'foot',name:'Boardwalk Sneakers',price:58,stats:{speed:10,guts:6},colors:['#184a6e','#2cc8c2','#fff28b']},
+ {id:'fins',rock:true,slot:'foot',name:'Tide Runners',price:64,stats:{defense:9},immune:'cold',colors:['#203a74','#4ea4eb','#c9faff']},
+ {id:'wetsuit',rock:true,slot:'body',name:'Neon Wetsuit',price:72,stats:{defense:10,speed:4},immune:'poison',colors:['#1b2e59','#1bc2b5','#ff7b54']},
+ {id:'hawaiian',rock:true,slot:'body',name:'Aloha Shirt',price:68,stats:{offense:9,luck:10},colors:['#a82c4e','#ff6e54','#ffe675']},
+ {id:'shades',rock:true,slot:'head',name:'Surf Shades',price:62,stats:{offense:6,speed:6},immune:'daze',colors:['#18294d','#35a4e6','#ffe46b']},
+ {id:'sunhat',rock:true,slot:'head',name:'Lifeguard Visor',price:70,stats:{intelligence:8,defense:4},immune:'paralysis',colors:['#9c2240','#f24452','#fff4c4']},
+ {id:'conchbell',rock:true,slot:'weapon',name:'Conch Bell',price:88,power:11,stats:{speed:5},colors:['#b8425e','#ff9982','#fff2cc'],notes:[69,76,81,88]},
+ {id:'atlantic',rock:true,slot:'weapon',name:'Atlantic Star',price:118,power:14,stats:{guts:8},colors:['#1f489c','#3fd4e8','#fff69c'],notes:[64,71,76,83,88]},
+ {id:'lighthouse',rock:true,rosa:true,slot:'weapon',name:'Lighthouse Lamp',price:92,power:11,stats:{intelligence:6},colors:['#a62e49','#ff7b47','#fff39c']},
+ {id:'flare',rock:true,rosa:true,slot:'weapon',name:'Solar Flare',price:124,power:14,stats:{speed:7},colors:['#b5284c','#ff9a2e','#ffffb8']},
+ {id:'glacier',rock:true,nick:true,slot:'weapon',name:'Glacier Trident',price:135,power:17,stats:{defense:6},colors:['#1b5c9e','#4de3f2','#e8ffff'],notes:[69,76,83,88]},
+ {id:'permafrost',rock:true,nick:true,slot:'weapon',name:'Permafrost Lance',price:165,power:20,stats:{intelligence:9},colors:['#3c3496','#7ab8ff','#f2feff'],notes:[67,74,81,86,93]}
 ];
 const gearById=Object.fromEntries(gearStock.map(item=>[item.id,item]));
 const ownsGear=item=>!!P.ownedGear?.includes(item.id);
@@ -96,7 +109,7 @@ function openGear(store=null,rosa=false){
  const slot=store?gearSlots.indexOf(store.slots[0]):0;
  fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
  openUI('gear');
- announce(store?.island?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
+ announce(store?.island||store?.rock?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
   store?'Bay Gear. Foot equipment. Left and right change categories.':'Equipment. Choose Foot, Body, Head or Weapon.')
 }
 function gearTabs(page=fitting.page){
@@ -112,7 +125,8 @@ function gearPage(page,slot=fitting.slot,index=0,notice=''){
 }
 function gearList(){
  const {page,slot}=fitting;
- return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||(item.nick?'nick':!!item.rosa)===wearing())&&(page==='shop'?item.price>0&&!!item.island===!!fitting.store.island:ownsGear(item)))
+ const tier=x=>x?.rock?'rock':x?.island?'island':'town';
+ return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||(item.nick?'nick':!!item.rosa)===wearing())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
 }
 function inspectGear(item,index){
  if(!gearList().includes(item))return;

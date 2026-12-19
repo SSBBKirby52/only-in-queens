@@ -12,7 +12,7 @@ const learnedMoves=(dog,lv=dog?dogLevel():level(),since=0)=>moveLevels
 const movieSkill=cmd=>cmd==='Double Feature'||cmd==='Triple Feature';
 const boltSkill=cmd=>cmd==='Lab Spark'||cmd==='Lab Spark II'||cmd==='Static Storm';
 const physicalSkill=cmd=>['Attack','Bite','Pounce','Zoomies','Kick','Strike'].includes(cmd);
-const quickPup=cmd=>cmd==='Big Bark'&&wakeDue(battle)||['Stay','Guard Dog','Good Boy','Run','Growl','Zoomies','Grumpy Old Man'].includes(cmd);
+const quickPup=cmd=>cmd==='Big Bark'&&(wakeDue(battle)||tideDue(battle))||['Stay','Guard Dog','Good Boy','Run','Growl','Zoomies','Grumpy Old Man'].includes(cmd);
 const dogPower=b=>b.grumpy?{...b.dogStats,attack:round(b.dogStats.attack*1.5)}:b.dogStats;
 function heroSkills(b=null){
  const weak=b&&living(b).some(sparkWeak);

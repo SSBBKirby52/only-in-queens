@@ -164,7 +164,8 @@ function trioWin(b){
   mid(m.owner+' learned '+m.name+'!',W/2,top+2,m.owner==='Rosa'?'#ffac73':m.dog?ICE:GOLD,1,1);
   top+=lineH
  }
- const summary=b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
+ const summary=b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
+  rockKinds.includes(b.kind)?'Rockaway patrols   '+rockWins()+' / '+rockPatrols.length:
   storeKinds.includes(b.kind)?'Store patrols   '+marketClears()+' / '+shopPatrols.length:
   channelSpecies.includes(b.kind)?'Island patrols   '+channelWins()+' / '+channelPatrols.length:
   b.kind==='osprey'?'Fourth note recovered!':'First win!');

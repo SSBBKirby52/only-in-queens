@@ -42,7 +42,7 @@ function attackRange(s,weapon){
  const base=attackPower(s,weapon);
  return base+'-'+(base+3)
 }
-const foeSpeed={waffle:39,snow:25,frank:56,broc:32,cobra:46,milk:36,king:40,tug:22,buoy:14,goose:23,eel:30,bass:21,gull:6,crab:4,radio:9,train:13,meter:3,cart:9,case:4,pigeon:10,bagel:5,hydrant:5,raccoon:8,clam:3,ball:11,fare:9,squirrel:32,wasp:21,terrapin:7,mantis:23,osprey:18};
+const foeSpeed={shark:52,urchin:34,bucket:30,pelican:46,kraken:46,waffle:39,snow:25,frank:56,broc:32,cobra:46,milk:36,king:40,tug:22,buoy:14,goose:23,eel:30,bass:21,gull:6,crab:4,radio:9,train:13,meter:3,cart:9,case:4,pigeon:10,bagel:5,hydrant:5,raccoon:8,clam:3,ball:11,fare:9,squirrel:32,wasp:21,terrapin:7,mantis:23,osprey:18};
 const dodgeRate=s=>s.speed/2,hangOnRate=s=>min(100,s.guts*2);
 function chance(percent){return rand()*100<percent}
 const statInfo=[
