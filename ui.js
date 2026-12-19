@@ -299,7 +299,7 @@ function journalView(){
   const note=won('tug')?'Chapter 2 complete!   First Mate Collar':inRefuge()?refugeGoal()[0]:channelGoal()[0];
   mid(note,W/2,by-13,won('tug')?MINT:GOLD,1,measure(note,1,1)<=w-20?1:0);
   simpleList([['Map',()=>openUI('map')],['Neighbors',()=>openUI('neighbors')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
- }else{
+ }else if(n===3){
   label('Chapter 3 / Stop & Shop',l,top,ICE,1,1);
   checkRow(0,'Officer Marino',!!P.shopKey,P.shopKey?'Store key':'Howard Beach');
   checkRow(1,'Walk-in Freezer',!!P.nick,P.nick?'Nicholas':'Find voice');
