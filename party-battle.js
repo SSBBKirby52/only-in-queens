@@ -66,7 +66,7 @@ function dogMove(b,action){
   case 'Zoomies':
   case 'Pounce':{
    const dash=cmd==='Zoomies',bite=cmd==='Bite',foe=target.hp?target:living(b)[0];
-   const base=bite?bitePower(s):dash?s.attack*2+3:s.attack;
+   const base=bite?bitePower(s):dash?s.attack*2+3:pouncePower(s);
    b.target=b.focus=foe;
    const dealt=physicalHit(b,foe,base+int(0,2)-shellPenalty(foe,cmd));
    const verb=bite?'Chumley bit for ':dash?'Zoomies! Chumley hit for ':'Chumley pounced for ';

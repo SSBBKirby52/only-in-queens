@@ -54,11 +54,12 @@ function feedPup(i){
 const barkCost=()=>told('reward')?2:3;
 const barkPower=s=>s.attack+1+(told('bestdog')?6:0);
 const bitePower=s=>s.attack+max(2,round(s.attack*.3));
+const pouncePower=s=>s.attack+max(4,round(s.attack*.55));
 function pupMoves(s=dogStats()){
- const bite=bitePower(s);
+ const bite=bitePower(s),pounce=pouncePower(s);
  return [
   ['Bite',bite+'-'+(bite+2)+' physical damage. No Pep used.',0],
-  ['Pounce',s.attack+'-'+(s.attack+2)+' damage to one foe.',-1],
+  ['Pounce',pounce+'-'+(pounce+2)+' damage to one foe.',-1],
   ['Big Bark',barkPower(s)+' to all. May confuse.',barkCost()],
   ['Good Boy','Restore 12 HP to Brendan.',3],
   ['Guard Dog','Take all hits at 40% damage.',-1],
