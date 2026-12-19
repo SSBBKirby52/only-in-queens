@@ -1,6 +1,6 @@
 'use strict';
 // Cumulative XP. Chumley needs 20 for his first level, then 8 more per step.
-const dogLevelXP=Array.from({length:30},(_,i)=>4*i*(i+4));
+const dogLevelXP=Array.from({length:40},(_,i)=>4*i*(i+4));
 const dogLevel=()=>levelIndex(pup().xp,dogLevelXP)+1;
 const dogMax=(lv=dogLevel())=>32+5*(lv-1),pepMax=5;
 const newPup=(lv=1)=>({xp:dogLevelXP[lv-1],hp:dogMax(lv),food:[2,1],collar:null,owned:[]});
@@ -43,7 +43,7 @@ const collars=[
 const wornCollar=()=>collars.find(c=>c.id===pup().collar&&pup().owned.includes(c.id))||null;
 function dogStats(c=wornCollar(),lv=dogLevel()){
  const n=lv-1;
- return {attack:5+n+(c?.attack||0),defense:12+2*n+(c?.defense||0),speed:7+n+(c?.speed||0)}
+ return {attack:5+n+(c?.attack||0),defense:min(80,min(70,12+2*n)+(c?.defense||0)),speed:7+n+(c?.speed||0)}
 }
 function dogFoodError(i){
  if(!snacks[i]||!pup().food[i])return 'Out of stock. Try Petco on the map.';

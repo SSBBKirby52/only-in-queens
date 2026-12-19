@@ -1,11 +1,11 @@
 'use strict';
 // Name, HP, Power, XP, cash, then encounter, attack, big move and victory text.
 const bestiary={
- shark:['Land Shark',465,36,68,36,"A great white in board shorts and flip-flops.","Chomp rush!","Jaws on the boardwalk!","He pads back toward the surf."],
- urchin:['Sunburn Urchin',510,35,72,38,"SPF zero. Attitude one hundred.","A prickly poke!","Heat wave spines!","It rolls back under a beach umbrella."],
- bucket:['Sandcastle Knight',545,34,74,40,"Built at low tide. Refuses to leave.","Shovel slash!","Sandblast charge!","It collapses into a tidy mound."],
- pelican:['Boardwalk Pelican',445,35,66,35,"Swallowed a whole funnel cake. Still hungry.","A heavy wing slap!","Belly flop!","It burps up a coupon and flaps off."],
- kraken:['King Tide',3650,47,320,220,"EIGHT ARMS! NO WAITING!","Riptide slam!","Tidal Surge!","King Tide shrinks to a polite beach ball."],
+ shark:['Land Shark',860,72,130,60,"A great white in board shorts and flip-flops.","Chomp rush!","Jaws on the boardwalk!","He pads back toward the surf."],
+ urchin:['Sunburn Urchin',920,65,135,62,"SPF zero. Attitude one hundred.","A prickly poke!","Heat wave spines!","It rolls back under a beach umbrella."],
+ bucket:['Sandcastle Knight',980,68,140,66,"Built at low tide. Refuses to leave.","Shovel slash!","Sandblast charge!","It collapses into a tidy mound."],
+ pelican:['Boardwalk Pelican',780,62,120,54,"Swallowed a whole funnel cake. Still hungry.","A heavy wing slap!","Belly flop!","It burps up a coupon and flaps off."],
+ kraken:['King Tide',6800,92,560,340,"EIGHT ARMS! NO WAITING!","Riptide slam!","Tidal Surge!","King Tide shrinks to a polite beach ball."],
  waffle:['Wafflegeist',314,27,43,23,"It floats over a syrup puddle.","Butter side down!","A syrup downpour!","It agrees to split the check."],
  snow:['Frostbite',365,30,51,27,"Three ice cubes in a trench scarf.","A chilly reception!","Freezer burn!","It melts into a very small puddle."],
  frank:['Frankenfurter',302,30,42,25,"A dachshund on a roll!","A running start!","Relish rush!","Chumley gives his bun back."],
@@ -606,7 +606,7 @@ function battleView(){
 }
 function statGains(oldLv){
  const prev=statsFor(oldLv),next=statsFor();
- return statInfo.map(([key,name])=>key==='luck'&&next.luck===prev.luck?'Luck MAX':name+' +'+(next[key]-prev[key]))
+ return statInfo.map(([key,name])=>next[key]===prev[key]?name+' MAX':name+' +'+(next[key]-prev[key]))
 }
 function resultView(){
  if(mode==='win'){victoryView(battle);return}

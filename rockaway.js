@@ -138,7 +138,7 @@ function visitJetty(){
  if(clear)chime([64,67,72,76,79,84,88],.14);
  else{tone(36,0,.74,.14,'triangle',-2);tone(43,.07,.68,.1,'triangle',-2)}
  announce(clear?'Rockaway Beach. Seventh note recovered. Chumley earned the Surf King Collar. Keep exploring.':
-  'East Jetty. King Tide. Boss 4. Level 24 or above recommended. Blow the conch to fight or leave the jetty.')
+  'East Jetty. King Tide. Boss 4. Level 30 or above recommended. Blow the conch to fight or leave the jetty.')
 }
 function summonKraken(){
  if(won('kraken')||mode!=='jetty')return;
@@ -194,7 +194,7 @@ function jettyView(){
   simpleList([['Keep exploring',roam]],x+floor((w-152)/2),y+h-36,152,25)
  }else{
   mid('The Atlantic surf boss guards the East Jetty.',W/2,y+h-61,MILK);
-  mid('Lv. 24+   /   Ice Lock stops Tidal Surge!',W/2,y+h-48,ICE);
+  mid('Lv. 30+   /   Ice Lock stops Tidal Surge!',W/2,y+h-48,ICE);
   simpleList([['Blow the conch',summonKraken],['Leave jetty',roam]],x+12,y+h-36,w-24,25,4,2)
  }
 }

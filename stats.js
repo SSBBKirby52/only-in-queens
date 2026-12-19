@@ -1,6 +1,6 @@
 'use strict';
 // Cumulative XP. The first level costs 16 XP, then each step costs 8 more.
-const levelXP=Array.from({length:30},(_,i)=>4*i*(i+3));
+const levelXP=Array.from({length:40},(_,i)=>4*i*(i+3));
 const xpVersion=2;
 function levelIndex(xp,thresholds){
  let i=0;
@@ -28,11 +28,12 @@ function migrateXP(player){
 const hpMax=(lv=level())=>40+(lv-1)*7,spMax=(lv=level())=>12+(lv-1)*3;
 function statsFor(lv=level(),gear=P.gear){
  const n=lv-1;
- const stats={offense:9+2*n,defense:4+2*n,speed:6+2*n,guts:5+2*n,luck:min(60,10+5*n),intelligence:8+3*n};
+ const stats={offense:9+2*n,defense:min(62,4+2*n),speed:6+2*n,guts:5+2*n,luck:min(60,10+5*n),intelligence:8+3*n};
  for(const slot of gearSlots){
   const item=worn(slot,gear);
   if(item)for(const [key,value] of Object.entries(item.stats))stats[key]+=value
  }
+ stats.defense=min(78,stats.defense);
  return stats
 }
 // Only standard Attack uses weapon power. The $8 Star Pop restores the
@@ -42,8 +43,8 @@ function attackRange(s,weapon){
  const base=attackPower(s,weapon);
  return base+'-'+(base+3)
 }
-const foeSpeed={shark:52,urchin:34,bucket:30,pelican:46,kraken:46,waffle:39,snow:25,frank:56,broc:32,cobra:46,milk:36,king:40,tug:22,buoy:14,goose:23,eel:30,bass:21,gull:6,crab:4,radio:9,train:13,meter:3,cart:9,case:4,pigeon:10,bagel:5,hydrant:5,raccoon:8,clam:3,ball:11,fare:9,squirrel:32,wasp:21,terrapin:7,mantis:23,osprey:18};
-const dodgeRate=s=>s.speed/2,hangOnRate=s=>min(100,s.guts*2);
+const foeSpeed={shark:70,urchin:50,bucket:46,pelican:64,kraken:66,waffle:39,snow:25,frank:56,broc:32,cobra:46,milk:36,king:40,tug:22,buoy:14,goose:23,eel:30,bass:21,gull:6,crab:4,radio:9,train:13,meter:3,cart:9,case:4,pigeon:10,bagel:5,hydrant:5,raccoon:8,clam:3,ball:11,fare:9,squirrel:32,wasp:21,terrapin:7,mantis:23,osprey:18};
+const dodgeRate=s=>min(45,s.speed/2),hangOnRate=s=>min(100,s.guts*2);
 function chance(percent){return rand()*100<percent}
 const statInfo=[
  ['offense','Offense',s=>[gearName(worn('weapon'),'weapon')+'   '+attackRange(s,worn('weapon'))+' base damage.','Bonuses follow the equipped outfit.']],

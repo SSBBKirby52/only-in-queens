@@ -2,7 +2,7 @@
 // Each boss changes its pattern once, between actions. The first new
 // move always waits for a fresh command menu so the party can react.
 const phaseData={
- kraken:{title:'High Tide',line:'King Tide raises the Atlantic surf!',tip:'Ice Lock freezes Tidal Surge! Big Bark halves it.',speed:64,move:'Tidal Surge'},
+ kraken:{title:'High Tide',line:'King Tide raises the Atlantic surf!',tip:'Ice Lock freezes Tidal Surge! Big Bark halves it.',speed:82,move:'Tidal Surge'},
  king:{title:'Double Shift',line:'Lane 13 clocks in for another shift!',tip:'Ice Lock jams the scanner. Guard too!',speed:58,move:'Red Scan'},
  tug:{title:'Full Steam',line:'The wheelhouse splits wide open!',tip:'Big Bark stops the Ghost Wake!',speed:39,move:'Ghost Wake'},
  gull:{title:'Extra Cheese',line:'The Slice King ordered a second pie!',tip:'He gets 8 HP and dives faster.',speed:12,move:'Crust Dive'},
