@@ -53,11 +53,13 @@ const rockPatrols=[
 // Solid footprints in Rockaway local coordinates (0..RW, 0..RH).
 const rockBlocks=[
  [1110,118,255,95], // Beach 90th Station
- [310,252,165,84],[565,252,165,84],[885,252,165,84], // Boulevard shops
- [100,458,105,76],[315,458,165,76],[580,458,130,76],[890,458,165,76],[1265,458,175,76], // Bungalows
- [410,582,180,76],[1030,588,120,66], // Boardwalk pavilion & Surf shack
- [242,796,86,18],[782,786,34,34], // Volleyball net & Lifeguard chair
- [132,226,88,22],[266,228,62,20] // Skatepark quarter-pipes
+ [310,252,165,84],[565,252,165,84],[885,252,165,84],[1248,250,178,84], // Boulevard shops & Surfside Gelato
+ [100,458,105,76],[315,458,165,76],[580,458,130,76],[890,458,165,76],[1070,464,66,70],[1265,458,175,76], // Bungalows & cottage
+ [115,578,152,66],[410,582,180,76],[1030,588,120,66],[1245,578,152,66], // Boardwalk Arcade, Bites, Surf Shack & Tacos
+ [242,796,86,18],[782,786,34,34],[832,798,42,18],[1198,782,34,34], // Volleyball net, Lifeguard chairs & rescue boat
+ [132,226,88,22],[266,228,62,20], // Skatepark quarter-pipes
+ [490,144,54,16],[942,144,54,16],[1408,144,54,16],[102,356,54,16],[700,404,54,16],[605,578,54,16],[870,578,54,16], // Parked surf cars
+ [1076,332,48,18] // Q53 Bus Shelter
 ];
 function rockSolid(x,y){
  x-=RX;y-=RY;
