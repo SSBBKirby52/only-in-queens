@@ -48,7 +48,12 @@ const forestBlocks=[
  [1130,455,240,150], // Strack Pond
  [670,170,260,145], // 1903 Forest Park Carousel pavilion
  [120,190,150,95],[1310,170,170,105], // Dense north-west & north-east oak groves
- [590,440,86,66],[870,415,86,66] // Woodland boulder & pine clusters
+ [590,440,86,66],[870,415,86,66], // Woodland boulder & pine clusters
+ [82,692,258,72],[96,336,216,74], // SW & mid-west woodland groves
+ [475,146,136,78],[986,140,146,72], // NW & NE Carousel oak woods
+ [515,708,168,68],[1175,668,185,78],[1218,334,195,72], // Central & Strack Pond picnic groves
+ [575,260,44,36],[640,948,46,24], // Carousel Ticket Booth & Trailhead Map Kiosk
+ [1425,795,76,82],[66,805,58,78] // Far-east & far-west border groves
 ];
 function forestSolid(x,y){
  x-=FX;y-=FY;
