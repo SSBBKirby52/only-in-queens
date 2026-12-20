@@ -5,13 +5,13 @@ const autumnGreens=[
  ['#332726','#633b28','#8a582e','#b87f35','#dea942','#fae078']
 ];
 function makeAutumnOak(i){
- const s=surface(70,84);
+ const k=floor(abs(i))%2,s=surface(70,84);
  on(s,()=>{
-  const u=31,v=80,r=19+(i%2)*3;
+  const u=31,v=80,r=19+k*3;
   poly('#392f39',u-11,v,u-6,v-4,u-5,v-25,u+4,v-29,u+6,v-5,u+11,v,u+3,v,u,v+2,u-3,v);
   box(u-4,v-24,8,22,'#6e3e33');box(u-3,v-20,2,17,'#ad623b');box(u+3,v-24,2,22,'#4a2c34');
   line(u-5,v-20,u-13,v-30,'#4c3334',4);line(u+3,v-17,u+13,v-28,'#4c3334',4);
-  foliage(u,v-16-r,r,autumnGreens[i%2])
+  foliage(u,v-16-r,r,autumnGreens[k])
  });
  return s
 }
@@ -46,8 +46,9 @@ function pineTree(x,y,tall=false){
  }
 }
 function oakProp(x,y,kind=0,autumn=false){
+ const k=floor(abs(kind));
  oval(x+7,y,20,7,'#1d304244');oval(x+3,y,11,4,'#14243a4d');
- const art=autumn?(autumnOakArt[kind%2]||(autumnOakArt[kind%2]=makeAutumnOak(kind%2))):(treeArt[kind%12]||(treeArt[kind%12]=makeTree(kind%12)));
+ const art=autumn?(autumnOakArt[k%2]||(autumnOakArt[k%2]=makeAutumnOak(k%2))):(treeArt[k%12]||(treeArt[k%12]=makeTree(k%12)));
  forestProps.push({x:FX+x,y:FY+y,tree:true,fn:()=>stamp(art,FX+x-31,FY+y-80)})
 }
 function pineProp(x,y,tall=false){
@@ -322,13 +323,13 @@ function buildForest(){
   // 12. Dense multi-species perimeter forest (oaks, autumn oaks & tall pines).
   for(let x=26;x<FW-20;x+=36){
    if(x<706||x>894){
-    if(x%72===26)oakProp(x,76,x/36,x%144===26);else pineTree(x,74,true);
+    if(x%72===26)oakProp(x,76,floor(x/36),x%144===26);else pineTree(x,74,true);
     pineTree(x+14,98,false);
-    if(x%72===26)oakProp(x,1096,x/18,x%216===26);else pineTree(x+8,1090,true)
+    if(x%72===26)oakProp(x,1096,floor(x/18),x%216===26);else pineTree(x+8,1090,true)
    }
   }
   for(let y=104;y<FH-70;y+=44){
-   if(y%88===16){oakProp(34,y,y/11,y%176===16);oakProp(FW-34,y+10,y/11+3,y%176===104)}
+   if(y%88===16){oakProp(34,y,floor(y/11),y%176===16);oakProp(FW-34,y+10,floor(y/11)+3,y%176===104)}
    else{pineProp(34,y,true);pineProp(FW-36,y+8,true)}
   }
   // 13. Rich interior woodland groves (Y-sorted oaks, autumn oaks & evergreens).
