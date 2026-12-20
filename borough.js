@@ -517,7 +517,7 @@ function buildTown(){
  for(let i=props.length-1;i>=0;i--)if(props[i].x>=716&&props[i].x<=880&&props[i].y<=172)props.splice(i,1);
  paving(724,0,148,164);street(737,0,122,164,true,true);
  for(const rx of [725,868]){frame(rx-2,0,6,148,INK,'#5d8c82');box(rx-1,0,2,146,MILK)}
- unblock(728,106,140,76);block(700,88,196,20);
+ unblock(722,96,152,98);block(700,78,196,18);
  seed=oldSeed;
  for(let i=0;i<26;i++)leaves.push([rand(),rand(),rand()*7]);
  });

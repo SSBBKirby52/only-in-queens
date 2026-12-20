@@ -14,9 +14,13 @@ const townPatrols=patrolHomes.length;
 const channelPatrolStart=townPatrols+refugePatrols.length;
 const marketStart=channelPatrolStart+channelPatrols.length;
 const rockStart=marketStart+shopPatrols.length;
-const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
+const forestStart=rockStart+rockPatrols.length;
+const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
 // A group patrols, counts toward the Journal and respawns as one street stop.
 const patrolPairs={
+ [forestStart+4]:['stag','A woodland jam session gets rowdy!','They pack up their antlers and tambourine.'],
+ [forestStart+5]:['owl','Night shift meets rush hour on the Blue Trail!','Both clock out for the evening.'],
+ [forestStart+6]:['stump','Mushroom and oak form a forest wall!','They agree to share the shade.'],
  [rockStart+4]:['pelican','Surf and turf on Rockaway Blvd!','Both agree to take a rain check.'],
  [rockStart+5]:['urchin','A sandcastle with a spiky moat!','High tide settles the dispute.'],
  [marketStart+3]:['waffle','A frozen breakfast fights back!','Breakfast has been postponed.'],
@@ -37,6 +41,9 @@ const patrolPairs={
 };
 // The two southern patrols are the first formations with three enemies.
 const patrolTrios={
+ [forestStart+7]:['stag','coyote','The Forest Park welcoming committee!','They leave a five-star trail review.'],
+ [forestStart+8]:['shroom','owl','Deep woods ambush near Carousel Plaza!','The trail clears out again.'],
+ [forestStart+9]:['stag','stump','Three woodland regulars block the north loop!','They trot back into the oaks.'],
  [rockStart+6]:['shark','bucket','Beach day turns into a brawl!','Everyone packs up their towels.'],
  [rockStart+7]:['shark','urchin','The boardwalk lunch crowd strikes!','They waddle back toward the surf.'],
  [marketStart+7]:['milk','snow','The food pyramid topples!','They settle into a balanced diet.'],
@@ -69,6 +76,7 @@ const streetWins=()=>wild.filter(e=>e.index<townPatrols&&won(e.id)).length;
 const trailWins=()=>wild.filter(e=>e.index>=townPatrols&&e.index<channelPatrolStart&&won(e.id)).length;
 // Sight distance, running speed and patrol distance in world pixels.
 const habits={
+ stag:[136,162,32],shroom:[114,124,24],owl:[138,168,34],stump:[108,118,22],coyote:[140,174,34],
  shark:[136,162,32],urchin:[108,118,22],bucket:[115,126,26],pelican:[128,150,30],
  waffle:[105,136,24],snow:[115,108,29],frank:[122,171,22],broc:[110,138,24],cobra:[114,144,24],milk:[105,138,26],
  goose:[122,155,28],buoy:[116,113,27],eel:[132,164,31],bass:[125,133,30],
@@ -152,8 +160,8 @@ function pursue(e,target,dt,speed){
 function updateStreets(dt){
  invuln=max(0,invuln-dt);
  for(const e of wild){
-  const isRock=e.index>=rockStart,isShop=e.index>=marketStart&&e.index<rockStart;
-  if(isRock!==inRockaway()||isShop!==inMarket())continue;
+  const isForest=e.index>=forestStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
+  if(isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
   if(e.index>=townPatrols&&!bridgeOpen())continue;
   if(!e.active){
    // Wait for an open sidewalk. Never materialize under the player.
@@ -212,7 +220,7 @@ function drawStreetEnemy(e){
  }
  at(e.x,e.y-lift,()=>{
   const dir=e.state==='patrol'&&e.axis==='x'?e.dir:e.dx;
-  if(['pigeon','goose','eel','pelican'].includes(e.kind)?dir>0:['cart','squirrel','terrapin','frank','shark'].includes(e.kind)&&dir<0)g.scale(-1,1);
+  if(['pigeon','goose','eel','pelican','coyote'].includes(e.kind)?dir>0:['cart','squirrel','terrapin','frank','shark','stag'].includes(e.kind)&&dir<0)g.scale(-1,1);
   if(e.partner==='raccoon')enemySprite('raccoon',0,-21,1,false,0);
   enemySprite(e.kind,0,0,1,false,stride)
  });

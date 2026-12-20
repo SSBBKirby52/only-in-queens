@@ -11,13 +11,16 @@ const chapters=[
   teaser:'South of Broad Channel, the Rockaway Bridge lowers.',
   unlock:'Chapter 4 open!   Rockaway Beach (South)'},
  {number:4,area:'Rockaway',title:'Rockaway Beach',boss:'kraken',
-  teaser:'Seven notes echo from the bay to the ocean.',
-  unlock:'All 4 chapters cleared!   7 notes found'}
+  teaser:'North of Howard Beach, the oaks of Forest Park stir.',
+  unlock:'Chapter 5 open!   Forest Park (North)'},
+ {number:5,area:'Forest Park',title:'Forest Park',boss:'carousel',
+  teaser:'Beyond the north archway, the lights of Forest Hills wait.',
+  unlock:'Chapter 5 cleared!   8 notes found'}
 ];
 const chapter=chapters[0];
-const currentChapter=()=>!bridgeOpen()?chapters[0]:!won('tug')?chapters[1]:!won('king')?chapters[2]:chapters[3];
-const chapterUnlocked=n=>n===1||n===2&&bridgeOpen()||n===3&&won('tug')||n===4&&won('king');
-const chapterCleared=n=>n===1?bridgeOpen():n===2?won('tug'):n===3?won('king'):won('kraken');
+const currentChapter=()=>!bridgeOpen()?chapters[0]:!won('tug')?chapters[1]:!won('king')?chapters[2]:!won('kraken')?chapters[3]:chapters[4];
+const chapterUnlocked=n=>n===1||n===2&&bridgeOpen()||n===3&&won('tug')||n===4&&won('king')||n===5&&won('kraken');
+const chapterCleared=n=>n===1?bridgeOpen():n===2?won('tug'):n===3?won('king'):n===4?won('kraken'):won('carousel');
 const SAVE='hb.phantom.v1',startX=960,startY=446;
 const fresh={chumley:newPup(),x:startX,y:startY,face:0,hp:40,sp:12,xp:0,xpVersion,bag:[2,1,0],money:10,beaten:[],met:[],tokens:[],done:false,read:false,mute:false,ending:false};
 let P=JSON.parse(JSON.stringify(fresh));
@@ -59,10 +62,11 @@ const folk=[
  {id:'chapel',name:'Gia',x:120,y:625},
  {id:'party',name:'Theo',x:993,y:1419},
  {id:'bruno',name:'Nico',x:639,y:773},
- ...neighbors,pharmacist,gearClerk,weaponClerk,petcoClerk,bridgeOfficer,...refugeFolk,...channelFolk,glassArtist,...rockFolk
+ ...neighbors,pharmacist,gearClerk,weaponClerk,petcoClerk,bridgeOfficer,...refugeFolk,...channelFolk,glassArtist,...rockFolk,...forestFolk
 ];
 const spots=[[424,248],[134,970],[677,1305],[823,1897],[1246,1020],[1555,412],[2003,1395],[1670,1924]];
 function locationName(){
+ if(inForest())return forestLocation();
  if(inRockaway())return rockLocation();
  if(inMarket())return marketZone();
  if(dist(P,marketDoor)<76)return 'Stop & Shop';
@@ -85,6 +89,7 @@ function locationName(){
  return 'Old Howard Beach'
 }
 function objective(){
+ if(inForest())return forestGoal();
  if(inRockaway())return rockGoal();
  if(inMarket())return storeGoal();
  if(!inChannel()&&!inRefuge()&&P.shopKey&&!won('king'))return ['Enter Stop & Shop on Cross Bay', 'market'];
@@ -100,10 +105,11 @@ function objective(){
  if(!told('bestdog'))return [told('tie')?"Bring the bow tie to Russo's":'Meet Gia at St. Helen',told('tie')?13:12];
  const left=streetGoal-streetWins();
  if(left>0)return ['Beat '+left+' new foe'+(left===1?'':'s')+' at red map dots',-1];
+ if(won('kraken')&&!won('carousel'))return ['Head north over Woodhaven to Forest Park',13];
  if(won('king')&&!won('kraken'))return ['A train or bridge to Rockaway Beach',5];
  return won('osprey')?['Free roam in Howard Beach',-1]:['Cross Addabbo Bridge to the refuge',10];
 }
-function goal(n){return n===rockRico&&!told('rico')||n===glassArtist&&!P.rosa|| n===adriennes&&channelGoal()[1]===7||n===bcAgent&&!told(n.id)||n===captain&&!won('osprey')||n===fern&&!told('fern')||n.id==='chef'&&!won('gull')||n.id==='vetro'&&!won('crab')||n.id==='park'&&!won('radio')||n.id==='station'&&!P.done&&notes()===3||n.id==='library'&&P.tokens.length===8&&!told('reward')}
+function goal(n){return n===forestAnna&&!P.anna||n===forestHollis&&!told('hollis')||n===rockRico&&!told('rico')||n===glassArtist&&!P.rosa|| n===adriennes&&channelGoal()[1]===7||n===bcAgent&&!told(n.id)||n===captain&&!won('osprey')||n===fern&&!told('fern')||n.id==='chef'&&!won('gull')||n.id==='vetro'&&!won('crab')||n.id==='park'&&!won('radio')||n.id==='station'&&!P.done&&notes()===3||n.id==='library'&&P.tokens.length===8&&!told('reward')}
 function actorShadow(x,y,w,h){oval(x+2,y,w,h,'#291b4552');oval(x,y,w-3,h-1,'#281e3754')}
 function world(){
  cx=clamp(round(P.x-W/2),0,DW-W);cy=clamp(round(P.y-H/2-7),0,ground.height-H);
@@ -113,7 +119,7 @@ function world(){
   acts.push({x:o.x,y:o.y,fn:()=>{actorShadow(o.x,o.y,10,4);drawResident(bridgeOfficer,o.x,o.y-(mode==='officer'?abs(round(2*sin(o.elapsed*12))):0))}})
  }
  folk.forEach((a,i)=>acts.push({...a,fn:()=>{
- if(a===glassArtist&&P.rosa||a===bridgeOfficer&&officerWalk)return;
+ if(a===glassArtist&&P.rosa||a===forestAnna&&P.anna||a===bridgeOfficer&&officerWalk)return;
  actorShadow(a.x,a.y,11,4);drawResident(a,a.x,a.y,mod(time+i*3,4.3)<.13);
  if(mode!=='world')return;
  const top=a.y-residentHeight(a)-6;
@@ -132,20 +138,27 @@ function world(){
  spots.forEach(([x,y],i)=>{if(!P.tokens.includes(i))acts.push({x,y,fn:()=>{oval(x,y,6,2,SH);icon('coin',x,y-9+round(sin(time*3+i)));if(sin(time*4+i)>.5)shine(x+5,y-16,GOLD)}})});
  for(let e of wild)if(e.active)acts.push({x:e.x,y:e.y,fn:()=>drawStreetEnemy(e)});
  acts.push({x:P.x,y:P.y,fn:()=>{actorShadow(P.x,P.y,11,4);person(P.x,P.y,'hero',P.face,step,mod(time+1,5.2)<.14)}});
- if(P.rosa){
-  const r=rosaPosition();
+ if(rosaActive()){
+  const r=companionPos('rosa');
   acts.push({x:r.x,y:r.y,fn:()=>{actorShadow(r.x,r.y,11,4);person(r.x,r.y,'rosa',r.face,-step,mod(time+1.7,4.9)<.14,false,P.rosa.gear)}})
  }
- if(P.nick){
-  const r=nickPosition();
+ if(nickActive()){
+  const r=companionPos('nick');
   acts.push({x:r.x,y:r.y,fn:()=>{actorShadow(r.x,r.y,11,4);person(r.x,r.y,'nick',r.face,step,mod(time+2.3,4.1)<.14,false,P.nick.gear)}})
  }
- acts.push({...dog,fn:()=>{actorShadow(dog.x,dog.y,9,3);puppy(dog.x,dog.y,dog.face,dog.step)}});
+ if(annaActive()){
+  const r=companionPos('anna');
+  acts.push({x:r.x,y:r.y,fn:()=>{actorShadow(r.x,r.y,11,4);person(r.x,r.y,'anna',r.face,-step,mod(time+2.9,4.3)<.14,false,P.anna.gear)}})
+ }
+ if(pupOut()){
+  const dPos=companionPos('pup');
+  acts.push({x:dPos.x,y:dPos.y,fn:()=>{actorShadow(dPos.x,dPos.y,9,3);puppy(dPos.x,dPos.y,dPos.face,step)}})
+ }
  if(route.length){
  for(let i=1;i<route.length;i+=3){let {x,y}=route[i];acts.push({x,y,fn:()=>{oval(x,y,2,1,'#2830589c');box(x-1,y-1,3,2,'#fff5d8bb')}})}
  acts.push({x:routeX,y:routeY,fn:()=>icon('pin',routeX,routeY-8)})
  }
- if(inRockaway())drawRockaway(acts);else if(inMarket())drawMarket(acts);else drawTown(cx,cy,acts)
+ if(inForest())drawForest(acts);else if(inRockaway())drawRockaway(acts);else if(inMarket())drawMarket(acts);else drawTown(cx,cy,acts)
 }
 function button(x,y,w,h,run,desc,enabled=true){
  let hot=hoverX>=x&&hoverX<x+w&&hoverY>=y&&hoverY<y+h;if(enabled)buttons.push({x,y,w,h,run,desc});return hot&&enabled
@@ -185,7 +198,7 @@ function keycap(x,y,key){
 function hud(){
  let mobile=W<421,d=mobile?7:10,small=W<346;
  panel(d,d,small?119:128,39);
- icon('pin',d+17,d+20);label(inRockaway()?'Rockaway Beach':inMarket()?'Stop & Shop':inChannel()?'Broad Channel':inRefuge()?'Jamaica Bay':'Howard Beach',d+31,d+9,MILK,1,1);label(locationName(),d+31,d+23,GOLD);
+ icon('pin',d+17,d+20);label(inForest()?'Forest Park':inRockaway()?'Rockaway Beach':inMarket()?'Stop & Shop':inChannel()?'Broad Channel':inRefuge()?'Jamaica Bay':'Howard Beach',d+31,d+9,MILK,1,1);label(locationName(),d+31,d+23,GOLD);
  button(d,d,small?119:128,39,()=>openUI('map'),'Map');
  let x=W-d-28;
  iconButton('menu',x,d,()=>openUI('menu'),'Menu (Esc)');
@@ -200,7 +213,7 @@ function hud(){
  }
 
  let n=nearest(),walkMode=route.length>0;
- const action=n===rockBridge?'Cross':n===rockConch?(won('kraken')?'Visit':'Blow'):n===rockBridgeTrigger?(rockOpen()?'Cross':'Check'):n===marketDoor?(P.shopKey?'Enter':'Check'):n===frontDoors?'Exit':n===kingLane?'Check':shopStops.includes(n)?(n===freezerBoy&&!P.nick?'Talk':'Check'):railOpen()&&isStation(n)?'Ride':n===jettyBell?(won('tug')?'Visit':'Ring'):n===brendanHome?'Enter':n?.kind?'Battle':n?'Talk':'';
+ const action=n===forestSouth?'Exit':n===forestNorth?'Check':n===forestCarousel?(won('carousel')?'Visit':'Pull'):n===forestGateTrigger?(forestOpen()?'Cross':'Check'):n===rockBridge?'Cross':n===rockConch?(won('kraken')?'Visit':'Blow'):n===rockBridgeTrigger?(rockOpen()?'Cross':'Check'):n===marketDoor?(P.shopKey?'Enter':'Check'):n===frontDoors?'Exit':n===kingLane?'Check':shopStops.includes(n)?(n===freezerBoy&&!P.nick?'Talk':'Check'):railOpen()&&isStation(n)?'Ride':n===jettyBell?(won('tug')?'Visit':'Ring'):n===brendanHome?'Enter':n?.kind?'Battle':n?'Talk':'';
  if(!mobile&&!touch){
  let choices=[['WASD','Move'],['Space',action||'Interact'],['M','Map']];
  let width=choices.reduce((s,[k,t])=>s+measure(k,1,1)+measure(t)+26,8),x=W-d-width,y=H-d-27;
@@ -219,22 +232,25 @@ function hud(){
  }
 }
 function nearest(){
+ if(inForest()){if(dist(P,forestSouth)<48)return forestSouth;if(dist(P,forestNorth)<48)return forestNorth;if(dist(P,forestCarousel)<48)return forestCarousel}
+ if(!inForest()&&!inRockaway()&&!inMarket()&&!inChannel()&&!inRefuge()&&dist(P,forestGateTrigger)<44)return forestGateTrigger;
  if(inRockaway()){if(dist(P,rockBridge)<44)return rockBridge;if(dist(P,rockConch)<44)return rockConch}
  if(inChannel()&&dist(P,rockBridgeTrigger)<40)return rockBridgeTrigger;
- if(!inMarket()&&!inRockaway()&&dist(P,marketDoor)<39)return marketDoor;
+ if(!inForest()&&!inMarket()&&!inRockaway()&&dist(P,marketDoor)<39)return marketDoor;
  if(inMarket()){
   const n=shopStops.find(a=>dist(a,P)<=42&&clearStreet(P,a));if(n)return n
  }
  if(dist(P,jettyBell)<38)return jettyBell;
  if(byBarricade())return bridgeOfficer;
  if(dist(P,brendanHome)<39)return brendanHome;
- return [...folk,...wild.filter(e=>e.active)].filter(e=>(e!==glassArtist||!P.rosa)&&dist(P,e)<=(e.id==='chef'?65:43)&&(!e.kind||clearStreet(P,e))).sort((a,b)=>dist(P,a)-dist(P,b))[0]
+ return [...folk,...wild.filter(e=>e.active)].filter(e=>(e!==glassArtist||!P.rosa)&&(e!==forestAnna||!P.anna)&&dist(P,e)<=(e.id==='chef'?65:43)&&(!e.kind||clearStreet(P,e))).sort((a,b)=>dist(P,a)-dist(P,b))[0]
 }
 function init(){
  buildTown();
  // Previously the last few steps of the approach were an empty road.
  if(atRoadblock(P.x,P.y)){P.y=gateY-5;P.x=clamp(P.x,733,863)}
- if(inRockaway()||inMarket()||P.y>1833&&(abs(P.x-CB)<80||inRefuge()||inChannel())){
+ syncParty();
+ if(inForest()||inRockaway()||inMarket()||P.y>1833&&(abs(P.x-CB)<80||inRefuge()||inChannel())){
   const offsets=[[0,-24],[24,0],[-24,0],[0,24],[0,0]];
   const [dx,dy]=offsets.find(([x,y])=>!blocked(P.x+x,P.y+y))||[0,0];dog.x=P.x+dx;dog.y=P.y+dy
  }

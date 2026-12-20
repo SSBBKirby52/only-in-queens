@@ -1,6 +1,6 @@
 'use strict';
 // Cumulative XP. Chumley needs 20 for his first level, then 8 more per step.
-const dogLevelXP=Array.from({length:40},(_,i)=>4*i*(i+4));
+const dogLevelXP=Array.from({length:50},(_,i)=>4*i*(i+4));
 const dogLevel=()=>levelIndex(pup().xp,dogLevelXP)+1;
 const dogMax=(lv=dogLevel())=>32+5*(lv-1),pepMax=5;
 const newPup=(lv=1)=>({xp:dogLevelXP[lv-1],hp:dogMax(lv),food:[2,1],collar:null,owned:[]});

@@ -41,10 +41,11 @@ function partyCard(x,y,w,h,isDog,b=null){
 // Keep the center of the playfield clear on short windows.
 function shortPartyHud(x,bottom){
  const rows=[
-  ...(P.nick?[['Nicholas',P.nick.hp,nickMax(),'SP '+P.nick.sp,ICE,openNick,'N']]:[]),
-  ...(P.rosa?[['Rosa',P.rosa.hp,rosaMax(),'SP '+P.rosa.sp,'#ffad7b',openRosa,'R']]:[]),
+  ...(annaActive()?[['Anna',P.anna.hp,annaMax(),'SP '+P.anna.sp,'#ff88b0',openAnna,'U']]:[]),
+  ...(nickActive()?[['Nicholas',P.nick.hp,nickMax(),'SP '+P.nick.sp,ICE,openNick,'N']]:[]),
+  ...(rosaActive()?[['Rosa',P.rosa.hp,rosaMax(),'SP '+P.rosa.sp,'#ffad7b',openRosa,'R']]:[]),
   ['Brendan',P.hp,hpMax(),'SP '+P.sp,MILK,()=>openUI('stats'),'C'],
-  ['Chumley',pup().hp,dogMax(),'Lv.'+dogLevel(),GOLD,()=>openPup(),'P']
+  ...(pupOut()?[['Chumley',pup().hp,dogMax(),'Lv.'+dogLevel(),GOLD,()=>openPup(),'P']]:[])
  ];
  const h=rows.length*20+8,y=bottom-h,w=145;
  panel(x,y,w,h);
@@ -61,17 +62,23 @@ function shortPartyHud(x,bottom){
  return y
 }
 function partyHud(x,y){
- if(W<399&&H<362&&(P.nick||P.rosa))return shortPartyHud(x,y+69);
- if(P.nick)nickHud(x,y-(P.rosa?70:35));
- if(P.rosa)rosaHud(x,y-35);
- partyCard(x,y,149,33,false);partyCard(x,y+35,149,34,true);
- button(x,y,149,34,()=>openUI('stats'),'Stats (C)');
- button(x,y+35,149,34,()=>openPup(),'Chumley (P)');
- return y-(P.rosa?35:0)-(P.nick?35:0)
+ const ids=activePartyIds();
+ if(W<399&&H<362&&ids.length>2)return shortPartyHud(x,y+69);
+ const bottom=y+69;
+ const order=[...syncParty().filter(id=>id!=='pup').reverse(),'hero',...(pupOut()?['pup']:[])];
+ const top=bottom-order.length*35;
+ order.forEach((id,i)=>{
+  const dy=top+i*35;
+  if(id==='anna')annaHud(x,dy);
+  else if(id==='nick')nickHud(x,dy);
+  else if(id==='rosa')rosaHud(x,dy);
+  else if(id==='hero'){partyCard(x,dy,149,33,false);button(x,dy,149,34,()=>openUI('stats'),'Stats (C)')}
+  else{partyCard(x,dy,149,34,true);button(x,dy,149,34,()=>openPup(),'Chumley (P)')}
+ });
+ return top
 }
 function partyBattleHud(b,x,y,w,tiny,short){
- if(P.nick){nickTeamHud(b,x,y,w,tiny,short);return}
- if(P.rosa){trioHud(b,x,y,w,tiny,short);return}
+ if(P.rosa||P.nick||P.anna){partyTeamHud(b,x,y,w,tiny,short);return}
  if(tiny){
   const half=floor((w-3)/2);
   for(let i=0;i<2;i++)partyCard(x+i*(half+3),y,half,short?23:49,!!i,b)
@@ -154,22 +161,27 @@ function dogMoveArt(b,center,bot,by,z){
 // Each reward row rolls its own meter over at that character's thresholds.
 // The animation is cosmetic. All XP has already been saved by victory().
 function rewardRow(b,x,y,w,h,isDog){
- const nick=isDog==='nick',rosa=isDog==='rosa',gain=nick?(b.nickXP||0):rosa?(b.rosaXP||0):isDog?b.dogXP:b.xp,up=nick?b.nickLevelUp:rosa?b.rosaLevelUp:isDog?b.dogLevelUp:b.levelUp;
- const total=nick?P.nick.xp:rosa?P.rosa.xp:isDog?pup().xp:P.xp,curve=isDog&&!nick&&!rosa?dogLevelXP:levelXP;
+ const anna=isDog==='anna',nick=isDog==='nick',rosa=isDog==='rosa',dog=isDog===true;
+ const id=anna?'anna':nick?'nick':rosa?'rosa':dog?'pup':'hero';
+ const standby=isBench(id)&&!(anna&&b.bandshell)&&!(rosa&&b.beacon);
+ const gain=anna?(b.annaXP||0):nick?(b.nickXP||0):rosa?(b.rosaXP||0):dog?b.dogXP:b.xp;
+ const up=anna?b.annaLevelUp:nick?b.nickLevelUp:rosa?b.rosaLevelUp:dog?b.dogLevelUp:b.levelUp;
+ const total=anna?P.anna.xp:nick?P.nick.xp:rosa?P.rosa.xp:dog?pup().xp:P.xp,curve=dog?dogLevelXP:levelXP;
  const t=clamp((time-b.wonAt)/.42,0,1);
  const progress=xpProgress(total-gain+floor(gain*t),curve);
- const leveled=up&&progress.lv>(nick?b.oldNickLv:rosa?b.oldRosaLv:isDog?b.oldDogLv:b.oldLv);
- const z=h-9,px=x+4,py=y+3,left=px+z+6,right=x+w-7,top=y+floor((h-21)/2);
- cut(x,y,w,h-3,up?'#403957':'#2c3a61',3);
- if(nick)nickPortrait(px,py,z);else if(rosa)rosaPortrait(px,py,z);else if(isDog)pupPortrait(px,py,z,z);
+ const leveled=up&&progress.lv>(anna?b.oldAnnaLv:nick?b.oldNickLv:rosa?b.oldRosaLv:dog?b.oldDogLv:b.oldLv);
+ const z=max(16,h-9),px=x+4,py=y+3,left=px+z+6,right=x+w-7,top=y+floor((h-20)/2);
+ cut(x,y,w,h-3,up?'#403957':standby?'#252c4b':'#2c3a61',3);
+ if(anna)annaPortrait(px,py,z);else if(nick)nickPortrait(px,py,z);else if(rosa)rosaPortrait(px,py,z);else if(dog)pupPortrait(px,py,z,z);
  else{
   cut(px,py,z,z,'#5172a4',3);
   updatePortrait();stamp(portrait,px,py,1,z,z)
  }
- label(nick?'Nicholas':rosa?'Rosa':isDog?'Chumley':'Brendan',left,top,MILK,1,1);
+ label(anna?'Anna':nick?'Nicholas':rosa?'Rosa':dog?'Chumley':'Brendan',left,top,standby?FADE:MILK,1,1);
  label('Lv.'+progress.lv+(leveled?' UP!':''),left+(nick?61:54),top,leveled?GOLD:ICE,1,1);
- label(rosa&&b.beacon?'Joined!':gain?'+'+gain+' XP':'Resting  +0 XP',right,top,gain||rosa&&b.beacon?MINT:FADE,1,1,'right');
- xpMeter(left,top+11,right-left,progress)
+ const tag=(rosa&&b.beacon)||(anna&&b.bandshell)?'Joined!':standby?'Bench +'+gain:gain?'+'+gain+' XP':'Resting +0 XP';
+ label(tag,right,top,standby?ICE:gain||(rosa&&b.beacon)||(anna&&b.bandshell)?MINT:FADE,1,1,'right');
+ xpMeter(left,top+10,right-left,progress)
 }
 function dogGains(oldLv){
  const before=dogStats(null,oldLv),after=dogStats(null);
@@ -191,7 +203,7 @@ function heroGains(b,x,y,w,roomy){
  })
 }
 function victoryView(b){
- if(P.rosa||P.nick)return trioWin(b);
+ if(P.rosa||P.nick||P.anna)return trioWin(b);
  const w=min(W-18,350),x=round((W-w)/2),left=x+12,span=w-24;
  const lines=wrap(b.winText,span),roomy=H>=310;
  const boss=b.kind===chapter.boss,note=['gull','radio','crab'].includes(b.kind);

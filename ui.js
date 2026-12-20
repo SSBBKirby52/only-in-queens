@@ -139,13 +139,14 @@ function closeUI(){
  if(atTitle()){showTitle();return}
  if(mode==='talk'){advance();return}
  if(mode==='end'){continueEnd();return}
- if(mode==='battle'){if(battle.phase==='choose'&&(sub||battle.pickingPup||battle.pickingRosa||battle.pickingNick))backBattleMenu();return}
+ if(mode==='battle'){if(battle.phase==='choose'&&(sub||battle.pickingPup||battle.pickingRosa||battle.pickingNick||battle.pickingAnna))backBattleMenu();return}
  if(mode==='stats'&&sub==='moves'){sub='';selected=0;inputList=[];buttons=[];announce('Character stats');return}
  if(mode==='pup'){pupBack();return}
  if(mode==='gear'){gearBack();return}
  if(mode==='bestiary'){closeBestiary();return}
  if(mode==='lose'||mode==='win'){finishBattle();return}
 
+ if(mode==='bag'&&backMode==='anna'){openAnna();backMode='world';return}
  if(mode==='bag'&&backMode==='nick'){openNick();backMode='world';return}
  if(mode==='bag'&&backMode==='rosa'){openRosa();backMode='world';return}
  if(mode==='neighbors'){mode='journal';selected=1;inputList=[];announce('Journal');return}
@@ -169,6 +170,10 @@ function overlay(){
  else if(mode==='bestiary')bestiaryView();
  else if(mode==='harbor')harborView();
  else if(mode==='jetty')jettyView();
+ else if(mode==='carousel')carouselView();
+ else if(mode==='bandshell')bandshellView();
+ else if(mode==='party')partyMenuView();
+ else if(mode==='anna')annaView();
  else if(mode==='phantom')phantomView();
  else if(mode==='beacon')beaconView();
  else if(mode==='nick')nickView();
@@ -177,33 +182,48 @@ function overlay(){
  else if(mode==='stats')statsView();
  else if(mode==='pup')pupView();
  else if(mode==='menu'){
- const cur=currentChapter();
- let {x,y,w,h}=modal(GAME_NAME+'   /   Ch. '+cur.number,310,253);
- const row=floor((h-134)/4);
+ const cur=currentChapter(),bigSquad=!!(P.nick||P.anna);
+ let {x,y,w,h}=modal(GAME_NAME+'   /   Ch. '+cur.number,310,bigSquad?276:253);
+ const rows=bigSquad?5:4,row=floor((h-134)/rows);
  const soundX=x+w-46;
  if(button(soundX-13,y+3,26,24,soundToggle,'Sound (V)'))cut(soundX-10,y+6,20,17,EDGE);
  icon(P.mute?'muted':'sound',soundX,y+14);
- status(x+13,y+35);label('$'+P.money,x+176,y+43,GOLD,1,1);label(P.xp+' XP',x+176,y+58,MINT);label(won('kraken')?'7th note found':won('king')?'6th note found':P.shopKey?'Store key':won('tug')?'5th note found':won('osprey')?'4th note found':notes()+'/3 notes',x+176,y+71,ICE);
+ status(x+13,y+35);label('$'+P.money,x+176,y+43,GOLD,1,1);label(P.xp+' XP',x+176,y+58,MINT);label(won('carousel')?'8th note found':won('kraken')?'7th note found':won('king')?'6th note found':P.shopKey?'Store key':won('tug')?'5th note found':won('osprey')?'4th note found':notes()+'/3 notes',x+176,y+71,ICE);
  button(x+13,y+35,149,49,()=>openUI('stats'),'Stats (C)');
  mid(objective()[0],W/2,y+94,MILK,1,1);
- simpleList([
+ const goGoal=()=>{
+  if(inForest()){if(won('carousel'))showChapterEnd(5);else visitForestStop(forestGoal()[1]);return}
+  if(inRockaway()){if(won('kraken'))showChapterEnd(4);else visitRockStop(rockGoal()[1]);return}
+  if(inMarket()){if(won('king'))showChapterEnd(3);else visitShopPoint(storeGoal()[1]);return}
+  if(objective()[1]==='market')return visitStop(marketDoor);
+  if(inChannel()){const i=channelGoal()[1];if(i<0){if(won('tug'))showChapterEnd(2);else openUI('map')}else visitChannel(i)}
+  else if(inRefuge())visitTrail(refugeGoal()[1]);
+  else if(won('kraken')&&!won('carousel'))visitStop(forestGateTrigger);
+  else if(won('king')&&!won('kraken'))goToMap(5);
+  else if(P.done)finale();
+  else goToMap(objective()[1])
+ };
+ const goalLbl=inForest()?(won('carousel')?'Replay scene':'Go to goal'):inRockaway()?(won('kraken')?'Replay scene':'Go to goal'):inMarket()?(won('king')?'Replay scene':'Go to goal'):objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?(won('tug')?'Replay scene':'Island map'):'Go to goal'):inRefuge()?'Go to goal':(won('king')&&!won('carousel'))?'Go to goal':P.done?'Replay scene':'Go to goal';
+ const mainEntries=[
   ['Map',()=>openUI('map')],['Bag',()=>openUI('bag')],['Equipment',()=>openGear()],
   ['Journal',()=>openUI('journal')],['Stats',()=>openUI('stats')],['How to play',()=>openUI('help')],
-  ['Resume',roam],[inRockaway()?(won('kraken')?'Replay scene':'Go to goal'):inMarket()?(won('king')?'Replay scene':'Go to goal'):objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?(won('tug')?'Replay scene':'Island map'):'Go to goal'):inRefuge()?'Go to goal':won('king')&&!won('kraken')?'Go to goal':P.done?'Replay scene':'Go to goal',()=>{if(inRockaway()){if(won('kraken'))showChapterEnd(4);else visitRockStop(rockGoal()[1]);return}if(inMarket()){if(won('king'))showChapterEnd(3);else visitShopPoint(storeGoal()[1]);return}if(objective()[1]==='market')return visitStop(marketDoor);if(inChannel()){const i=channelGoal()[1];if(i<0){if(won('tug'))showChapterEnd(2);else openUI('map')}else visitChannel(i)}else if(inRefuge())visitTrail(refugeGoal()[1]);else if(won('king')&&!won('kraken'))goToMap(5);else if(P.done)finale();else goToMap(objective()[1])}],['Title screen',showTitle]
- ],x+12,y+111,w-24,row-3,3,3);
- const pupWidth=floor((w-30)/3),lastY=y+111+row*3;
- if(P.nick){
-  const opts=[['Bestiary',openBestiary],['Chumley',()=>openPup()],...(P.rosa?[['Rosa',openRosa]]:[]),['Nicholas',openNick]];
-  const sw=floor((w-21)/opts.length)-3;
-  opts.forEach(([name,fn],i)=>{inputList.push(fn);choice(name,x+12+i*(sw+3),lastY,sw,row-3,9+i,fn)})
+  ['Resume',roam],[goalLbl,goGoal],['Title screen',showTitle]
+ ];
+ if(bigSquad){
+  const pals=[['Chumley',()=>openPup()],...(P.rosa?[['Rosa',openRosa]]:[]),...(P.nick?[['Nicholas',openNick]]:[]),...(P.anna?[['Anna',openAnna]]:[])];
+  simpleList([...mainEntries,['Switch Party',openPartyMenu],['Bestiary',openBestiary],pals[0]],x+12,y+111,w-24,row-3,3,3);
+  const tail=pals.slice(1),ly=y+111+row*4,sw=floor((w-21)/tail.length)-3;
+  tail.forEach(([name,fn],i)=>{inputList.push(fn);choice(name,x+12+i*(sw+3),ly,sw,row-3,12+i,fn)})
  }else{
- if(P.rosa){
-  inputList.push(openBestiary);choice('Bestiary',x+12,lastY,pupWidth,row-3,9,openBestiary)
- }else bestiaryButton(x+12,lastY,w-27-pupWidth,row-3);
- const party=()=>openPup();
- inputList.push(party);
- choice(touch?'Chumley':'Chumley (P)',P.rosa?x+15+pupWidth:x+w-12-pupWidth,lastY,pupWidth,row-3,10,party);
- if(P.rosa){inputList.push(openRosa);choice(touch?'Rosa':'Rosa (R)',x+w-12-pupWidth,lastY,pupWidth,row-3,11,openRosa)}
+  simpleList(mainEntries,x+12,y+111,w-24,row-3,3,3);
+  const pupWidth=floor((w-30)/3),lastY=y+111+row*3;
+  if(P.rosa){
+   inputList.push(openBestiary);choice('Bestiary',x+12,lastY,pupWidth,row-3,9,openBestiary)
+  }else bestiaryButton(x+12,lastY,w-27-pupWidth,row-3);
+  const party=()=>openPup();
+  inputList.push(party);
+  choice(touch?'Chumley':'Chumley (P)',P.rosa?x+15+pupWidth:x+w-12-pupWidth,lastY,pupWidth,row-3,10,party);
+  if(P.rosa){inputList.push(openRosa);choice(touch?'Rosa':'Rosa (R)',x+w-12-pupWidth,lastY,pupWidth,row-3,11,openRosa)}
  }
  mid(canSave?'Autosaved in this browser':'Saving unavailable in this browser',W/2,y+h-18,canSave?FADE:ROSE)
  }else if(mode==='help'){
@@ -221,7 +241,7 @@ function overlay(){
   ['Walk','Arrows or WASD. Shift to run.'],['Talk','Space or Enter to talk or pick.'],
   ['Touch','Tap a spot, person or shop.'],['Map','M to pick a stop. Walk to cancel.'],
   ['Stats','C for stats and skills. B for bag.'],['Cures','Map 7. Bag > Medicine.'],
-  ['Gear',P.nick?'N for Nicholas. G gear. R cycles.':P.rosa?'G for gear. R switches wearer.':'G to equip. Map 8 gear, 9 weapons.'],['Chumley','P for XP, food, collars and moves.'],
+  ['Gear',P.anna?'T party, U Anna, N Nick, G gear.':P.nick?'N for Nicholas. G gear. R cycles.':P.rosa?'G for gear. R switches wearer.':'G to equip. Map 8 gear, 9 weapons.'],['Chumley','P for XP, food, collars and moves.'],
   ['Skills','Tap to preview, tap again to use.'],['Menu','Esc, J journal, F bestiary, V sound']
  ];
  const gap=tips?13:15;
@@ -238,20 +258,20 @@ function overlay(){
 }
 let journalTab=1;
 function setJournalTab(n){
- journalTab=clamp(n,1,4);selected=0;inputList=[];buttons=[];sfx('tap');
+ journalTab=clamp(n,1,5);selected=0;inputList=[];buttons=[];sfx('tap');
  const ch=chapters[journalTab-1];
  announce('Chapter '+ch.number+'. '+ch.title+'. '+(chapterUnlocked(journalTab)?chapterPercent(journalTab)+' percent complete.':'Locked.'))
 }
 function journalView(){
  const n=journalTab,ch=chapters[n-1],open=chapterUnlocked(n),pct=open?chapterPercent(n):0;
  const {x,y,w,h}=modal(open?'Journal   /   '+pct+'% complete':'Journal   /   Locked',326,244);
- const tight=h<234,ty=y+30,th=tight?16:19,tw=floor((w-24+3)/4);
- for(let i=1;i<=4;i++){
+ const tight=h<234,ty=y+30,th=tight?16:19,tw=floor((w-24+3)/5);
+ for(let i=1;i<=5;i++){
   const bx=x+12+(i-1)*tw,on=n===i,avail=chapterUnlocked(i),done=chapterCleared(i);
   const hot=button(bx,ty,tw-3,th,()=>setJournalTab(i),'Chapter '+i);
   cut(bx,ty,tw-3,th,on?'#255f78':hot?EDGE:avail?'#313e63':'#252c4a',2);
   if(on)box(bx+2,ty+th-2,tw-7,2,done?MINT:ICE);
-  const tag='Ch.'+i+(done?'*':'');
+  const tag='C'+i+(done?'*':'');
   mid(tag,bx+floor((tw-3)/2),ty+floor((th-7)/2),on?MILK:done?MINT:avail?FADE:'#6e7a9c',1,1)
  }
  const top=ty+th+5,by=y+h-30,step=tight?12:14,l=x+13,r=x+w-13;
@@ -264,8 +284,8 @@ function journalView(){
  if(!open){
   const cy=round((top+by)/2);
   mid('Chapter '+ch.number+'   /   '+ch.title,W/2,cy-18,GOLD,1,1);
-  mid(n===2?'Defeat The Phantom A in Chapter 1':n===3?'Defeat S.S. Overdraft in Chapter 2':'Defeat The Clopen King in Chapter 3',W/2,cy-2,MILK);
-  mid(n===2?'to cross Addabbo Bridge.':n===3?'to unlock Stop & Shop.':'to open the Rockaway Bridge.',W/2,cy+11,FADE);
+  mid(n===2?'Defeat The Phantom A in Chapter 1':n===3?'Defeat S.S. Overdraft in Chapter 2':n===4?'Defeat The Clopen King in Chapter 3':'Defeat King Tide in Chapter 4',W/2,cy-2,MILK);
+  mid(n===2?'to cross Addabbo Bridge.':n===3?'to unlock Stop & Shop.':n===4?'to open the Rockaway Bridge.':'to open Forest Park north.',W/2,cy+11,FADE);
   simpleList([['Map',()=>openUI('map')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,3);
   return
  }
@@ -312,7 +332,7 @@ function journalView(){
   mid(goalText,W/2,by-13,won('king')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
   const act=won('king')?['Replay',()=>showChapterEnd(3)]:['Go to goal',()=>{if(inMarket())visitShopPoint(storeGoal()[1]);else if(!inRefuge()&&!inChannel()&&!inRockaway())visitStop(marketDoor);else openUI('map')}];
   simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
- }else{
+ }else if(n===4){
   label('Chapter 4 / Rockaway Beach',l,top,ICE,1,1);
   checkRow(0,'Cross Bay Bridge',!!P.enteredRockaway,P.enteredRockaway?'Crossed':'Broad Ch.');
   checkRow(1,'Meet Rico',told('rico'),told('rico')?'Met':'Bridge');
@@ -325,6 +345,21 @@ function journalView(){
   const goalText=won('kraken')?'Chapter 4 complete!   Surf King Collar':inRockaway()?rockGoal()[0]:'Cross Rockaway Bridge or ride A train';
   mid(goalText,W/2,by-13,won('kraken')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
   const act=inRockaway()?['Neighbors',()=>openUI('neighbors')]:won('kraken')?['Replay',()=>showChapterEnd(4)]:['Go to goal',()=>{if(inChannel())toNPC(rockBridgeTrigger);else openUI('map')}];
+  simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
+ }else{
+  label('Chapter 5 / Forest Park',l,top,ICE,1,1);
+  checkRow(0,'Woodhaven Overpass',!!P.enteredForest,P.enteredForest?'Entered':'North HB');
+  checkRow(1,'Bandshell / Anna',!!P.anna,P.anna?'Joined':'Stage');
+  checkRow(2,'The Grand Galloper',won('carousel'),won('carousel')?'Note 8':'Boss 5');
+  const div=top+16+3*step;
+  box(l,div,w-26,1,EDGE);
+  label('Forest patrols',l+1,div+6);label(forestWins()+' / '+forestPatrols.length,r,div+6,GOLD,1,1,'right');
+  const pals=forestFolk.filter(f=>f!==forestAnna);
+  label('Neighbors met',l+1,div+6+step);label(pals.filter(f=>told(f.id)).length+' / '+pals.length,r,div+6+step,GOLD,1,1,'right');
+  label('Forest Hills Gate',l+1,div+6+2*step,MILK);label(won('carousel')?'Chapter 6':'Locked',r,div+6+2*step,won('carousel')?MINT:GOLD,1,1,'right');
+  const goalText=won('carousel')?'Chapter 5 complete!   Bandleader Collar':inForest()?forestGoal()[0]:'Head north above Howard Beach (Map 14)';
+  mid(goalText,W/2,by-13,won('carousel')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
+  const act=inForest()?['Neighbors',()=>openUI('neighbors')]:won('carousel')?['Replay',()=>showChapterEnd(5)]:['Go to goal',()=>{if(!inRefuge()&&!inChannel()&&!inRockaway()&&!inMarket())visitStop(forestGateTrigger);else openUI('map')}];
   simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
  }
 }
@@ -386,14 +421,15 @@ function dialog(){
  let sy=y+h-13+round(sin(time*5));poly(GOLD,x+w-24,sy,x+w-14,sy,x+w-19,sy+5);
  button(0,0,W,H,advance,'Next');inputList=[advance];cols=1
 }
-const mapTitles=['New Park Pizza','Deli','Queens Library','Vetro','Charles Park','A train','Walgreens',gearClerk.storeName,weaponClerk.storeName,petcoClerk.storeName,'Wildlife Refuge','Home','Stop & Shop'];
-const mapStops=[...folk.slice(0,6),pharmacist,gearClerk,weaponClerk,petcoClerk,bridgeOfficer,brendanHome,marketDoor];
+const mapTitles=['New Park Pizza','Deli','Queens Library','Vetro','Charles Park','A train','Walgreens',gearClerk.storeName,weaponClerk.storeName,petcoClerk.storeName,'Wildlife Refuge','Home','Stop & Shop','Forest Park'];
+const mapStops=[...folk.slice(0,6),pharmacist,gearClerk,weaponClerk,petcoClerk,bridgeOfficer,brendanHome,marketDoor,forestGateTrigger];
 function visitStop(n){
  if(n===bridgeOfficer)return goRefuge();
  roam();toNPC(n)
 }
 const crossingHint=()=>bridgeOpen()?'Cross Addabbo Bridge to the refuge.':'Beat the Phantom A to open Addabbo Bridge.';
 function mapView(){
+ if(forestMapOpen){forestMap();return}
  if(rockMapOpen){rockMap();return}
  if(inMarket()){storeMap();return}
  if(channelMapOpen){channelMap();return}
@@ -432,7 +468,7 @@ function mapView(){
  for(let i=0;i<mapStops.length;i++){
  let n=mapStops[i],px=X(n.x),py=Y(n.y);
  if(n===bridgeOfficer){px=signX;py=signY;box(px,py-1,18,3,INK);box(px,py,18,1,MILK)}
- const color=n===marketDoor?(P.shopKey?MINT:'#e695d7'):n===brendanHome||isStation(n)&&railOpen()?MINT:n===bridgeOfficer?(bridgeOpen()?MINT:ROSE):n===pharmacist?'#cc274e':n===gearClerk?MINT:n===weaponClerk?'#e5b3ff':n===petcoClerk?ICE:goal(n)?'#ffac68':MILK;
+ const color=n===forestGateTrigger?(forestOpen()?MINT:ROSE):n===marketDoor?(P.shopKey?MINT:'#e695d7'):n===brendanHome||isStation(n)&&railOpen()?MINT:n===bridgeOfficer?(bridgeOpen()?MINT:ROSE):n===pharmacist?'#cc274e':n===gearClerk?MINT:n===weaponClerk?'#e5b3ff':n===petcoClerk?ICE:goal(n)?'#ffac68':MILK;
  const radius=i>=9?8:6;
  cut(px-radius,py-6,2*radius+1,13,INK,3);cut(px-radius+1,py-5,2*radius-1,11,i===selected?GOLD:color,2);
  mid(i+1,px,py-3,n===pharmacist&&i!==selected?MILK:NAVY,1,1)
@@ -467,7 +503,7 @@ function mapView(){
  if(i===3)dot(n,ty+4,INK);
  label(l,n+7,ty,FADE)
  }
- const hint=mapStops[selected]===marketDoor?marketHint():isStation(mapStops[selected])?railHint(mapStops[selected]):mapStops[selected]===brendanHome?'Rest on 89th St to heal everyone.':mapStops[selected]===bridgeOfficer?crossingHint():inRefuge()?'Choose a Howard Beach stop.':objective()[0];
+ const hint=mapStops[selected]===forestGateTrigger?(forestOpen()?'Cross north over Woodhaven to Forest Park.':'Beat King Tide in Rockaway to open Forest Park.'):mapStops[selected]===marketDoor?marketHint():isStation(mapStops[selected])?railHint(mapStops[selected]):mapStops[selected]===brendanHome?'Rest on 89th St to heal everyone.':mapStops[selected]===bridgeOfficer?crossingHint():inRefuge()?'Choose a Howard Beach stop.':objective()[0];
  mid(hint,W/2,ty+15,GOLD,1,measure(hint,1,1)<w-14?1:0)
 }
 function continueEnd(){
@@ -477,7 +513,8 @@ function continueEnd(){
  if(finished===1)notify('Chapter 2   /   Jamaica Bay & Broad Channel');
  else if(finished===2&&P.shopKey)notify('Chapter 3   /   Stop & Shop');
  else if(finished===3&&!won('kraken'))notify('Chapter 4   /   Cross Rockaway Bridge!');
- else if(finished===4)notify('Chapter 4 complete!   All 7 notes found!')
+ else if(finished===4&&!won('carousel'))notify('Chapter 5   /   Forest Park north of Howard Beach!');
+ else if(finished===5)notify('Chapter 5 complete!   All 8 notes found!')
 }
 function endView(){
  const ch=chapters[endChapter-1]||chapters[0],t=titleMotion.matches?0:time;
@@ -490,6 +527,23 @@ function endView(){
    person(x-22,h+42,'rosa',2,0,false,false,P.rosa.gear);
    person(x,h+42,'hero',2);puppy(x+20,h+42,2)
   }else{person(x-7,h+42,'hero',2);puppy(x+13,h+42,2)}
+ }else if(ch.number===5){
+  forestBackdrop(W,H,false,true);
+  const noteColors=[GOLD,MINT,ROSE,ICE,'#ffb56b','#c694ff','#ff75a0',MILK];
+  for(let i=0;i<8;i++){
+   const nx=round(W*(.12+i*.108)),ny=round(h*.28-sin(i/7*Math.PI)*25+sin(t*3+i)*2);
+   staffNote(nx+1,ny+1,2,INK);staffNote(nx,ny,2,noteColors[i]);
+   if(sin(t*2.4+i)>.65)shine(nx+6,ny,MILK,2)
+  }
+  box(0,h+43,W,H-h,'#2b3d32');
+  for(let i=0;i<W;i+=16){box(i,h+43,15,2,'#c7ba9c');box(i,h+45,15,12,'#5e4f48')}
+  const group=activePartyIds();
+  const gap=21,start=x-round((group.length-1)*gap/2);
+  group.forEach((who,i)=>{
+   const px=start+i*gap;
+   if(who==='pup')puppy(px,h+42,2);
+   else person(px,h+42,who,2,0,false,false,who==='hero'?P.gear:P[who].gear)
+  })
  }else if(ch.number===4){
   surfBackdrop(W,H,false,true);
   // Seven glowing chime notes arching across the twilight sky.
@@ -546,8 +600,8 @@ function endView(){
  mid(ch.teaser,x,h-65,INK);mid(ch.teaser,x,h-66,MILK);
  const notice=ch.unlock,bold=measure(notice,1,1)<W-28?1:0;
  const half=round(measure(notice,1,bold)/2)+8;
- cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,ch.number===4?MINT:GOLD,1,bold);
- const btn=ch.number===1&&!won('tug')?'Begin Chapter 2':ch.number===2&&!won('king')?'Begin Chapter 3':ch.number===3&&!won('kraken')?'Begin Chapter 4':'Keep exploring';
+ cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,ch.number===5?MINT:GOLD,1,bold);
+ const btn=ch.number===1&&!won('tug')?'Begin Chapter 2':ch.number===2&&!won('king')?'Begin Chapter 3':ch.number===3&&!won('kraken')?'Begin Chapter 4':ch.number===4&&!won('carousel')?'Begin Chapter 5':'Keep exploring';
  choice(btn,x-76,H-32,152,22,0,continueEnd,true);inputList=[continueEnd]
 }
 function resetGame(){
@@ -557,7 +611,7 @@ const arrows=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'];
 function navMenu(k){
  let n=inputList.length;if(n<2)return;
  let off=({arrowup:-cols,w:-cols,arrowdown:cols,s:cols,a:-1,arrowleft:-1,d:1,arrowright:1})[k];
- if(mode==='journal'&&abs(off)===cols){setJournalTab(mod(journalTab-1+Math.sign(off),4)+1);return}
+ if(mode==='journal'&&abs(off)===cols){setJournalTab(mod(journalTab-1+Math.sign(off),5)+1);return}
  if(mode==='home')selected=mod(selected+Math.sign(off),n);
  else if(mode==='battle'&&(movePicking(battle)||sub==='aim')&&abs(off)===cols)selected=selected>=cols?selected-cols:min(n-1,selected+cols);
  else if(mode==='battle'&&n===3&&abs(off)===2)selected=selected===2?0:2;
@@ -565,9 +619,8 @@ function navMenu(k){
   if(selected>=9)selected=(off<0?7:1)+(selected===10?1:0);
   else selected=selected+off<0||selected+off>=9?(selected%3===2?10:9):selected+off
  }
- else if(mode==='menu'&&P.nick&&abs(off)===3){
-  if(selected>=9)selected=(off<0?6:0)+min(2,selected-9);
-  else selected=mod(selected+off,12)
+ else if(mode==='menu'&&(P.nick||P.anna)&&abs(off)===3){
+  selected=mod(selected+off,n)
  }
  else if(mode==='bestiary'){
   // The second row of the field guide can have one fewer entry.
@@ -584,12 +637,14 @@ function navMenu(k){
  }
  if(mode==='harbor')announce(won('tug')?'Keep exploring':selected?'Leave the pier':'Ring the bell and fight');
  if(mode==='jetty')announce(won('kraken')?'Keep exploring':selected?'Leave the jetty':'Blow the conch and fight');
+ if(mode==='carousel')announce(won('carousel')?'Keep exploring':selected?'Step back':'Pull the lever and fight');
  if(mode==='phantom')announce(selected?'Leave the platform':'Play the chime and fight');
  if(mode==='home')announce(homeOptions()[selected][0]);
  if(mode==='title')announce(titleOptions()[selected][0])
  if(mode==='confirm')announce(selected?'Start over. Replaces your saved game.':'Cancel. Keep your saved game.')
  if(mode==='neighbors')announce(neighborLabel(localNeighbors()[selected]))
  if(mode==='map'){
+  if(forestMapOpen){announce(forestStops[selected][0]);return}
   if(rockMapOpen){announce(rockStops[selected][0]);return}
   if(inMarket()){announce(shopZones[selected]);return}
   const stop=channelMapOpen?channelStop(selected)[1]:trailMapOpen?null:mapStops[selected];
@@ -597,8 +652,8 @@ function navMenu(k){
   else announce(channelMapOpen?channelStop(selected)[0]:trailMapOpen?refugeStops[selected][0]:stop===bridgeOfficer?'Wildlife Refuge. '+crossingHint():mapTitles[selected]||'Wedding errand')
  }
  if(mode==='stats')announce(statsFocus(selected))
- if(mode==='nick'||mode==='rosa'){
-  const moves=mode==='nick'?iceSkills(true):rosaSkills(true),m=moves[selected];
+ if(mode==='nick'||mode==='rosa'||mode==='anna'){
+  const moves=mode==='anna'?annaSkills(true):mode==='nick'?iceSkills(true):rosaSkills(true),m=moves[selected];
   announce(m?moveDescription(m,false):['Equipment','Food','Back'][selected-moves.length])
  }
  if(mode==='gear')announce(gearDescription())
@@ -613,7 +668,7 @@ function navMenu(k){
 window.addEventListener('keydown',ev=>{
  let k=ev.key.toLowerCase();
  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
- if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','x','z','1','2','3','4'].includes(k))return;
+ if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','t','u','x','z','1','2','3','4','5'].includes(k))return;
  ev.preventDefault();if(ev.repeat)return;
  audioStart();focusMouse=false;hoverX=hoverY=-1;
  if(k==='v'){soundToggle();return}
@@ -634,17 +689,28 @@ window.addEventListener('keydown',ev=>{
  if(mode==='talk'){if([' ','enter','e','z'].includes(k))advance();return}
  if(mode==='win'||mode==='lose'){if([' ','enter','e','z'].includes(k))finishBattle();return}
  if(mode==='end'){if([' ','enter','e','z'].includes(k))continueEnd();return}
- if(mode==='journal'&&['1','2','3','4'].includes(k)){setJournalTab(+k);return}
+ if(mode==='journal'&&['1','2','3','4','5'].includes(k)){setJournalTab(+k);return}
+ if(mode==='bestiary'&&['1','2','3','4','5'].includes(k)){setBestiaryTab(+k-1);return}
+ if(k==='t'&&(P.rosa||P.nick||P.anna)){
+  if(mode==='party')closeUI();
+  else if(mode==='world'||mode==='menu')openPartyMenu();
+  return
+ }
+ if(k==='u'&&P.anna){
+  if(mode==='anna')closeUI();
+  else if(mode==='world'||mode==='menu')openAnna();
+  return
+ }
  if(k==='n'&&P.nick){
   if(mode==='nick')closeUI();
   else if(mode==='world'||mode==='menu')openNick();
   return
  }
- if(k==='r'&&(P.rosa||P.nick)){
+ if(k==='r'&&(P.rosa||P.nick||P.anna)){
   if(mode==='gear')changeWearer();
-  else if(mode==='bag')rotateFood();
+  else if(mode==='bag')cycleFoodTarget();
   else if(mode==='rosa')closeUI();
-  else if(mode==='world'||mode==='menu')openRosa();
+  else if(P.rosa&&(mode==='world'||mode==='menu'))openRosa();
   return
  }
  if(k==='p'){
@@ -662,6 +728,7 @@ window.addEventListener('keydown',ev=>{
  }
  if(k==='g'){
   if(mode==='gear')closeUI();
+  else if(mode==='anna')openGear(null,'anna');
   else if(mode==='nick')openGear(null,'nick');
   else if(mode==='rosa')openGear(null,true);
   else if(['world','stats','menu','bag','medicine'].includes(mode))openGear();

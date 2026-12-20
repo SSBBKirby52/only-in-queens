@@ -1,6 +1,12 @@
 'use strict';
 // Name, HP, Power, XP, cash, then encounter, attack, big move and victory text.
 const bestiary={
+ stag:['Antler Punk',1380,96,240,94,"Mossy antlers and a studded leather vest.","Horn rush!","Antler slam!","He struts back into the oak grove."],
+ shroom:['Toadstool Bouncer',1480,92,250,96,"No sneakers past the velvet moss.","Cap bash!","Spore slam!","It tips its spotted cap and steps aside."],
+ owl:['Night Watch Owl',1260,90,225,88,"Hooting in four-four time with a brass lantern.","Wing swipe!","Midnight hoot!","It glides up to the highest oak branch."],
+ stump:['Grumpy Oak',1640,98,265,102,"Standing on the Blue Trail since 1898.","Root trip!","Timber slam!","It settles back down into a quiet stump."],
+ coyote:['Bandstand Fox',1180,86,210,82,"Stole a brass tambourine from the Bandshell!","Tail whip!","Encore pounce!","It drops the tambourine and dashes into the brush."],
+ carousel:['The Grand Galloper',10800,122,950,520,"STEP RIGHT UP! NO DISMOUNTING!","Hoof stampede!","Merry-Go-Roundhouse!","The gilded stallion trots politely back onto its brass pole."],
  shark:['Land Shark',860,72,130,60,"A great white in board shorts and flip-flops.","Chomp rush!","Jaws on the boardwalk!","He pads back toward the surf."],
  urchin:['Sunburn Urchin',920,65,135,62,"SPF zero. Attitude one hundred.","A prickly poke!","Heat wave spines!","It rolls back under a beach umbrella."],
  bucket:['Sandcastle Knight',980,68,140,66,"Built at low tide. Refuses to leave.","Shovel slash!","Sandblast charge!","It collapses into a tidy mound."],
@@ -40,26 +46,28 @@ const bestiary={
 };
 const food=[['Pizza slice','Restore 24 HP',4,24,0],['Vanilla shake','Restore 10 SP',6,0,10],['Pasta tray','Full HP and SP',12,Infinity,Infinity],
  ['Crispy Yukons','Restore 48 HP',6,48,0],['Cacio e Pepe','Restore 24 SP',8,0,24],['Bucatini','Full HP and SP',10,Infinity,Infinity],
- ['Cheese Arepa','Restore 75 HP',8,75,0],['Fish Taco','Restore 36 SP',10,0,36],['Boardwalk Platter','Full HP and SP',16,Infinity,Infinity]];
-const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6;
+ ['Cheese Arepa','Restore 75 HP',8,75,0],['Fish Taco','Restore 36 SP',10,0,36],['Boardwalk Platter','Full HP and SP',16,Infinity,Infinity],
+ ['Maple Pretzel','Restore 110 HP',10,110,0],['Hot Cider','Restore 50 SP',12,0,50],['Picnic Basket','Full HP and SP',20,Infinity,Infinity]];
+const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6,hasForestFood=()=>P.bag.length>9;
 function foodError(i,forRosa=false){
- const r=human(forRosa);
- if(!P.bag[i])return i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
+ const r=rosterMember(forRosa);
+ if(!P.bag[i])return i>8?"None left. Try Trailside Cafe.":i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
  const [,,,hp,sp]=food[i];
- return hp&&r.hp<(humanHP(forRosa))||sp&&r.sp<(humanSP(forRosa))?'':'Save that for later.'
+ return hp&&r.hp<rosterHP(forRosa)||sp&&r.sp<rosterSP(forRosa)?'':'Save that for later.'
 }
 function eat(i,forRosa=false){
- const r=human(forRosa);
+ const r=rosterMember(forRosa);
  const error=foodError(i,forRosa);if(error)return error;
  let [,,,h,s]=food[i];
- r.hp=min(humanHP(forRosa),r.hp+h);r.sp=min(humanSP(forRosa),r.sp+s);P.bag[i]--;sfx('item');return ''
+ r.hp=min(rosterHP(forRosa),r.hp+h);r.sp=min(rosterSP(forRosa),r.sp+s);P.bag[i]--;sfx('item');return ''
 }
 const partnerHP=hp=>round(hp*.75);
 const bonusFood={gull:0,crab:2};
 // A clam resists each basic attack. Pounce and Zoomies bypass its shell.
 const shellPenalty=(f,cmd)=>f.kind==='clam'&&['Attack','Bite','Kick','Strike'].includes(cmd)?4:0;
-const physicalHint=(f,cmd)=>f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
+const physicalHint=(f,cmd)=>f.kind==='stump'?'Thick bark blocks 40%. Try Fire!':f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
 function physicalHit(b,f,damage){
+ if(f.kind==='stump'){damage=scaledHit(damage,.6);b.note='Thick oak bark blocks 40%! Try Fire.'}
  if(f.kind==='urchin'){damage=scaledHit(damage,.5);b.note='Spiky spines block half! Try Ice.'}
  if(f.kind==='tug'){damage=scaledHit(damage,.6);b.note='Armored hull! Try fire or Lab Spark.'}
  if(airborne(b,f)){
@@ -78,8 +86,8 @@ function physicalHit(b,f,damage){
 }
 const instantWinLevel=kinds=>round(max(...kinds.map(k=>bestiary[k][2]))*.8)+8+(kinds.length-1)*2;
 const canInstantWin=(kinds,id='wild')=>id.startsWith('wild')&&kinds.every(k=>!phaseData[k])&&level()>=instantWinLevel(kinds);
-function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false}={},opening=''){
- halt();mode='battle';selected=0;inputList=[];sub='';lock=time+.28;
+function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false,bandshell=false}={},opening=''){
+ halt();syncParty();mode='battle';selected=0;inputList=[];sub='';lock=time+.28;
  const foes=[kind,partner,third].filter(Boolean).map((k,slot)=>makeFoe(k,slot,beacon&&!slot));
  const rematch=won(id)&&wild.some(e=>e.id===id);
  const fullXP=foes.reduce((sum,f)=>sum+f.xp,0);
@@ -90,12 +98,14 @@ function startBattle(kind,id=kind,{partner,third,intro,winText,beacon=false}={},
  const before={hp:P.hp,sp:P.sp,bag:[...P.bag],meds:[...(P.meds||[0,0,0])],conditions:{...P.conditions},sickDistance:P.sickDistance};
  if(P.nick)before.nick={...P.nick};
  if(P.rosa)before.rosa={...P.rosa};
+ if(P.anna)before.anna={...P.anna};
  const line=opening==='hero'?'Sneak attack! Take a free turn.':opening==='foe'?'Ambushed from behind!':intro||bestiary[kind][5];
- battle={kind,id,foes,beacon,rematch,splitAim:foes.length>1,stats:statsFor(),weapon:worn('weapon'),target:foes[0],before,opening,line,winText:winText||bestiary[kind][8],turn:1,phase:'choose',boost:false,
+ battle={kind,id,foes,beacon,bandshell,rematch,splitAim:foes.length>1,stats:statsFor(),weapon:worn('weapon'),target:foes[0],before,opening,line,winText:winText||bestiary[kind][8],turn:1,phase:'choose',boost:false,
   dogStats:dogStats(),pep:3+(wornCollar()?.pep||0),dogHurt:-10,hurt:-10,started:time,order:[],xp:rematch?round(fullXP*.75):fullXP,cash:foes.reduce((a,f)=>a+f.cash,0)};
  if(P.nick)Object.assign(battle,{nickStats:nickStats(),fork:worn('weapon',P.nick.gear),nickHurt:-10});
  if(P.rosa)Object.assign(battle,{rosaStats:rosaStats(),lantern:worn('weapon',P.rosa.gear),rosaHurt:-10});
- if(!beacon&&canInstantWin(foes.map(f=>f.kind),id)){
+ if(P.anna)Object.assign(battle,{annaStats:annaStats(),guitar:worn('weapon',P.anna.gear),annaHurt:-10});
+ if(!beacon&&!bandshell&&canInstantWin(foes.map(f=>f.kind),id)){
   for(const f of foes)f.hp=0;
   battle.instant=true;victory();return
  }
@@ -107,12 +117,17 @@ const living=b=>b.foes.filter(f=>f.hp>0);
 const bigMove=(b,f)=>!b.opening&&b.turn>1&&(f.specialAt?b.turn>=f.specialAt&&(b.turn-f.specialAt)%f.period===0:b.turn%3===f.bigOn);
 const threatens=(b,f)=>bigMove(b,f)&&!calling(b,f)&&(scanDue(b)||!f.effects.sleep&&!f.effects.confusion);
 const danger=()=>living(battle).some(f=>threatens(battle,f));
-const featureWeak=f=>['bagel','ball','goose','frank','pelican'].includes(f.kind);
+const featureWeak=f=>['bagel','ball','goose','frank','pelican','coyote'].includes(f.kind);
 const reelFlight=.36;
-const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken'].includes(f.kind);
+const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken','owl','carousel'].includes(f.kind);
 const sparkCharge=.26;
 function enemyLeads(b,cmd){
  if(b.opening)return b.opening==='foe';
+ if(b.pickingAnna){
+  const h=b.heroPlan,d=b.plannedDog,r=b.plannedRosa,nk=b.plannedNick;
+  if(annaFirst(cmd)||iceFirst(nk?.cmd)||quickFire(r?.cmd)||quickPup(d?.cmd)||h&&['Guard','Rewind','items','cures','feed'].includes(h.menu||h.cmd))return false;
+  return living(b).some(f=>effectiveSpeed(f)>max(b.annaStats.speed,h?b.stats.speed:0,d?b.dogStats.speed:0,r?b.rosaStats.speed:0,nk?b.nickStats.speed:0))
+ }
  if(b.pickingNick){
   const h=b.heroPlan,d=b.plannedDog,r=b.plannedRosa;
   if(iceFirst(cmd)||quickFire(r?.cmd)||quickPup(d?.cmd)||h&&['Guard','Rewind','items','cures','feed'].includes(h.menu||h.cmd))return false;
@@ -136,11 +151,12 @@ function targetHint(f,cmd){
  if(f.kind==='bass'&&battle.turn<=battle.soloThrough)return f.hp+' HP   Ends attack boost.';
  const hint=physicalSkill(cmd)&&physicalHint(f,cmd);
  if(hint)return f.hp+' HP   '+hint;
+ if(['Power Chord','Riff Break','Amp Blast','Guitar Solo'].includes(cmd)&&['shroom','owl','carousel'].includes(f.kind))return f.hp+' HP   Weak to sound! +30% damage.';
  if(['Flurry','Ice Lock','Avalanche'].includes(cmd)){
   if(f.kind==='snow')return f.hp+' HP   Resists ice!';
-  if(['milk','frank','urchin','pelican'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
+  if(['milk','frank','urchin','pelican','shroom','coyote'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
  }
- if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
+ if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket','stag','stump'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
  const weak=boltSkill(cmd)?sparkWeak(f):movieSkill(cmd)?featureWeak(f):false;
  return f.hp+'/'+f.max+' HP    '+(weak?'Weak to this move!':
   f.effects.sleep?'Asleep. A hit will wake it.':threatens(battle,f)?'Big move coming!':'Speed '+effectiveSpeed(f))
@@ -161,6 +177,7 @@ function backFromAim(){
 }
 function backBattleMenu(){
  battle.choiceError='';battle.preview=null;
+ if(!sub&&battle.pickingAnna){undoAnna(battle);return}
  if(!sub&&battle.pickingNick){undoNick(battle);return}
  if(!sub&&battle.pickingRosa){undoRosa(battle);return}
  if(sub==='meal'){selected=battle.meal;sub='items';inputList=[];buttons=[];return}
@@ -173,22 +190,23 @@ function battleLog(b){
  if(sub==='aim')return b.aim.cmd+'   /   Choose a target';
  if(sub==='meal')return food[b.meal][0]+'   /   Give to whom?';
  if(b.pickingPup)return pupPrompt(b);
- if(b.phase==='choose'&&!sub&&!pup().hp&&b.turn===1)return 'Chumley is resting. Choose Feed.';
+ if(b.phase==='choose'&&!sub&&pupOut()&&!pup().hp&&b.turn===1)return 'Chumley is resting. Choose Feed.';
  return sub==='effects'?Object.values(ailments)[selected]?.effect||'Pick an effect to see what it does.':b.line
 }
 function battleChoices(){
  if(sub==='aim')return aimChoices();
+ if(battle.pickingAnna)return annaChoices(battle);
  if(battle.pickingNick)return nickChoices(battle);
  if(battle.pickingRosa)return rosaChoices(battle);
  if(battle.pickingPup)return pupChoices(battle);
- if(sub==='meal')return [...humanSlots().map(id=>[humanName(id),'HP '+human(id).hp+'/'+humanHP(id)+'    SP '+human(id).sp+'/'+humanSP(id)]),['Back','Choose another item.']];
+ if(sub==='meal')return [...battleHumans().map(id=>[rosterName(id),'HP '+rosterMember(id).hp+'/'+rosterHP(id)+'    SP '+rosterMember(id).sp+'/'+rosterSP(id)]),['Back','Choose another item.']];
  if(sub==='feed')return [
   ...snacks.map((it,i)=>[it.name+' x'+pup().food[i],it.detail+' for Chumley. Goes first.']),
   ['Back','Return to actions.']];
  if(sub==='skill')return [...heroSkills(battle),['Back','Return to actions.']];
- const battleFoodIndices=()=>hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
+ const battleFoodIndices=()=>hasForestFood()?[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i>=9||(P.bag[i]||0)>0).slice(-6):hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
  if(sub==='items')return [
-  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
+  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter','Pretzel','Cider','Picnic'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
   ['Medicine','Use a cure from Walgreens.'],['Effects','Check what each condition does.'],['Back','Return to actions.']];
  if(sub==='cures')return [...remedies.map(({name,kind},i)=>[name+' x'+medCount(i),
   'Cures '+kind+'. '+(sick(kind)?'You have it now.':'')]),['Back','Return to your bag.']];
@@ -218,7 +236,8 @@ function battleAction(i){
  if(sub==='aim'){
   const a=b.aim;b.aim=null;sub=a.menu;selected=a.index;inputList=[];
   const foes=living(b),split=cmd==='Split hits',target=split?foes[0]:foes[i];
-  if(b.pickingNick)lockIce(b,a.cmd,a.cost,target);
+  if(b.pickingAnna)lockAnna(b,a.cmd,a.cost,target);
+  else if(b.pickingNick)lockIce(b,a.cmd,a.cost,target);
   else if(b.pickingRosa)lockFire(b,a.cmd,a.cost,target);
   else if(b.pickingPup)lockPupMove(b,a.cmd,a.cost,target);
   else commitAction(b,a.cmd,a.cost,a.index,target,split);
@@ -237,15 +256,16 @@ function battleAction(i){
   selected=i;
   const reason=moveUnavailable(b,cmd,cost);if(reason){fail(reason);return}
  }
+ if(b.pickingAnna){chooseAnna(b,cmd,cost,i);return}
  if(b.pickingNick){chooseIce(b,cmd,cost,i);return}
  if(b.pickingRosa){chooseFire(b,cmd,cost,i);return}
  if(sub==='meal'){
-  const who=humanSlots()[i],error=foodError(b.meal,who);if(error){fail(error);return}
+  const who=battleHumans()[i],error=foodError(b.meal,who);if(error){fail(error);return}
   sub='items';commitAction(b,food[b.meal][0],0,b.meal,living(b)[0],false,who);return
  }
- if(sub==='items'){const fi=cost;if((P.rosa||P.nick)&&P.bag[fi]){b.meal=fi;sub='meal';selected=0;inputList=[];announce('Give to '+humanSlots().map(humanName).join(' or ')+'?');return}const error=foodError(fi);if(error){fail(error);return}commitAction(b,cmd,0,fi,living(b)[0],false);return}
+ if(sub==='items'){const fi=cost;if(battleHumans().length>1&&P.bag[fi]){b.meal=fi;sub='meal';selected=0;inputList=[];announce('Give to '+battleHumans().map(rosterName).join(' or ')+'?');return}const error=foodError(fi);if(error){fail(error);return}commitAction(b,cmd,0,fi,living(b)[0],false);return}
  if(b.pickingPup){choosePupAction(b,cmd,cost,i);return}
- if(sub==='feed'){const error=dogFoodError(i);if(error){fail(error);return}}
+ if(sub==='feed'){if(!pupOut()){fail('Chumley is on standby.');return}const error=dogFoodError(i);if(error){fail(error);return}}
  if(sub==='cures'){const error=cureError(i);if(error){fail(error);return}}
  if(sub==='items'){const error=foodError(i);if(error){fail(error);return}}
  const offensive=!['Guard','Rewind','Static Storm'].includes(cmd)&&!['items','cures','feed'].includes(sub);
@@ -257,9 +277,10 @@ function battleAction(i){
 function commitAction(b,cmd,cost,i,target,split,forRosa=false){
  if(cmd==='Lullaby'&&target.effects.sleep){battleFail(b,'Already fast asleep!');return}
  const action={cmd,cost,index:i,target,split,menu:sub,forRosa};
- if(pup().hp&&!glued(b,'Chumley')){planForChumley(b,action);return}
+ if(pupUp()&&!glued(b,'Chumley')){planForChumley(b,action);return}
  if(canPlanRosa(b)){planRosa(b,action);return}
  if(canPlanNick(b)){planNick(b,action);return}
+ if(canPlanAnna(b)){planAnna(b,action);return}
  lockHeroMove(b,action)
 }
 function lockHeroMove(b,{cmd,cost,index:i,target,split,menu,forRosa}){
@@ -269,7 +290,7 @@ function lockHeroMove(b,{cmd,cost,index:i,target,split,menu,forRosa}){
  if(menu==='cures'){
   cure(i);b.cured=remedies[i].kind;item=remedies[i].relief
  }else if(menu==='items'){
-  eat(i,forRosa);item=(forRosa?humanName(forRosa)+' had ':'You had ')+food[i][0].toLowerCase()+'.'
+  eat(i,forRosa);item=(forRosa?rosterName(forRosa)+' had ':'You had ')+food[i][0].toLowerCase()+'.'
  }else if(menu==='feed'){
   const hp=pup().hp;feedPup(i);
   item=hp?'Chumley recovered '+(pup().hp-hp)+' HP!':'Chumley is back!  +'+pup().hp+' HP'
@@ -407,20 +428,25 @@ function victory(){
  if(mode!=='battle')return;
  const b=battle,oldLv=level();
  mode='win';b.wonAt=time;lock=time+(b.instant?.28:.45);
- // Each companion receives the entire reward. A resting Chumley must be
- // fed before the battle ends to earn XP, even if he acted earlier.
- b.oldDogLv=dogLevel();b.dogXP=pup().hp?b.xp:0;
+ // Active companions earn 100% XP if conscious; standby companions earn 25% XP.
+ const share=id=>isBench(id)?benchXP(b.xp):0;
+ b.oldDogLv=dogLevel();b.dogXP=pupOut()?(pup().hp?b.xp:0):share('pup');
  pup().xp+=b.dogXP;b.dogLevelUp=dogLevel()>b.oldDogLv;
  P.xp+=b.xp;P.money+=b.cash;
  if(P.nick){
-  b.oldNickLv=nickLevel();b.nickXP=nickUp()?b.xp:0;P.nick.xp+=b.nickXP;
+  b.oldNickLv=nickLevel();b.nickXP=nickActive()?(P.nick.hp?b.xp:0):share('nick');P.nick.xp+=b.nickXP;
   b.nickLevelUp=nickLevel()>b.oldNickLv;
   if(b.nickLevelUp)levelRecovery(P.nick,nickMax(),nickSP())
  }
  if(P.rosa){
-  b.oldRosaLv=rosaLevel();b.rosaXP=rosaUp()?b.xp:0;P.rosa.xp+=b.rosaXP;
+  b.oldRosaLv=rosaLevel();b.rosaXP=rosaActive()?(P.rosa.hp?b.xp:0):share('rosa');P.rosa.xp+=b.rosaXP;
   b.rosaLevelUp=rosaLevel()>b.oldRosaLv;
   if(b.rosaLevelUp)levelRecovery(P.rosa,rosaMax(),rosaSP())
+ }
+ if(P.anna){
+  b.oldAnnaLv=annaLevel();b.annaXP=annaActive()?(P.anna.hp?b.xp:0):share('anna');P.anna.xp+=b.annaXP;
+  b.annaLevelUp=annaLevel()>b.oldAnnaLv;
+  if(b.annaLevelUp)levelRecovery(P.anna,annaMax(),annaSP())
  }
  if(b.nextCondition&&b.nextCondition!=='sleep')applyCondition(b);
  if(b.stolen!=null){
@@ -438,7 +464,9 @@ function victory(){
  b.learned=learnedInBattle(b);
  if(b.rosaLevelUp)for(const [name,,,lv] of rosaSkills())if(lv>b.oldRosaLv)b.learned.push({owner:'Rosa',name});
  if(b.nickLevelUp)for(const [name,,,lv] of iceSkills())if(lv>b.oldNickLv)b.learned.push({owner:'Nicholas',name});
+ if(b.annaLevelUp)for(const [name,,,lv] of annaSkills())if(lv>b.oldAnnaLv)b.learned.push({owner:'Anna',name});
  if(b.beacon)joinRosa();
+ if(b.bandshell)joinAnna();
  if(b.levelUp)levelRecovery(P,hpMax(),spMax());
  else if(!P.hp)P.hp=1; // A companion finished the battle.
  if(b.kind==='tug'&&!pup().owned.includes('mate'))pup().owned.push('mate');
@@ -446,6 +474,7 @@ function victory(){
  if(b.kind==='tug')P.ending=2;
  if(b.kind==='king')P.ending=3;
  if(b.kind==='kraken'){P.ending=4;if(!pup().owned.includes('surfking'))pup().owned.push('surfking')}
+ if(b.kind==='carousel'){P.ending=5;if(!pup().owned.includes('bandleader'))pup().owned.push('bandleader')}
  if(bonusFood[b.kind]!==undefined)P.bag[bonusFood[b.kind]]++;
  save();if(b.instant){chime([67,72,76,84],.055);tone(91,.22,.16,.14,'triangle')}else sfx('win');
  const hero='Brendan gained '+b.xp+' XP.'+(b.levelUp?' Level '+level()+'! '+statGains(oldLv).join('. ')+'.':'');
@@ -464,7 +493,9 @@ function finishBattle(){
  if(mode!=='win')return;
  let b=battle,k=b.kind;scatterEnemies(2);roam();
  if(b.beacon){welcomeRosa();return}
+ if(b.bandshell){welcomeAnna();return}
  if(k===chapter.boss){finale();return}
+ if(k==='carousel'){releaseCarousel();return}
  if(k==='kraken'){releaseKraken();return}
  if(k==='king'){closeMarket();return}
  if(k==='tug'){releaseTug();return}
@@ -483,7 +514,7 @@ let endChapter=1;
 function showChapterEnd(num){
  const ch=chapters[num-1]||chapters[0];
  endChapter=ch.number;mode='end';
- chime(num===4?[64,67,72,76,79,83,88,91]:num===3?[64,67,72,76,79,84,88]:num===2?[62,66,69,74,78,81]:[64,67,72,79,74,76,72],.2);
+ chime(num===5?[62,66,69,74,78,81,86,90]:num===4?[64,67,72,76,79,83,88,91]:num===3?[64,67,72,76,79,84,88]:num===2?[62,66,69,74,78,81]:[64,67,72,79,74,76,72],.2);
  tone(num===3?88:84,1.95,1,.1,'sine');
  announce(ch.title+'. Chapter '+ch.number+' complete. '+ch.teaser+' '+ch.unlock);
  lock=time+.35;save()
@@ -527,6 +558,7 @@ function battleTip(b,fn){
   if(b.pickingPup&&!sub)return fn[selected]?.[1]||'Choose a move.';
   if(sub)return fn[selected]?.[1]||'';
   if(b.opening==='hero')return fn[selected]?.[1]||'Pick your opening move.';
+  if(carouselDue(b))return carouselTurnNotice(b);
   if(tideDue(b))return krakenTurnNotice(b);
   if(scanDue(b))return 'Red Scan! Ice Lock stops it. Or guard.';
   if(b.kind==='tug'&&danger())return tugTurnNotice(b);
@@ -534,6 +566,7 @@ function battleTip(b,fn){
   if(danger()){
    if(living(b).some(f=>trainCharged(f)&&threatens(b,f)))return 'Express Rush! Guard and Stay.';
    const foe=living(b).find(f=>threatens(b,f));
+   if(enemyAim(b,foe)==='Anna')return 'Big hit on Anna! Soundcheck.';
    if(enemyAim(b,foe)==='Nicholas')return 'Big hit on Nicholas! Snow Fort.';
    if(enemyAim(b,foe)==='Rosa')return 'Big hit on Rosa! Try Fire Wall.';
    if(enemyAim(b,foe)==='Chumley')return 'Big hit on Chumley! Try Stay or Guard Dog.';
@@ -558,6 +591,7 @@ function battleView(){
  const b=battle,tiny=W<434,short=tiny&&H<280,extra=tiny&&H>=300?26:0;
  const h=short?112:tiny?136+extra:105,bot=H-h-9,midX=round(W/2);
  if(b.kind==='tug')ghostBay(W,H,titleMotion.matches?0:time,b.foes[0].second?'storm':'night',.17,bot);
+ else if(forestSpecies.includes(b.kind))forestBackdrop(W,H,b.kind==='carousel');
  else if(rockSpecies.includes(b.kind))surfBackdrop(W,H,b.kind==='kraken');
  else if(storeKinds.includes(b.kind))shopBackdrop(W,H,b.kind==='king');
  else battleBackdrop();
@@ -569,7 +603,7 @@ function battleView(){
  if(time-b.hurt<.2)box(0,0,W,H,'#fa68733a');
  const w=min(W-16,486),x=round((W-w)/2);
  panel(x,bot,w,34,b.opening==='hero'?MINT:b.opening==='foe'?ROSE:MILK);
- if(movePicking(b))moveReadout(b,fn,x,bot,w);
+ if(movePicking(b)){if(b.pickingAnna)annaReadout(b,fn,x,bot,w);else moveReadout(b,fn,x,bot,w)}
  else{
  let log=battleLog(b);
  if(measure(log)>w-16)log=log.replace(' damage!',' dmg!');
@@ -579,8 +613,8 @@ function battleView(){
  }
  partyBattleHud(b,x,bot+(short?37:38),w,tiny,short);
  const ix=tiny?x:x+154,iy=bot+(short?63:tiny?90:38),iw=tiny?w:w-154,ih=tiny?49+extra:66;
- panel(ix,iy,iw,ih,b.pickingNick?ICE:b.pickingRosa?'#ff9b55':b.pickingPup?ICE:MILK);
- if(movePicking(b))moveGrid(b,fn,ix,iy,iw,ih);
+ panel(ix,iy,iw,ih,b.pickingAnna?'#ff88b0':b.pickingNick?ICE:b.pickingRosa?'#ff9b55':b.pickingPup?ICE:MILK);
+ if(movePicking(b)){if(b.pickingAnna)annaGrid(b,fn,ix,iy,iw,ih);else moveGrid(b,fn,ix,iy,iw,ih)}
  else if(b.phase==='choose'){
   const rh=floor((ih-11)/(fn.length===9?3:2));
   fn.forEach(([s],i)=>{
@@ -590,6 +624,7 @@ function battleView(){
   })
  }else{
   let action=b.phase==='hero'?'Brendan':b.acting?.name||'Enemy turn';
+  if(b.phase==='anna')action='Anna  /  '+(b.annaCmd||'Paralyzed');
   if(b.phase==='nick')action='Nicholas  /  '+(b.iceCmd||'Paralyzed');
   if(b.phase==='rosa')action='Rosa  /  '+(b.fireCmd||'Paralyzed');
   if(b.phase==='pup')action='Chumley  /  '+b.pet;
@@ -619,7 +654,7 @@ function resultView(){
  label(lost?'Lost $'+lost:'No cash lost',x+23,y+66,lost?ROSE:MILK,1,1);
  label('$'+P.money+' left',x+w-23,y+66,MINT,1,1,'right');
  mid(partyDown?'A familiar snore breaks the silence.':'Brendan will recover HP and SP.',W/2,y+94,MILK);
- mid(partyDown?'Chumley got to the couch first.':pup().hp?'Chumley is still on his feet!':rosaUp()?'Rosa is still on her feet!':'Nicholas is still on his feet!',W/2,y+109,MILK);
+ mid(partyDown?'Chumley got to the couch first.':pupUp()?'Chumley is still on his feet!':rosaUp()?'Rosa is still on her feet!':nickUpActive()?'Nicholas is still on his feet!':'Anna is still on her feet!',W/2,y+109,MILK);
  mid(partyDown?'Everyone recovers fully at home.':'Walgreens is stop 7 on the map.',W/2,y+124,GOLD);
  choice(partyDown?'Wake up at home':'Recover',x+floor((w-140)/2),y+h-41,140,25,0,finishBattle,true)
 }

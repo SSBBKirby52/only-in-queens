@@ -15,6 +15,11 @@ function chapterPercent(num=currentChapter().number){
   const completion=Number(told('rico'))+rockWins()+rockFolk.filter(n=>told(n.id)).length+Number(won('kraken'));
   return floor(100*completion/(2+rockPatrols.length+rockFolk.length))
  }
+ if(num===5){
+  const pals=forestFolk.filter(n=>n!==forestAnna);
+  const completion=Number(!!P.anna)+forestWins()+pals.filter(n=>told(n.id)).length+Number(won('carousel'));
+  return floor(100*completion/(2+forestPatrols.length+pals.length))
+ }
  const completion=notes()+Number(bridgeOpen())+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
  return floor(100*completion/(15+streetGoal))
 }
@@ -69,7 +74,7 @@ function titleLayout(){
  const my=H-mh-(stacked?clamp(round(H*.05),13,56):round(H*.072));
  const feet=stacked?my-clamp(round(H*.046),12,42):H-round(H*.103);
  const scale=stacked?clamp(floor((feet+13)/120),2,4):mx<205||H<305?2:3;
- const span=stacked?W:mx,extra=!!(P.rosa||P.nick),full=!!(P.rosa&&P.nick);
+ const pals=syncParty().filter(id=>id!=='pup'),span=stacked?W:mx,extra=pals.length>=1,full=pals.length>=2;
  const z=extra?min(scale,max(1,floor(span/(full?72:66)))):scale;
  const separation=full?min(22,max(15,floor(span/(2*z))-13)):extra?min(18,floor(span/(2*z))-15):worn('weapon')?34:25;
  const px=round(extra?span*.5-separation*z:(stacked?W*.50:mx*.525+W*.02)-(separation-1)*z/2);
@@ -116,32 +121,31 @@ function titleSign(l,t){
 const titleMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let titleScene=null;
 function titleView(){
- const key=[W,H,!!worn('weapon'),!!P.rosa,!!P.nick].join('/');
+ const active=syncParty(),key=[W,H,!!worn('weapon'),active.join(',')].join('/');
  if(titleScene?.key!==key)titleScene=buildTitleScene(key,titleLayout());
  const t=titleMotion.matches?3:time,{layout:l}=titleScene;
  drawTitleScene(titleScene,t);
  at(l.px,l.feet,()=>{
   g.scale(l.z,l.z);
-  const extra=!!(P.rosa||P.nick),dy=extra?-4:0,cy=extra?6:2;
+  const pals=active.filter(id=>id!=='pup'),extra=pals.length>=1,dy=extra?-4:0,cy=extra?6:2;
   const outfit=gear=>l.px<26*l.z?{...gear,weapon:null}:gear;
-  if(P.rosa&&P.nick){
-   // Full 4-member party: Rosa on the left, Brendan in center, Nicholas on the right, Chumley in front.
+  const gearOf=id=>id==='hero'?P.gear:P[id].gear;
+  if(pals.length>=2){
    oval(0,dy,12,3,'#11133199');oval(l.separation,dy-2,12,3,'#11133199');
-   oval(2*l.separation,dy,12,3,'#11133199');oval(l.separation,cy,10,2,'#11133199');
-   g.save();g.scale(-1,1);person(0,dy,'rosa',0,0,mod(t+2.3,5.1)<.13,false,outfit(P.rosa.gear));g.restore();
+   oval(2*l.separation,dy,12,3,'#11133199');
+   g.save();g.scale(-1,1);person(0,dy,pals[0],0,0,mod(t+2.3,5.1)<.13,false,outfit(gearOf(pals[0])));g.restore();
    person(l.separation,dy-2,'hero',0,0,mod(t+1,4.8)<.15,false,{...P.gear,weapon:null});
-   person(2*l.separation,dy,'nick',0,0,mod(t+3.1,4.5)<.13,false,outfit(P.nick.gear))
+   person(2*l.separation,dy,pals[1],0,0,mod(t+3.1,4.5)<.13,false,outfit(gearOf(pals[1])));
+   if(pals[2]){oval(l.separation,cy+1,12,3,'#11133199');person(l.separation,cy+1,pals[2],0,0,mod(t+1.8,4.6)<.13,false,{...gearOf(pals[2]),weapon:null})}
   }else if(extra){
-   // Put Chumley in front, with the floating gear on the outer edges.
-   const partner=P.rosa?'rosa':'nick',gear=P.rosa?P.rosa.gear:P.nick.gear;
-   oval(0,dy,12,3,'#11133199');oval(l.separation,cy,10,2,'#11133199');oval(2*l.separation,dy,12,3,'#11133199');
+   oval(0,dy,12,3,'#11133199');oval(2*l.separation,dy,12,3,'#11133199');
    g.save();g.scale(-1,1);person(0,dy,'hero',0,0,mod(t+1,4.8)<.15,false,outfit(P.gear));g.restore();
-   person(2*l.separation,dy,partner,0,0,mod(t+2.3,5.1)<.13,false,outfit(gear))
+   person(2*l.separation,dy,pals[0],0,0,mod(t+2.3,5.1)<.13,false,outfit(gearOf(pals[0])))
   }else{
-   oval(0,0,12,3,'#11133199');oval(l.separation,2,10,2,'#11133199');
+   oval(0,0,12,3,'#11133199');
    person(0,0,'hero',0,0,mod(t+1,4.8)<.15)
   }
-  puppy(l.separation,cy,0,sin(t*2.7)>.36?1:0)
+  if(pupOut()){oval(l.separation,cy,10,2,'#11133199');puppy(l.separation,cy,0,sin(t*2.7)>.36?1:0)}
  });
  titleSign(l,t)
 }

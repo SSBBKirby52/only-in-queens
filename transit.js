@@ -24,7 +24,7 @@ function railQuote(agent,dest=null){
  const from=stops.find(s=>s.agent===agent),options=stops.filter(s=>s.agent!==agent);
  const to=dest&&options.includes(dest)?dest:options[0];
  // All human party members travel, including at zero HP.
- const passengers=['Brendan',...(P.rosa?['Rosa']:[]),...(P.nick?['Nicholas']:[])];
+ const passengers=['Brendan',...(rosaActive()?['Rosa']:[]),...(nickActive()?['Nicholas']:[]),...(annaActive()?['Anna']:[])];
  return {from,to,options,passengers,total:passengers.length*ticketPrice,south:stops.indexOf(to)>stops.indexOf(from)}
 }
 function ticketDescription(){
@@ -94,7 +94,7 @@ function fareView(){
  railScene(l,top,span,sceneH,q,false);
  const a=top+sceneH;
  mid('To '+to.name,cx,a+8,MILK,2,1);
- const names=[...passengers,'Chumley'];
+ const names=[...passengers,...(pupOut()?['Chumley']:[])];
  const stride=floor(span/names.length);
  names.forEach((name,i)=>{
   const midX=l+round((i+.5)*stride),dog=name==='Chumley';
