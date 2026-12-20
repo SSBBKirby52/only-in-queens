@@ -106,12 +106,12 @@ function consumeEffect(f,k){
  if(--f.effects[k]===0)delete f.effects[k];
  return true
 }
-const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel'];
+const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag','viper'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel','viper','gargoyle','headliner'];
 const trainCharged=f=>f.kind==='train'&&f.second;
 function foeDamage(b,f,big){
  let d=big?f.pow*2+3:f.pow+int(-1,1);
  if(trainCharged(f))d+=2;
- if(f.kind==='mantis'&&chance(40)){b.foeCrit=true;d=round(d*1.6)}
+ if((f.kind==='mantis'&&chance(40))||(f.kind==='viper'&&chance(25))){b.foeCrit=true;d=round(d*1.5)}
  if(f.kind==='osprey'&&big&&f.tailwind)d+=6;
  if(f.second&&big&&f.kind==='crab')d+=3;
  if(boosted(b,f))d*=1.3;
@@ -125,7 +125,9 @@ function enemyMove(b,f){
  b.acting=f;b.phase='enemy';b.note='';b.lunge=false;b.actionAt=time;b.foeCrit=false;b.trick='';
  let attacked=false;
  const paralyzed=consumeEffect(f,'paralysis');
- if(f.kind==='carousel'&&special){
+ if(f.kind==='headliner'&&special){
+  headlinerAttack(b,f)
+ }else if(f.kind==='carousel'&&special){
   carouselAttack(b,f)
  }else if(f.kind==='kraken'&&special){
   krakenAttack(b,f)

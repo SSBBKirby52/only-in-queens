@@ -1,6 +1,12 @@
 'use strict';
 // Name, HP, Power, XP, cash, then encounter, attack, big move and victory text.
 const bestiary={
+ espresso:['Espresso Gremlin',1820,114,340,125,"Quad-shot Austin Street caffeine with sneakers.","Steam splash!","Double-shot dash!","It finally decaffeinates and takes a nap."],
+ gargoyle:['Tudor Gargoyle',2280,124,410,148,"Hopped off the 1912 Station Square clock tower.","Stone claw!","Clocktower dive!","It glides politely back onto its brick ledge."],
+ viper:['Tennis Viper',1960,120,365,132,"Coiled on Center Court with a vintage racket.","Backhand whip!","Match point ace!","It calls out 'Game, set, match' and slithers off."],
+ vinyl:['Vinyl Phantom',2080,118,380,138,"A haunted 1966 Queens pressing spinning at 45 RPM.","Needle scratch!","B-side lullaby!","It slides neatly back into its cardboard sleeve."],
+ bistro:['Bistro Golem',2520,128,435,156,"Three tiers of Austin Street red velvet and attitude.","Frosting slap!","Layer cake slam!","It bows and hands you a bakery box."],
+ headliner:['The Headliner',15600,152,1500,750,"CHECK ONE! TWO! FOREST HILLS, MAKE SOME NOISE!","Soundcheck slam!","Stadium Feedback!","The speakers fade to a warm acoustic hum."],
  stag:['Antler Punk',1380,96,240,94,"Mossy antlers and a studded leather vest.","Horn rush!","Antler slam!","He struts back into the oak grove."],
  shroom:['Toadstool Bouncer',1480,92,250,96,"No sneakers past the velvet moss.","Cap bash!","Spore slam!","It tips its spotted cap and steps aside."],
  owl:['Night Watch Owl',1260,90,225,88,"Hooting in four-four time with a brass lantern.","Wing swipe!","Midnight hoot!","It glides up to the highest oak branch."],
@@ -47,11 +53,12 @@ const bestiary={
 const food=[['Pizza slice','Restore 24 HP',4,24,0],['Vanilla shake','Restore 10 SP',6,0,10],['Pasta tray','Full HP and SP',12,Infinity,Infinity],
  ['Crispy Yukons','Restore 48 HP',6,48,0],['Cacio e Pepe','Restore 24 SP',8,0,24],['Bucatini','Full HP and SP',10,Infinity,Infinity],
  ['Cheese Arepa','Restore 75 HP',8,75,0],['Fish Taco','Restore 36 SP',10,0,36],['Boardwalk Platter','Full HP and SP',16,Infinity,Infinity],
- ['Maple Pretzel','Restore 110 HP',10,110,0],['Hot Cider','Restore 50 SP',12,0,50],['Picnic Basket','Full HP and SP',20,Infinity,Infinity]];
-const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6,hasForestFood=()=>P.bag.length>9;
+ ['Maple Pretzel','Restore 110 HP',10,110,0],['Hot Cider','Restore 50 SP',12,0,50],['Picnic Basket','Full HP and SP',20,Infinity,Infinity],
+ ['Red Velvet Cake','Restore 160 HP',14,160,0],['Berry Napoleon','Restore 70 SP',16,0,70],['Bakery Box','Full HP and SP',26,Infinity,Infinity]];
+const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6,hasForestFood=()=>P.bag.length>9,hasHillsFood=()=>P.bag.length>12;
 function foodError(i,forRosa=false){
  const r=rosterMember(forRosa);
- if(!P.bag[i])return i>8?"None left. Try Trailside Cafe.":i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
+ if(!P.bag[i])return i>11?"None left. Try Martha's Bakery.":i>8?"None left. Try Trailside Cafe.":i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
  const [,,,hp,sp]=food[i];
  return hp&&r.hp<rosterHP(forRosa)||sp&&r.sp<rosterSP(forRosa)?'':'Save that for later.'
 }
@@ -65,8 +72,9 @@ const partnerHP=hp=>round(hp*.75);
 const bonusFood={gull:0,crab:2};
 // A clam resists each basic attack. Pounce and Zoomies bypass its shell.
 const shellPenalty=(f,cmd)=>f.kind==='clam'&&['Attack','Bite','Kick','Strike'].includes(cmd)?4:0;
-const physicalHint=(f,cmd)=>f.kind==='stump'?'Thick bark blocks 40%. Try Fire!':f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
+const physicalHint=(f,cmd)=>f.kind==='gargoyle'?'Stone blocks 40%. Try Spark or Sound!':f.kind==='stump'?'Thick bark blocks 40%. Try Fire!':f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
 function physicalHit(b,f,damage){
+ if(f.kind==='gargoyle'){damage=scaledHit(damage,.6);b.note='Stone skin blocks 40%! Try Spark or Sound.'}
  if(f.kind==='stump'){damage=scaledHit(damage,.6);b.note='Thick oak bark blocks 40%! Try Fire.'}
  if(f.kind==='urchin'){damage=scaledHit(damage,.5);b.note='Spiky spines block half! Try Ice.'}
  if(f.kind==='tug'){damage=scaledHit(damage,.6);b.note='Armored hull! Try fire or Lab Spark.'}
@@ -117,9 +125,9 @@ const living=b=>b.foes.filter(f=>f.hp>0);
 const bigMove=(b,f)=>!b.opening&&b.turn>1&&(f.specialAt?b.turn>=f.specialAt&&(b.turn-f.specialAt)%f.period===0:b.turn%3===f.bigOn);
 const threatens=(b,f)=>bigMove(b,f)&&!calling(b,f)&&(scanDue(b)||!f.effects.sleep&&!f.effects.confusion);
 const danger=()=>living(battle).some(f=>threatens(battle,f));
-const featureWeak=f=>['bagel','ball','goose','frank','pelican','coyote'].includes(f.kind);
+const featureWeak=f=>['bagel','ball','goose','frank','pelican','coyote','vinyl'].includes(f.kind);
 const reelFlight=.36;
-const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken','owl','carousel'].includes(f.kind);
+const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken','owl','carousel','gargoyle','headliner'].includes(f.kind);
 const sparkCharge=.26;
 function enemyLeads(b,cmd){
  if(b.opening)return b.opening==='foe';
@@ -151,12 +159,12 @@ function targetHint(f,cmd){
  if(f.kind==='bass'&&battle.turn<=battle.soloThrough)return f.hp+' HP   Ends attack boost.';
  const hint=physicalSkill(cmd)&&physicalHint(f,cmd);
  if(hint)return f.hp+' HP   '+hint;
- if(['Power Chord','Riff Break','Amp Blast','Guitar Solo'].includes(cmd)&&['shroom','owl','carousel'].includes(f.kind))return f.hp+' HP   Weak to sound! +30% damage.';
+ if(['Power Chord','Riff Break','Amp Blast','Guitar Solo'].includes(cmd)&&['shroom','owl','carousel','gargoyle','vinyl','headliner'].includes(f.kind))return f.hp+' HP   Weak to sound! +30% damage.';
  if(['Flurry','Ice Lock','Avalanche'].includes(cmd)){
   if(f.kind==='snow')return f.hp+' HP   Resists ice!';
-  if(['milk','frank','urchin','pelican','shroom','coyote'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
+  if(['milk','frank','urchin','pelican','shroom','coyote','espresso','bistro'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
  }
- if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket','stag','stump'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
+ if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket','stag','stump','viper','bistro'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
  const weak=boltSkill(cmd)?sparkWeak(f):movieSkill(cmd)?featureWeak(f):false;
  return f.hp+'/'+f.max+' HP    '+(weak?'Weak to this move!':
   f.effects.sleep?'Asleep. A hit will wake it.':threatens(battle,f)?'Big move coming!':'Speed '+effectiveSpeed(f))
@@ -204,9 +212,9 @@ function battleChoices(){
   ...snacks.map((it,i)=>[it.name+' x'+pup().food[i],it.detail+' for Chumley. Goes first.']),
   ['Back','Return to actions.']];
  if(sub==='skill')return [...heroSkills(battle),['Back','Return to actions.']];
- const battleFoodIndices=()=>hasForestFood()?[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i>=9||(P.bag[i]||0)>0).slice(-6):hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
+ const battleFoodIndices=()=>hasHillsFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].filter(i=>i>=12||(P.bag[i]||0)>0).slice(-6):hasForestFood()?[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i>=9||(P.bag[i]||0)>0).slice(-6):hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
  if(sub==='items')return [
-  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter','Pretzel','Cider','Picnic'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
+  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter','Pretzel','Cider','Picnic','Velvet','Napoleon','Box'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
   ['Medicine','Use a cure from Walgreens.'],['Effects','Check what each condition does.'],['Back','Return to actions.']];
  if(sub==='cures')return [...remedies.map(({name,kind},i)=>[name+' x'+medCount(i),
   'Cures '+kind+'. '+(sick(kind)?'You have it now.':'')]),['Back','Return to your bag.']];
@@ -475,6 +483,7 @@ function victory(){
  if(b.kind==='king')P.ending=3;
  if(b.kind==='kraken'){P.ending=4;if(!pup().owned.includes('surfking'))pup().owned.push('surfking')}
  if(b.kind==='carousel'){P.ending=5;if(!pup().owned.includes('bandleader'))pup().owned.push('bandleader')}
+ if(b.kind==='headliner'){P.ending=6;if(!pup().owned.includes('headlinercollar'))pup().owned.push('headlinercollar')}
  if(bonusFood[b.kind]!==undefined)P.bag[bonusFood[b.kind]]++;
  save();if(b.instant){chime([67,72,76,84],.055);tone(91,.22,.16,.14,'triangle')}else sfx('win');
  const hero='Brendan gained '+b.xp+' XP.'+(b.levelUp?' Level '+level()+'! '+statGains(oldLv).join('. ')+'.':'');
@@ -495,6 +504,7 @@ function finishBattle(){
  if(b.beacon){welcomeRosa();return}
  if(b.bandshell){welcomeAnna();return}
  if(k===chapter.boss){finale();return}
+ if(k==='headliner'){releaseHeadliner();return}
  if(k==='carousel'){releaseCarousel();return}
  if(k==='kraken'){releaseKraken();return}
  if(k==='king'){closeMarket();return}
@@ -514,7 +524,7 @@ let endChapter=1;
 function showChapterEnd(num){
  const ch=chapters[num-1]||chapters[0];
  endChapter=ch.number;mode='end';
- chime(num===5?[62,66,69,74,78,81,86,90]:num===4?[64,67,72,76,79,83,88,91]:num===3?[64,67,72,76,79,84,88]:num===2?[62,66,69,74,78,81]:[64,67,72,79,74,76,72],.2);
+ chime(num===6?[64,68,71,76,80,83,88,92,95]:num===5?[62,66,69,74,78,81,86,90]:num===4?[64,67,72,76,79,83,88,91]:num===3?[64,67,72,76,79,84,88]:num===2?[62,66,69,74,78,81]:[64,67,72,79,74,76,72],.2);
  tone(num===3?88:84,1.95,1,.1,'sine');
  announce(ch.title+'. Chapter '+ch.number+' complete. '+ch.teaser+' '+ch.unlock);
  lock=time+.35;save()
@@ -558,6 +568,7 @@ function battleTip(b,fn){
   if(b.pickingPup&&!sub)return fn[selected]?.[1]||'Choose a move.';
   if(sub)return fn[selected]?.[1]||'';
   if(b.opening==='hero')return fn[selected]?.[1]||'Pick your opening move.';
+  if(headlinerDue(b))return headlinerTurnNotice(b);
   if(carouselDue(b))return carouselTurnNotice(b);
   if(tideDue(b))return krakenTurnNotice(b);
   if(scanDue(b))return 'Red Scan! Ice Lock stops it. Or guard.';
@@ -591,6 +602,7 @@ function battleView(){
  const b=battle,tiny=W<434,short=tiny&&H<280,extra=tiny&&H>=300?26:0;
  const h=short?112:tiny?136+extra:105,bot=H-h-9,midX=round(W/2);
  if(b.kind==='tug')ghostBay(W,H,titleMotion.matches?0:time,b.foes[0].second?'storm':'night',.17,bot);
+ else if(hillsSpecies.includes(b.kind))stadiumBackdrop(W,H,b.kind==='headliner');
  else if(forestSpecies.includes(b.kind))forestBackdrop(W,H,b.kind==='carousel');
  else if(rockSpecies.includes(b.kind))surfBackdrop(W,H,b.kind==='kraken');
  else if(storeKinds.includes(b.kind))shopBackdrop(W,H,b.kind==='king');

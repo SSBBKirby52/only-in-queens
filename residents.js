@@ -2,7 +2,7 @@
 // All street sprites, Journal pictures and dialogue portraits share a foot anchor.
 const residentHeights={chef:42,library:38,block:38,spring:41,dock:31,chapel:37,walgreens:38,baygear:37,starline:39,petco:39,officer:39,fern:39,watcher:38,osprey:42,
  dottie:38,skip:34,bea:32,carmine:34,inez:37,ziggy:41,pearl:38,june:38,manny:38,nell:42,vince:37,tino:38};
-const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)||forestFolk.includes(n)?40:35);
+const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)||forestFolk.includes(n)||hillsFolk.includes(n)?40:35);
 const complexions=[
  ['#ffe8ad','#ffc087','#d17a5a','#f59273'],['#ffcb91','#ed9969','#ac5251','#df7061'],
  ['#e89a69','#bc6849','#813c42','#a44948'],['#c87a54','#934b3e','#67303e','#833e46']
@@ -41,7 +41,9 @@ const looks={
  toby:[0,'copper','tomato'],marisol:[2,'brown','tomato'],zeke:[0,'blonde','lemon'],
  devin:[3,'ink','tomato'],nona:[0,'silver','pink'],gabe:[1,'brown','ocean',3],
  hollis:[1,'brown','leaf'],gwen:[0,'copper','teal'],sora:[2,'ink','tomato'],miles:[3,'ink','plum'],
- hector:[1,'brown','lemon'],priya:[2,'ink','pink'],otto:[0,'silver','leaf'],salma:[2,'brown','tomato']
+ hector:[1,'brown','lemon'],priya:[2,'ink','pink'],otto:[0,'silver','leaf'],salma:[2,'brown','tomato'],
+ gideon:[0,'silver','dark'],chloe:[1,'blonde','teal'],julian:[2,'ink','plum'],nadia:[3,'brown','tomato'],
+ salina:[1,'copper','pink'],arthur:[2,'silver','ocean'],milo:[0,'brown','dark'],tessa:[1,'silver','leaf'],kenny:[3,'ink','lemon']
 };
 function drawResident(n,x,y,blink=false){
  const id=n.id,t=time+n.x*.037,beat=round(sin(t*3)),k=INK,w=MILK;
@@ -459,7 +461,36 @@ function drawResident(n,x,y,blink=false){
    case 'salma':
     for(let a of [-9,9])puff(a,-24,4,shade,hair);
     cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#d63b47');box(-9,-31,19,2,GOLD);
-    box(-4,-14,9,2,GOLD);dot(0,-10,GOLD);break
+    box(-4,-14,9,2,GOLD);dot(0,-10,GOLD);break;
+   case 'gideon':
+    cut(-10,-37,21,8,k,3);box(-9,-36,19,6,'#5c3d36');box(-11,-30,23,2,GOLD);
+    specs(k,'#96e8f2');box(-3,-14,7,2,GOLD);oval(10,-11,4,4,k);oval(10,-11,3,3,GOLD);break;
+   case 'chloe':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    cut(-11,-36,21,7,k,3);box(-10,-35,19,5,'#d63b5c');flower(6,-33,GOLD);
+    box(-5,-14,11,2,w);break;
+   case 'julian':
+    fringe();specs(k,'#3c2b66');band(-9,-31,19,GOLD);
+    line(-6,-15,6,-8,k,3);line(-6,-15,6,-8,'#ff75a0',1);break;
+   case 'nadia':
+    for(let a of [-9,9])puff(a,-25,4,shade,hair);
+    band(-9,-31,19,'#ffcb57');box(-5,-14,11,7,'#5c1c3d');pawPrint(0,-11,GOLD);break;
+   case 'salina':
+    puff(-6,-33,5,shade,hair);band(-9,-31,19,w);box(-6,-14,13,9,w);
+    oval(9,-11,5,4,k);oval(9,-11,4,3,'#d9384a');box(7,-13,5,2,w);break;
+   case 'arthur':
+    cut(-10,-36,21,8,k,3);box(-9,-35,19,6,'#214b8a');box(-10,-29,21,2,k);
+    oval(0,-32,3,3,'#f27a24');dot(0,-32,w);box(-4,-14,9,2,GOLD);break;
+   case 'milo':
+    fringe();cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#353052');
+    oval(10,-11,6,6,k);oval(10,-11,5,5,'#23263d');oval(10,-11,2,2,'#ff6387');break;
+   case 'tessa':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    cut(-10,-35,21,6,k,2);box(-9,-34,19,4,'#195443');box(-11,-30,23,2,w);
+    box(-4,-14,9,2,GOLD);box(3,-12,4,4,GOLD);break;
+   case 'kenny':
+    cut(-10,-36,21,7,k,3);box(-9,-35,19,5,'#ff942e');box(-11,-30,23,2,k);
+    box(-6,-14,13,7,'#ff942e');box(-5,-12,11,2,MILK);box(-5,-9,11,2,MILK);break
    }
   })
  })

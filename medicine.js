@@ -46,9 +46,9 @@ function bagTab(medicine){
 }
 let bagRosa=false;
 function inventory(){
- const restaurant=mode==='adriennes',rockStand=mode==='rockfood',forestStand=mode==='forestfood',rx=mode==='pharmacy',store=restaurant||rockStand||forestStand||rx||mode==='shop',med=rx||mode==='medicine';
+ const restaurant=mode==='adriennes',rockStand=mode==='rockfood',forestStand=mode==='forestfood',hillsStand=mode==='hillsfood',rx=mode==='pharmacy',store=restaurant||rockStand||forestStand||hillsStand||rx||mode==='shop',med=rx||mode==='medicine';
  const rosa=mode==='bag'&&rosterMember(bagRosa)?bagRosa:false;
- const {x,y,w,h}=modal(forestStand?'Trailside Cafe':rockStand?'Boardwalk Bites':restaurant?"Adrienne's NYC":rx?'Walgreens':store?'Corner deli':rosterName(rosa)+"'s bag",328,store?254:286);
+ const {x,y,w,h}=modal(hillsStand?"Martha's Country Bakery":forestStand?'Trailside Cafe':rockStand?'Boardwalk Bites':restaurant?"Adrienne's NYC":rx?'Walgreens':store?'Corner deli':rosterName(rosa)+"'s bag",334,store?254:290);
  label('$'+P.money,x+w-39,y+12,MINT,1,1,'right');
  const tight=h<249;
  if(store){
@@ -59,6 +59,12 @@ function inventory(){
    label('Mina   /   Cross Bay Blvd',l+size+7,y+(tight?33:37),GOLD,1,1);
    const line=activeConditions().length?'You look a little pixelated.':'The receipt is longer than the A.';
    label(line,l+size+7,y+(tight?47:53),MILK)
+  }else if(hillsStand){
+   const size=tight?30:40,l=x+12;
+   cut(l,y+31,size,size,'#752236',3);
+   crop(l,y+31,size,size,()=>drawResident(hillsFood,l+floor(size/2),y+31+size+(tight?8:2),mod(time,4.5)<.1));
+   label("Salina  /  Martha's Country Bakery",l+size+7,y+(tight?33:37),GOLD,1,measure("Salina  /  Martha's Country Bakery",1,1)<=w-size-26?1:0);
+   label('Red velvet & berry Napoleons fresh daily!',l+size+7,y+(tight?47:53),MILK)
   }else if(forestStand){
    const size=tight?30:40,l=x+12;
    cut(l,y+31,size,size,'#8f333e',3);
@@ -92,11 +98,11 @@ function inventory(){
   else mid('HP '+rosterMember(rosa).hp+'/'+rosterHP(rosa)+'     SP '+rosterMember(rosa).sp+'/'+rosterSP(rosa),W/2,y+60,ICE,1,1);
  }
  const top=y+(store?(tight?64:78):74),bottom=y+h-(tight?52:59);
- const count=store||med?3:hasForestFood()?12:hasRockFood()?9:hasTakeout()?6:3;
- const grid=count>=9,rows=grid?Math.ceil(count/2):count,rh=floor((bottom-top)/rows);
- inputList=[];cols=grid?2:1;
+ const count=store||med?3:hasHillsFood()?15:hasForestFood()?12:hasRockFood()?9:hasTakeout()?6:3;
+ const gridCols=count>=15?3:count>=9?2:1,grid=gridCols>1,rows=grid?Math.ceil(count/gridCols):count,rh=floor((bottom-top)/rows);
+ inputList=[];cols=gridCols;
  for(let index=0;index<count;index++){
-  const i=forestStand?index+9:rockStand?index+6:restaurant?index+3:index;
+  const i=hillsStand?index+12:forestStand?index+9:rockStand?index+6:restaurant?index+3:index;
   const {name,kind,price}=med?remedies[i]:{name:food[i][0],price:food[i][2]};
   const amount=med?medCount(i):(P.bag[i]||0),active=med&&sick(kind);
   const effect=med?'Cures '+kind:food[i][1],on=selected===index;
@@ -115,18 +121,21 @@ function inventory(){
   };
   inputList.push(action);
   if(grid){
-   const cw=floor((w-27)/2),bx=x+12+(index%2)*(cw+3),dy=top+floor(index/2)*rh,sw=count%2&&index===count-1?w-24:cw,cy=dy+floor((rh-2)/2);
+   const cw=floor((w-24-(gridCols-1)*3)/gridCols),bx=x+12+(index%gridCols)*(cw+3),dy=top+floor(index/gridCols)*rh;
+   const sw=(count%gridCols===1&&index===count-1)?w-24:cw,cy=dy+floor((rh-2)/2);
    const hot=button(bx,dy,sw,rh-2,action,'Use '+name);
    cut(bx,dy,sw,rh-2,on?GOLD:hot?EDGE:'#303e61',2);
-   label(name.replace('Boardwalk ',''),bx+6,cy-4,on?NAVY:MILK,1,measure(name,1,1)<sw-28?1:0);
-   label('x'+amount,bx+sw-6,cy-4,on?NAVY:MINT,1,1,'right');
+   const shortName=name.replace('Boardwalk ','').replace('Vanilla ','').replace('Crispy ','').replace('Cheese ','').replace('Maple ','').replace('Red Velvet ','Velvet ').replace('Berry ','').replace('Bakery ','').replace('Picnic ','').replace('Pasta ','').replace('Pizza ','');
+   const disp=measure(name)<sw-24?name:shortName;
+   label(disp,bx+5,cy-4,on?NAVY:MILK,1,measure(disp,1,1)<sw-26?1:0);
+   label('x'+amount,bx+sw-5,cy-4,on?NAVY:MINT,1,1,'right');
    continue
   }
   const dy=top+rh*index,cy=dy+floor((rh-3)/2);
   const hot=button(x+12,dy,w-24,rh-3,action,(store?'Buy ':'Use ')+name);
   cut(x+12,dy,w-24,rh-3,on?GOLD:hot?EDGE:'#303e61',3);
-  const left=x+(med||restaurant||rockStand||forestStand?40:22);
-  if(restaurant||rockStand||forestStand)plateIcon(i,x+25,cy);
+  const left=x+(med||restaurant||rockStand||forestStand||hillsStand?40:22);
+  if(restaurant||rockStand||forestStand||hillsStand)plateIcon(i,x+25,cy);
   if(med)bottle(i,x+17,cy-10);
   if(count===6){
    label(name,x+17,cy-4,on?NAVY:MILK,1,1);
@@ -139,13 +148,13 @@ function inventory(){
   label('x'+amount,x+w-(store?76:60),cy-4,on?NAVY:MINT,1,1,'right');
   label(store?'Buy $'+price:'Use',x+w-20,cy-4,on?NAVY:GOLD,1,1,'right')
  }
- const hint=grid&&food[selected]?food[selected][0]+'   /   '+food[selected][1]:forestStand?'Park snacks   /   Use from your bag in battle.':rockStand?'Boardwalk food   /   Use from your bag in battle.':restaurant?'Takeout   /   Use from your bag in battle.':med&&!store?(sick(remedies[selected]?.kind)?ailments[remedies[selected].kind].effect:'Select a medicine to use.'):store?'Select an item to buy.':touch?'Select an item to use.':'Left / Right to switch tabs.';
+ const hint=grid&&food[selected]?food[selected][0]+'   /   '+food[selected][1]:hillsStand?"Martha's pastries   /   Use from your bag in battle.":forestStand?'Park snacks   /   Use from your bag in battle.':rockStand?'Boardwalk food   /   Use from your bag in battle.':restaurant?'Takeout   /   Use from your bag in battle.':med&&!store?(sick(remedies[selected]?.kind)?ailments[remedies[selected].kind].effect:'Select a medicine to use.'):store?'Select an item to buy.':touch?'Select an item to use.':'Left / Right to switch tabs.';
  mid(sub||hint,W/2,bottom+3,FADE);
  const by=y+h-(tight?33:38),half=floor((w-28)/2);
  if(med){
-  const jump=rx?()=>openUI('medicine'):inForest()?()=>visitForestStop(0):inRockaway()?()=>visitRockStop(1):inMarket()?()=>visitShopPoint(2):()=>goToMap(folk.indexOf(pharmacist));
+  const jump=rx?()=>openUI('medicine'):inHills()?()=>visitHillsStop(6):inForest()?()=>visitForestStop(0):inRockaway()?()=>visitRockStop(1):inMarket()?()=>visitShopPoint(2):()=>goToMap(folk.indexOf(pharmacist));
   inputList.push(jump);
-  choice(rx?'Use medicine':inForest()?'Park South Exit':inRockaway()?'Beach 90 A Train':inMarket()?'Walk to exit':'Walk to Walgreens',x+12,by,half,24,3,jump);
+  choice(rx?'Use medicine':inHills()?'71st Ave Subway':inForest()?'Park South Exit':inRockaway()?'Beach 90 A Train':inMarket()?'Walk to exit':'Walk to Walgreens',x+12,by,half,24,3,jump);
   inputList.push(closeUI);choice(rx?'Leave':'Back',x+16+half,by,half,24,4,closeUI)
  }else{
   if(store){

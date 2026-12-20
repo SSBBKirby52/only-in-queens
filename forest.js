@@ -1,7 +1,7 @@
 'use strict';
 // Chapter 5: Forest Park, Queens (north of Howard Beach via Woodhaven Blvd).
 const FX=200,FY=8900,FW=1600,FH=1140;
-const inForest=()=>P.y>=FY;
+const inForest=()=>P.y>=FY&&P.y<HY;
 const forestOpen=()=>won('kraken');
 const forestPoint=(id,name,x,y)=>({id,name,x:FX+x,y:FY+y});
 const forestKinds=['stag','shroom','owl','stump','coyote'];
@@ -96,6 +96,7 @@ function forestLocation(){
 function forestGoal(){
  if(!P.anna)return ['Meet Anna at the Seuffert Bandshell',5];
  if(!won('carousel'))return ['Stop the Forest Park Carousel',6];
+ if(!won('headliner'))return ['Head north through Forest Hills Gate',7];
  return ['Explore Forest Park',-1]
 }
 const forestWins=()=>wild.filter(e=>e.index>=forestStart&&won(e.id)).length;
@@ -125,10 +126,8 @@ function forestEvent(n){
  if(n===forestSouth){forestWarp(false);return}
  if(n===forestCarousel){visitCarousel();return}
  if(n===forestNorth){
-  talk('Forest Hills Gate',won('carousel')?[
-   "The stone arch opens toward Forest Hills—Austin Street, the Stadium, and whatever waits in Chapter 6!",
-   "The Forest Hills path isn't built yet, so enjoy exploring Forest Park or tuning up your 5-member squad!"
-  ]:[
+  if(hillsOpen()){hillsWarp(true);return}
+  talk('Forest Hills Gate',[
    "A wrought-iron park gate blocks the trail north toward Forest Hills.",
    "The plaque reads: FOREST HILLS AHEAD. Clear the runaway Forest Park Carousel first!"
   ]);return

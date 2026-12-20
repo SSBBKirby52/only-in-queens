@@ -58,6 +58,7 @@ function checkSteps(distance){
 // Street attacks sometimes inflict an ailment. Big moves guarantee an
 // attempt. Guard, a dodge, or a successful Luck roll still prevents it.
 const afflictions={
+ espresso:['paralysis',38,'Caffeine jitters!'],vinyl:['sleep',38,'Hypnotic B-side!'],headliner:['paralysis',28,'Static feedback!'],
  shroom:['sleep',40,'Spore cloud!'],owl:['paralysis',35,'Piercing hoot!'],carousel:['cold',25,'Night wind off the canopy!'],
  urchin:['poison',50,'Toxic sea spines!'],kraken:['cold',30,'Freezing Atlantic spray!'],
  snow:['cold',65,'Freezer burn!'],milk:['poison',40,'Expired dairy!'],

@@ -14,7 +14,7 @@ function bestiarySprite(kind,x,y,z,known){
   drawTug(x,y-2,min(1.1,z*.52),'haunt',titleMotion.matches?0:time);
   return
  }
- const boss=['train','osprey','king','kraken','carousel'].includes(kind);
+ const boss=['train','osprey','king','kraken','carousel','headliner'].includes(kind);
  enemySprite(kind,x,y,boss?z*.72:z,false,0,false)
 }
 function bestiaryView(){
@@ -29,7 +29,7 @@ function bestiaryView(){
   const hot=button(bx,ty,tw-3,th,()=>setBestiaryTab(i),c.title);
   cut(bx,ty,tw-3,th,on?'#255f78':hot?EDGE:'#313e63',2);
   if(on)box(bx+2,ty+th-2,tw-7,2,cleared?MINT:ICE);
-  const tag=c.name+(cleared?'*':'');
+  const tag=c.name.replace('Ch.','C')+(cleared?'*':'');
   mid(tag,bx+floor((tw-3)/2),ty+floor((th-7)/2),on?MILK:cleared?MINT:FADE,1,1)
  });
  // Detail card for the currently highlighted enemy.

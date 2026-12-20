@@ -30,11 +30,17 @@ function sfx(n){
 }
 function music(){
  if(!audio||audio.state!=='running'||P.mute||document.hidden)return;
- let track=mode==='home'?'home':atTitle()?'title':mode==='battle'?(battle.kind==='carousel'?'carousel':battle.kind==='kraken'?'kraken':battle.kind==='king'?'king':battle.kind==='tug'?'tug':['train','osprey'].includes(battle.kind)?'train':'battle'):mode==='win'||mode==='lose'||mode==='end'?'end':inForest()?'forest':inRockaway()?'rock':inMarket()?'store':inChannel()?'island':inRefuge()?'marsh':'street';
+ let track=mode==='home'?'home':atTitle()?'title':mode==='battle'?(battle.kind==='headliner'?'headliner':battle.kind==='carousel'?'carousel':battle.kind==='kraken'?'kraken':battle.kind==='king'?'king':battle.kind==='tug'?'tug':['train','osprey'].includes(battle.kind)?'train':'battle'):mode==='win'||mode==='lose'||mode==='end'?'end':inHills()?'hills':inForest()?'forest':inRockaway()?'rock':inMarket()?'store':inChannel()?'island':inRefuge()?'marsh':'street';
  if(air!==track){air=track;beat=0;nextBeat=audio.currentTime+.14}
  if(track==='end')return;
  if(nextBeat<audio.currentTime)nextBeat=audio.currentTime+.02;
  while(nextBeat<audio.currentTime+.12){
+ if(track==='hills'||track==='headliner'){
+  const t=nextBeat-audio.currentTime;
+  if(track==='headliner'){const hot=!!battle.foes[0].second;headlinerMusic(beat%32,t,hot);nextBeat+=hot?.122:.148}
+  else{hillsMusic(beat%32,t);nextBeat+=.172}
+  beat++;continue
+ }
  if(track==='forest'||track==='carousel'){
   const t=nextBeat-audio.currentTime;
   if(track==='carousel'){const hot=!!battle.foes[0].second;carouselMusic(beat%48,t,hot);nextBeat+=hot?.128:.156}
@@ -107,11 +113,11 @@ function openUI(name){
  if(mode==='world')halt();if(name!=='neighbors')backMode=mode;
  mode=name;sub='';selected=0;inputList=[];buttons=[];toastTime=0;sfx('select');
  if(name==='bag')bagRosa=false;
- if(name==='journal')journalTab=inForest()?5:inRockaway()?4:inMarket()?3:inRefuge()||inChannel()?2:currentChapter().number;
+ if(name==='journal')journalTab=inHills()?6:inForest()?5:inRockaway()?4:inMarket()?3:inRefuge()||inChannel()?2:currentChapter().number;
  if(name==='map'){
-  forestMapOpen=inForest();rockMapOpen=inRockaway();channelMapOpen=inChannel();trailMapOpen=inRefuge();
+  hillsMapOpen=inHills();forestMapOpen=inForest();rockMapOpen=inRockaway();channelMapOpen=inChannel();trailMapOpen=inRefuge();
   const stop=objective()[1];
-  selected=forestMapOpen?max(0,forestGoal()[1]):rockMapOpen?max(0,rockGoal()[1]):inMarket()?storeGoal()[1]:stop==='market'?12:channelMapOpen?max(0,stop):trailMapOpen?refugeGoal()[1]:stop===10||stop===13?stop:stop>5?mapStops.length:max(0,stop)
+  selected=hillsMapOpen?max(0,hillsGoal()[1]):forestMapOpen?max(0,forestGoal()[1]):rockMapOpen?max(0,rockGoal()[1]):inMarket()?storeGoal()[1]:stop==='market'?12:channelMapOpen?max(0,stop):trailMapOpen?refugeGoal()[1]:stop===10||stop===13?stop:stop>5?mapStops.length:max(0,stop)
  }
  if(name==='medicine'||name==='pharmacy')selected=firstRemedy();
  announce(name==='map'?objective()[0]+'. Choose a stop to walk there.':name==='menu'?'Game menu. '+objective()[0]:
@@ -137,6 +143,7 @@ function pet(){
  talk('Chumley',pick(["Chumley stops to sniff a very specific patch of sidewalk. He has been looking forward to this all day.","You scratch Chumley behind the ears. He sighs like a man whose mortgage is finally paid off.","You mention going home. Chumley sits on your shoe. Five more minutes, then.","Chumley has the energy to chase exactly one pigeon. He's waiting for the right pigeon."]));sfx('pet')
 }
 function speak(n){
+ if(n===hillsSouth||n===hillsFlushing||n===hillsStadium){hillsEvent(n);return}
  if(n===forestSouth||n===forestNorth||n===forestCarousel||n===forestGateTrigger){forestEvent(n);return}
  if(n===forestAnna){annaQuest();return}
  if(n===rockBridge||n===rockConch||n===rockBridgeTrigger){rockEvent(n);return}
@@ -152,6 +159,7 @@ function speak(n){
  see(id);
  if(refugeFolk.includes(n))return refugeTalk(id,first);
  if(chat)return talk(N,chat);
+ if(hillsFolk.includes(n))return hillsShop(n);
  if(forestFolk.includes(n))return forestShop(n);
  if(rockFolk.includes(n))return rockShop(n);
  if(channelFolk.includes(n))return islandShop(n);
@@ -212,7 +220,7 @@ function interact(){
  if(dist(P,dog)<36){pet();return}
  notify(objective()[0])
 }
-const N=5,NC=floor(DW/N),NR=floor((FY+FH+40)/N);
+const N=5,NC=floor(DW/N),NR=floor((HY+HH+40)/N);
 let nav=null,navBridgeOpen,navRockOpen,navForestOpen;
 function graph(){
  const pass=new Uint8Array(NC*NR);
@@ -257,6 +265,9 @@ function go(x,y,who=null){
 function toNPC(n){
  if(n===bridgeOfficer&&byBarricade()){speak(n);return}
  if(dist(P,n)<(n.id==='chef'?66:39)&&(!n.kind||clearStreet(P,n))){speak(n);return}
+ if(n===hillsSouth){go(HX+840,HY+1094,n);return}
+ if(n===hillsFlushing){go(HX+1255,HY+120,n);return}
+ if(n===hillsStadium){go(HX+370,HY+364,n);return}
  if(n===forestGateTrigger){go(CB,forestOpen()?118:160,n);return}
  if(n===forestSouth){go(FX+800,FY+1076,n);return}
  if(n===forestNorth){go(FX+800,FY+116,n);return}
@@ -275,14 +286,15 @@ function tapMap(x,y){
  if(route.length&&Math.hypot(P.x-x,P.y-y)<14){halt();return}
  let all=[...folk.filter(n=>(n!==glassArtist||!P.rosa)&&(n!==forestAnna||!P.anna)),...wild.filter(e=>e.active)];
  let n=all.find(a=>abs(a.x-x)<(a.id==='nell'?23:19)&&y-a.y<=7&&a.y-y<=(a.kind?40:residentHeight(a)+26));
+ if(inHills()&&!n)n=hillsTap(x,y);
  if(inForest()&&!n)n=forestTap(x,y);
  if(inMarket()&&!n)n=shopStops.find(a=>abs(x-a.x)<(a===kingLane?58:a===frontDoors?64:29)&&y>=a.y-(a===kingLane?94:52)&&y<=a.y+14);
  if(inRockaway()&&!n)n=rockTap(x,y);
- if(!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=724&&x<=874&&y>=88&&y<=160)n=forestGateTrigger;
- if(!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=550&&x<=709&&y>=981&&y<=1098)n=marketDoor;
+ if(!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=724&&x<=874&&y>=88&&y<=160)n=forestGateTrigger;
+ if(!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=550&&x<=709&&y>=981&&y<=1098)n=marketDoor;
  if(!n&&tapBridgeSign(x,y))n=bridgeOfficer;
- if(!n&&!inForest()&&!inMarket()&&!inRockaway()&&y>=channelStart)n=channelTap(x,y);
- else if(!n&&!inForest()&&!inMarket()&&!inRockaway()&&y>=refugeStart)n=trailTap(x,y);
+ if(!n&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=channelStart)n=channelTap(x,y);
+ else if(!n&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=refugeStart)n=trailTap(x,y);
  if(!n&&atHome(x,y))n=brendanHome;
  if(!n&&atPetco(x,y))n=petcoClerk;
  if(!n&&x>=908&&x<=1054&&y>=841&&y<=932)n=pharmacist;
@@ -314,16 +326,18 @@ function moveBy(dx,dy,auto=false){
  while(trail.length>1&&trail[1].d<walk-92)trail.shift();
  if(walk>=30&&trail[0]){let a=trail.findLast(p=>p.d<=walk-30)||trail[0];dog.x=a.x;dog.y=a.y;dog.face=a.face}
  dog.step=step;checkSteps(len);
- if(mode==='world'&&!inForest()&&!inRockaway()&&!inMarket()&&!inChannel()&&!inRefuge()&&forestOpen()&&P.y<=136&&abs(P.x-CB)<76){forestWarp(true);return false}
+ if(mode==='world'&&!inHills()&&!inForest()&&!inRockaway()&&!inMarket()&&!inChannel()&&!inRefuge()&&forestOpen()&&P.y<=136&&abs(P.x-CB)<76){forestWarp(true);return false}
  if(mode==='world'&&inForest()&&P.y>=FY+1066&&abs(P.x-(FX+800))<74){forestWarp(false);return false}
+ if(mode==='world'&&inForest()&&hillsOpen()&&P.y<=FY+106&&abs(P.x-(FX+800))<74){hillsWarp(true);return false}
+ if(mode==='world'&&inHills()&&P.y>=HY+1086&&abs(P.x-(HX+840))<78){hillsWarp(false);return false}
  if(mode==='world'&&inChannel()&&rockOpen()&&P.y>=6040&&abs(P.x-CB)<76){rockWarp(true);return false}
  if(mode==='world'&&inRockaway()&&P.y<=RY+96&&abs(P.x-(RX+780))<72){rockWarp(false);return false}
- if(mode==='world'&&!inForest()&&!inMarket()&&!inRockaway()&&startY!==P.y)refugeStep(startY);
+ if(mode==='world'&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&startY!==P.y)refugeStep(startY);
  return mode==='world'
 }
 function update(dt){
  if(mode==='officer'){if(!document.hidden)officerTick(dt);return}
- if(mode==='world'&&won('tug')&&!P.shopKey&&!inMarket()&&!inRockaway()&&!inForest()){sendOfficer();return}
+ if(mode==='world'&&won('tug')&&!P.shopKey&&!inMarket()&&!inRockaway()&&!inForest()&&!inHills()){sendOfficer();return}
  if(mode==='intro'){if(!document.hidden)tickIntro(dt);return}
  if(mode==='ride'){if(!document.hidden)rideTick(dt);return}
  music();

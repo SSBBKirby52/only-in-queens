@@ -23,12 +23,12 @@ function gearIcon(item,slot,x,y,z=1){
  const [s,b,h]=item?.colors||['#56688e','#8594b5','#c1ceed'];
  if(item?.nick){
   at(x,y,()=>{g.scale(z,z);line(2,12,10,4,INK,3);line(3,12,11,4,b,1);
-   if(['sleet','auric','permafrost','evergreen'].includes(item.id)){iceShard(10,9,4,7);shine(10,4,h,4)}
+   if(['sleet','auric','permafrost','evergreen','crystalpike'].includes(item.id)){iceShard(10,9,4,7);shine(10,4,h,4)}
    else for(let i=0;i<3;i++){const a=6+2*i;line(a,a-2,a+3,a-5,INK,2);line(a,a-2,a+3,a-5,h)}
    box(1,11,3,3,s);dot(2,12,h)
   });return
  }
- const shape=item?.anna?gearShapes.guitar:item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones",shades:"frames",sunhat:"cap",conchbell:"shellstar",atlantic:"solar",fins:"boots",trailboots:"boots",studio:"phones",beanie:"cap",parkbaton:"bell",oakstaff:"solar"})[item?.id]]||gearShapes[item?.slot||slot];
+ const shape=item?.anna?gearShapes.guitar:item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones",shades:"frames",sunhat:"cap",conchbell:"shellstar",atlantic:"solar",fins:"boots",trailboots:"boots",studio:"phones",beanie:"cap",parkbaton:"bell",oakstaff:"solar",chelsea:"boots",beret:"cap",tennisvisor:"cap",austinstaff:"bell",usopenstar:"solar"})[item?.id]]||gearShapes[item?.slot||slot];
  bitmap(x,y,shape,{s,b,h,k:INK,w:MILK,r:'#e44854'},z)
 }
 function floatingWeapon(item,profile,far){
@@ -59,7 +59,7 @@ function weaponBurst(item,x,y,z,age){
 function gearShoe(item,profile,far,dir){
  const [s,b,h]=item.colors;
  if(!profile&&dir<0)g.scale(-1,1);
- if(item.id==='boots'||item.id==='reef'||item.id==='trailboots'){
+ if(item.id==='boots'||item.id==='reef'||item.id==='trailboots'||item.id==='chelsea'){
   frame(-3,-7,6,7,INK,b);box(-3,-6,6,1,h);box(-2,-4,1,3,s);
   box(2,-3,3,3,INK);box(2,-2,2,1,b);box(-2,-1,6,1,s);return
  }
@@ -76,11 +76,11 @@ function gearJacket(item,profile,far){
   poly('#268193',-4,-14,4,-14,0,-8);
   poly(MILK,-5,-14,-2,-14,0,-9);poly(MILK,5,-14,2,-14,0,-9);
   box(0,-9,1,3,s);box(2,-10,3,2,ROSE);dot(3,-9,MILK);break;
- case 'regatta':case 'varsity':case 'bandjacket':
+ case 'regatta':case 'varsity':case 'bandjacket':case 'stagejacket':
   for(const x of [-8,6]){box(x,-13,3,5,h);box(x,-8,3,1,b)}
   for(let i=-13;i<-6;i+=2)dot(0,i,MILK);
   box(-4,-7,9,1,MILK);box(2,-12,3,3,GOLD);dot(3,-11,b);break;
- case 'slicker':case 'winter':case 'parka':
+ case 'slicker':case 'winter':case 'parka':case 'tudorcoat':
   for(const y of [-12,-9])box(-4,y,9,1,s);
   box(0,-14,1,8,h);box(-6,-15,13,2,MILK);box(-5,-13,11,1,'#c8deee');break;
  case 'hoodie':
@@ -96,7 +96,7 @@ function gearJacket(item,profile,far){
 function gearHat(item,profile,far){
  const [s,b,h]=item.colors;
  switch(item.id){
- case 'skipper':case 'cap':case 'sunhat':case 'beanie':
+ case 'skipper':case 'cap':case 'sunhat':case 'beanie':case 'beret':case 'tennisvisor':
   cut(-10,-36,21,10,INK,4);cut(-9,-35,19,8,b,3);
   box(-6,-34,10,1,'#619ced');box(-1,-37,3,2,INK);
   if(far){cut(-4,-30,9,4,INK,1);box(-3,-29,7,2,s)}

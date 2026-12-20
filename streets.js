@@ -15,9 +15,13 @@ const channelPatrolStart=townPatrols+refugePatrols.length;
 const marketStart=channelPatrolStart+channelPatrols.length;
 const rockStart=marketStart+shopPatrols.length;
 const forestStart=rockStart+rockPatrols.length;
-const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
+const hillsStart=forestStart+forestPatrols.length;
+const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols,...hillsPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
 // A group patrols, counts toward the Journal and respawns as one street stop.
 const patrolPairs={
+ [hillsStart+4]:['vinyl','Austin Street rush hour turns into a jam!','Both head back to the record shop.'],
+ [hillsStart+5]:['espresso','Cake and coffee form an unstoppable brunch!','Check, please.'],
+ [hillsStart+6]:['gargoyle','A Station Square duet blocks the sidewalk!','They return to the arches.'],
  [forestStart+4]:['stag','A woodland jam session gets rowdy!','They pack up their antlers and tambourine.'],
  [forestStart+5]:['owl','Night shift meets rush hour on the Blue Trail!','Both clock out for the evening.'],
  [forestStart+6]:['stump','Mushroom and oak form a forest wall!','They agree to share the shade.'],
@@ -41,6 +45,9 @@ const patrolPairs={
 };
 // The two southern patrols are the first formations with three enemies.
 const patrolTrios={
+ [hillsStart+7]:['espresso','viper','A full Forest Hills Gardens ambush!','Match over on Continental Ave.'],
+ [hillsStart+8]:['gargoyle','vinyl','Pre-show crowd control outside the Stadium!','The doors stay open.'],
+ [hillsStart+9]:['viper','espresso','Queens Blvd triple threat!','All three take the local train home.'],
  [forestStart+7]:['stag','coyote','The Forest Park welcoming committee!','They leave a five-star trail review.'],
  [forestStart+8]:['shroom','owl','Deep woods ambush near Carousel Plaza!','The trail clears out again.'],
  [forestStart+9]:['stag','stump','Three woodland regulars block the north loop!','They trot back into the oaks.'],
@@ -76,6 +83,7 @@ const streetWins=()=>wild.filter(e=>e.index<townPatrols&&won(e.id)).length;
 const trailWins=()=>wild.filter(e=>e.index>=townPatrols&&e.index<channelPatrolStart&&won(e.id)).length;
 // Sight distance, running speed and patrol distance in world pixels.
 const habits={
+ espresso:[142,178,34],gargoyle:[118,128,24],viper:[138,172,32],vinyl:[130,152,30],bistro:[112,122,24],
  stag:[136,162,32],shroom:[114,124,24],owl:[138,168,34],stump:[108,118,22],coyote:[140,174,34],
  shark:[136,162,32],urchin:[108,118,22],bucket:[115,126,26],pelican:[128,150,30],
  waffle:[105,136,24],snow:[115,108,29],frank:[122,171,22],broc:[110,138,24],cobra:[114,144,24],milk:[105,138,26],
@@ -160,8 +168,8 @@ function pursue(e,target,dt,speed){
 function updateStreets(dt){
  invuln=max(0,invuln-dt);
  for(const e of wild){
-  const isForest=e.index>=forestStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
-  if(isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
+  const isHills=e.index>=hillsStart,isForest=e.index>=forestStart&&e.index<hillsStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
+  if(isHills!==inHills()||isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
   if(e.index>=townPatrols&&!bridgeOpen())continue;
   if(!e.active){
    // Wait for an open sidewalk. Never materialize under the player.

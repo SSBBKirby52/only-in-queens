@@ -82,10 +82,10 @@ function battleStage(b,bot,midX,first){
  const aiming=sub==='aim'&&b.phase==='choose',alive=living(b);
  const top=group?59:54;
  const bottom=bot-(group&&activeConditions(b).length?16:0),zone=bottom-top;
- const king=b.kind==='king'||b.kind==='kraken'||b.kind==='carousel',tug=b.kind==='tug';
+ const king=b.kind==='king'||b.kind==='kraken'||b.kind==='carousel'||b.kind==='headliner',tug=b.kind==='tug';
  const hullZoom=min((W-14)/94,(zone-3)/52,6.5);
  const groceryScale=max(1,min((zone-6)/42,(cw-1)/47,4));
- const z=king?max(1,min((zone-5)/49,W/64,6)):group&&(storeKinds.includes(b.kind)||rockKinds.includes(b.kind)||forestKinds.includes(b.kind))?floor(groceryScale*4)/4:tug?max(1,round(hullZoom)):clamp(floor((zone-4)/(train?45:39)),1,min(5,floor((trio?cw+2:group?cw+10:W-6)/(train?61:47))));
+ const z=king?max(1,min((zone-5)/49,W/64,6)):group&&(storeKinds.includes(b.kind)||rockKinds.includes(b.kind)||forestKinds.includes(b.kind)||hillsKinds.includes(b.kind))?floor(groceryScale*4)/4:tug?max(1,round(hullZoom)):clamp(floor((zone-4)/(train?45:39)),1,min(5,floor((trio?cw+2:group?cw+10:W-6)/(train?61:47))));
  // Leave the tall crowns, ghost lights and the bobbing groceries below the
  // effect labels even when the available height just fits another zoom step.
  const height=train?43:b.kind==='gull'?40:b.kind==='radio'?39:37;
@@ -141,6 +141,7 @@ function battleStage(b,bot,midX,first){
   if(b.pet)dogMoveArt(b,center,bottom,by,z);
   if(b.phase==='anna'&&b.annaCmd)annaArt(b,center,bottom,y,z);
   if(b.phase==='nick'&&b.iceCmd)iceArt(b,center,bottom,y,z);
+  if(b.phase==='enemy'&&b.trick==='feedback')headlinerEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&b.trick==='spin')carouselEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&b.trick==='tide')tideEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&['scan','syrup'].includes(b.trick))groceryEffect(b,center(b.acting),y,bottom);

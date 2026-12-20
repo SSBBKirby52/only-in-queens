@@ -4,10 +4,11 @@
 const railStops=[
  {agent:folk.find(n=>n.id==='station'),name:'Howard Beach',short:'Howard Bch'},
  {agent:bcAgent,name:'Broad Channel',short:'Broad Ch.'},
- {agent:rockAgent,name:'Rockaway Beach',short:'Rockaway'}
+ {agent:rockAgent,name:'Rockaway Beach',short:'Rockaway'},
+ {agent:hillsAgent,name:'Forest Hills',short:'Forest Hills'}
 ];
 const railOpen=()=>won('tug');
-const activeRailStops=()=>rockOpen()?railStops:railStops.slice(0,2);
+const activeRailStops=()=>hillsOpen()?railStops:rockOpen()?railStops.slice(0,3):railStops.slice(0,2);
 const isStation=n=>activeRailStops().some(stop=>stop.agent===n);
 const ticketPrice=3,rideSeconds=2.8;
 let ticket=null;
@@ -17,7 +18,7 @@ function railHint(agent){
   return bridgeOpen()?'Trains resume after the S.S. Overdraft.':'Coleman Square   /   Meet the conductor'
  }
  const opts=activeRailStops().filter(s=>s.agent!==agent);
- return (opts.length>1?'A train to '+opts.map(s=>s.short).join(' or '):'Ride to '+opts[0].name)+'   /   $'+ticketPrice+' per person'
+ return (opts.length>2?'Subway fast travel ('+opts.length+' stops)':opts.length>1?'Subway to '+opts.map(s=>s.short).join(' or '):'Ride to '+opts[0].name)+'   /   $'+ticketPrice+' per person'
 }
 function railQuote(agent,dest=null){
  const stops=activeRailStops();
@@ -57,6 +58,7 @@ function boardTrain(quote,dest=quote?.to){
  P.money-=total;
  P.x=to.agent.x;P.y=to.agent.y+35;P.face=0;
  if(to.agent===rockAgent)P.enteredRockaway=true;
+ if(to.agent===hillsAgent)P.enteredHills=true;
  dog={x:P.x-24,y:P.y+2,step:0,face:0};
  scatterEnemies(3);
  // Store the fare and the new location together, even if the page
@@ -85,11 +87,12 @@ function railMarker(x,y){
  mid('A',x,v-3,MILK,1,1)
 }
 function fareView(){
- const q=ticket,{from,to,options,total,passengers}=q;
- const {x,y,w,h}=modal('     From '+from.name,356,288);
+ const q=ticket,{from,to,options,total,passengers}=q,grid=options.length>2;
+ const {x,y,w,h}=modal('     From '+from.name,356,grid?306:288);
  const l=x+12,r=x+w-12,span=w-24,cx=x+round(w/2);
- oval(x+21,y+15,9,9,'#2863d1');mid('A',x+21,y+12,MILK,1,1);
- const top=y+30,sceneH=h-154;
+ const badge=from.agent===hillsAgent?'F':'A',bCol=from.agent===hillsAgent?'#f27a24':'#2863d1';
+ oval(x+21,y+15,9,9,bCol);mid(badge,x+21,y+12,MILK,1,1);
+ const top=y+30,sceneH=h-(grid?176:154);
  frame(l-1,top-1,span+2,sceneH+2,INK,INK);
  railScene(l,top,span,sceneH,q,false);
  const a=top+sceneH;
@@ -106,9 +109,15 @@ function fareView(){
  const canPay=P.money>=total;
  label('Fare  $'+total,l,a+70,GOLD,1,1);
  label('Cash  $'+P.money,r,a+70,canPay?MINT:ROSE,1,1,'right');
- const by=y+h-38;
+ const by=y+h-(grid?59:38);
  if(canPay){
-  if(options.length>1){
+  if(grid){
+   const compact=span<280;
+   simpleList([
+    ...options.map(opt=>[compact?opt.short:opt.name,()=>boardTrain(q,opt)]),
+    ['Leave',leaveStation]
+   ],l,by,span,23,3,2)
+  }else if(options.length>1){
    const compact=span<296;
    simpleList([
     [compact?options[0].short:options[0].name,()=>boardTrain(q,options[0])],
@@ -120,9 +129,9 @@ function fareView(){
   }
  }else{
   const half=floor((span-4)/2);
-  cut(l,by,half,27,'#3e2c49',3);
-  mid('Need $'+(total-P.money)+' more',l+floor(half/2),by+10,ROSE,1,1);
-  simpleList([['Leave',leaveStation]],l+half+4,by,span-half-4,27)
+  cut(l,by+(grid?21:0),half,27,'#3e2c49',3);
+  mid('Need $'+(total-P.money)+' more',l+floor(half/2),by+(grid?31:10),ROSE,1,1);
+  simpleList([['Leave',leaveStation]],l+half+4,by+(grid?21:0),span-half-4,27)
  }
 }
 function rideView(){

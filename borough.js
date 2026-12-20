@@ -5,7 +5,7 @@ const props=[],ripples=[],leaves=[],walkers=[],puffs=[],waters=[],homes=[],stops
 let mask;
 function block(x,y,w,h,r=0){collide.fillStyle='#000';collide.fillRect(x-r,y-r,w+2*r,h+2*r)}
 function unblock(x,y,w,h){collide.clearRect(x,y,w,h)}
-function blocked(x,y){if(y>=FY)return forestSolid(x,y);if(y>=RY)return rockSolid(x,y);if(y>=MY)return storeSolid(x,y);return x<0||y<0||x>=DW||y>=DH||mask[floor(y)*DW+floor(x)]>0||atRoadblock(x,y)||atRockGate(x,y)||atForestGate(x,y)}
+function blocked(x,y){if(y>=HY)return hillsSolid(x,y);if(y>=FY)return forestSolid(x,y);if(y>=RY)return rockSolid(x,y);if(y>=MY)return storeSolid(x,y);return x<0||y<0||x>=DW||y>=DH||mask[floor(y)*DW+floor(x)]>0||atRoadblock(x,y)||atRockGate(x,y)||atForestGate(x,y)}
 function texture(x,y,w,h,d,colors,len=2){for(let i=0;i<w*h*d;i++){let j=int(x,x+w-1);box(j,int(y,y+h-1),min(int(1,len),x+w-j),1,pick(colors))}}
 const grass=['#62b568','#8fd05f','#a1dc68','#9bd668','#79c060','#70bf61','#b1e674'];
 function lawn(x,y,w,h){

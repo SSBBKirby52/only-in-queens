@@ -164,7 +164,7 @@ function trioWin(b){
   mid(m.owner+' learned '+m.name+'!',W/2,top+2,m.owner==='Anna'?'#ff88b0':m.owner==='Rosa'?'#ffac73':m.dog?ICE:GOLD,1,1);
   top+=lineH
  }
- const summary=b.kind==='carousel'?'Boss 5 cleared!   Bandleader Collar':b.bandshell?'Stage clear! Anna joins the party.':forestKinds.includes(b.kind)?'Forest Park patrols   '+forestWins()+' / '+forestPatrols.length:b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
+ const summary=b.kind==='headliner'?'Boss 6 cleared!   Headliner Collar':hillsKinds.includes(b.kind)?'Forest Hills patrols   '+hillsWins()+' / '+hillsPatrols.length:b.kind==='carousel'?'Boss 5 cleared!   Bandleader Collar':b.bandshell?'Stage clear! Anna joins the party.':forestKinds.includes(b.kind)?'Forest Park patrols   '+forestWins()+' / '+forestPatrols.length:b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
   rockKinds.includes(b.kind)?'Rockaway patrols   '+rockWins()+' / '+rockPatrols.length:
   storeKinds.includes(b.kind)?'Store patrols   '+marketClears()+' / '+shopPatrols.length:
   channelSpecies.includes(b.kind)?'Island patrols   '+channelWins()+' / '+channelPatrols.length:

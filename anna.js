@@ -264,10 +264,11 @@ function planAnna(b,hero,dog=null,rosa=null,nick=null){
  b.pickingPup=b.pickingRosa=b.pickingNick=false;b.pickingAnna=true;
  b.heroPlan=hero;b.plannedDog=dog;b.plannedRosa=rosa;b.plannedNick=nick;
  b.choiceError='';b.preview=null;selected=0;sub='';inputList=[];buttons=[];
- announce('Anna. '+P.anna.hp+' HP. '+P.anna.sp+' SP. '+(carouselDue(b)?'Riff Break stops Merry-Go-Roundhouse!':'Choose a move. Strum costs no SP.'))
+ announce('Anna. '+P.anna.hp+' HP. '+P.anna.sp+' SP. '+(headlinerDue(b)?'Riff Break stops Stadium Feedback!':carouselDue(b)?'Riff Break stops Merry-Go-Roundhouse!':'Choose a move. Strum costs no SP.'))
 }
 function annaChoices(b){
  const moves=annaSkills();
+ if(headlinerDue(b))moves[2][1]='Goes first. Harmonizes Stadium Feedback!';
  if(carouselDue(b))moves[2][1]='Goes first. Shatters Merry-Go-Roundhouse!';
  return [...moves,b.plannedNick||b.plannedRosa||b.plannedDog||b.heroPlan?['Back','Change the previous move.']:['Run','Leave this battle.']]
 }
@@ -321,7 +322,7 @@ function annaMove(b,{cmd,cost,target}){
   const boost=b.annaBoost?1.45:1;b.annaBoost=false;
   const dmg=strum?attackPower(s,b.guitar):round(s.intelligence*(big?1.95:all?.72:riff?.88:.66))+(b.guitar?.power||0)+(big?24:6);
   const damage=targets.map(f=>{
-   const mod=strum?1:['shroom','owl','carousel'].includes(f.kind)?1.3:1;
+   const mod=strum?1:['shroom','owl','carousel','gargoyle','vinyl','headliner'].includes(f.kind)?1.3:1;
    return scaledHit((dmg+int(0,3)-(strum?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.annaDaze?.75:1)*boost*mod,all?areaScale(b):1)
   });
   b.annaDaze=false;
@@ -341,7 +342,7 @@ function annaImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.annaCmd+' hit for '+a.damage.join(', ')+'!';
-  if(a.riff&&carouselDue(b)){b.riffTurn=b.turn;b.note='The carousel calliope snaps out of tune!'}
+  if(a.riff&&(carouselDue(b)||headlinerDue(b))){b.riffTurn=b.turn;b.note=headlinerDue(b)?'Harmonized the arena feedback!':'The carousel calliope snaps out of tune!'}
   else if(a.riff){
    if(b.target.hp&&chance(65)){inflict(b,b.target,'confusion',1);b.note=b.target.name+' is confused by the riff!'}
    else b.note='Sharp feedback rattled the park!'

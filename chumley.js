@@ -1,6 +1,6 @@
 'use strict';
 // Cumulative XP. Chumley needs 20 for his first level, then 8 more per step.
-const dogLevelXP=Array.from({length:50},(_,i)=>4*i*(i+4));
+const dogLevelXP=Array.from({length:60},(_,i)=>4*i*(i+4));
 const dogLevel=()=>levelIndex(pup().xp,dogLevelXP)+1;
 const dogMax=(lv=dogLevel())=>32+5*(lv-1),pepMax=5;
 const newPup=(lv=1)=>({xp:dogLevelXP[lv-1],hp:dogMax(lv),food:[2,1],collar:null,owned:[]});
@@ -44,7 +44,13 @@ const collars=[
  {id:'rangercollar',forest:true,name:'Ranger Collar',price:112,color:'#cf7c38',edge:'#6b3024',light:'#ffe99e',attack:7,speed:14,dodge:35,
   detail:'+7 ATK, +14 SPD, 35% dodge',info:'Scout speed and slick woodland reflexes.'},
  {id:'bandleader',reward:true,name:'Bandleader Collar',color:'#d63b47',edge:'#5c1836',light:'#ffe875',attack:8,defense:12,pep:2,endure:true,
-  detail:'+8 ATK, +12 DEF, full Pep, endure',info:'Grand Galloper trophy collar. Maximum Pep, endure once and top power.'}
+  detail:'+8 ATK, +12 DEF, full Pep, endure',info:'Grand Galloper trophy collar. Maximum Pep, endure once and top power.'},
+ {id:'gardencollar',hills:true,name:'Gardens Collar',price:135,color:'#2b8c6b',edge:'#17473e',light:'#d6ffb8',attack:10,defense:12,
+  detail:'+10 ATK, +12 DEF',info:'Tailored on Austin Street. Plush Tudor velvet with heavy bite power.'},
+ {id:'tudorcollar',hills:true,name:'Austin VIP Collar',price:158,color:'#9c325e',edge:'#4a1736',light:'#ffd6ec',attack:9,speed:18,dodge:40,
+  detail:'+9 ATK, +18 SPD, 40% dodge',info:'Blazing reflexes fit for Forest Hills Stadium.'},
+ {id:'headlinercollar',reward:true,name:'Headliner Collar',color:'#ff4a7e',edge:'#3a1c5c',light:'#fff59e',attack:10,defense:14,pep:2,endure:true,
+  detail:'+10 ATK, +14 DEF, full Pep, endure',info:'The Headliner trophy collar. Arena-grade power, full Pep and endure.'}
 ];
 const wornCollar=()=>collars.find(c=>c.id===pup().collar&&pup().owned.includes(c.id))||null;
 function dogStats(c=wornCollar(),lv=dogLevel()){

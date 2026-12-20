@@ -79,6 +79,7 @@ function outfitView(){
 }
 function shopLink(clerk){
  if(inMarket())return ['To exit',()=>{fitting=null;buttons=[];visitShopPoint(2)}];
+ if(inHills())return [clerk===weaponClerk?'Strings':'Austin Style',()=>{fitting=null;buttons=[];visitHillsStop(clerk===weaponClerk?3:2)}];
  if(inForest())return [clerk===weaponClerk?'Music':'Oak Ridge',()=>{fitting=null;buttons=[];visitForestStop(clerk===weaponClerk?3:1)}];
  if(inRockaway())return [clerk===weaponClerk?'Armory':"Boarder's",()=>{fitting=null;buttons=[];visitRockStop(clerk===weaponClerk?3:2)}];
  if(inChannel())return [clerk===weaponClerk?'Weapons':'High Tide',()=>{fitting=null;buttons=[];visitChannel(clerk===weaponClerk?4:2)}];
@@ -97,8 +98,8 @@ function gearRack(){
  if(showClerk){
   cut(x+12,ty,34,33,weapons?'#654380':'#196871',3);
   crop(x+12,ty,34,33,()=>drawResident(clerk,x+29,ty+39,mod(time,4.7)<.11));
-  fitLabel(clerk.name+'   /   '+(clerk.forest?'Forest Park':clerk.rock?'Rockaway Blvd':'Cross Bay Blvd'),x+54,ty+4,w-68,GOLD);
-  const line=clerk.forest?(weapons?(fitting.anna?'Tuned for the Seuffert Bandshell!':fitting.nick?'Carved from glacial oak.':fitting.rosa?'Warm glow for night trails.':'Built for the 1903 Carousel.'):['Grip for muddy oak trails.','Keeps the park breeze out.','Noise-canceling for calliopes.'][fitting.slot]):clerk.rock?(weapons?(fitting.nick?'Forged in Atlantic sea spray.':fitting.rosa?'Bright enough for the whole coast.':'Salt-tested out on the East Jetty.'):['Sand shakes right out of these.','SPF fifty built into the stitching.','Blocks glare and pelican stares.'][fitting.slot]):weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
+  fitLabel(clerk.name+'   /   '+(clerk.hills?'Austin Street':clerk.forest?'Forest Park':clerk.rock?'Rockaway Blvd':'Cross Bay Blvd'),x+54,ty+4,w-68,GOLD);
+  const line=clerk.hills?(weapons?(fitting.anna?'Custom wound for Forest Hills Stadium!':fitting.nick?'Crystalline edge for the arena.':fitting.rosa?'Warm velvet glow for Austin St.':'Built for Center Court at the Stadium.'):['Cobblestone-ready for Station Square.','Sharpest tailoring on Austin Street.','Classic Forest Hills style.'][fitting.slot]):clerk.forest?(weapons?(fitting.anna?'Tuned for the Seuffert Bandshell!':fitting.nick?'Carved from glacial oak.':fitting.rosa?'Warm glow for night trails.':'Built for the 1903 Carousel.'):['Grip for muddy oak trails.','Keeps the park breeze out.','Noise-canceling for calliopes.'][fitting.slot]):clerk.rock?(weapons?(fitting.nick?'Forged in Atlantic sea spray.':fitting.rosa?'Bright enough for the whole coast.':'Salt-tested out on the East Jetty.'):['Sand shakes right out of these.','SPF fifty built into the stitching.','Blocks glare and pelican stares.'][fitting.slot]):weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
    ['Both shoes for one price.','Chumley wears a small, right?','All hats are one head wide.'][fitting.slot];
   label(line||'We take cash. No subway tokens.',x+54,ty+19,MILK);
   ty+=37
@@ -148,7 +149,7 @@ function gearRack(){
   const cy=round((top+bottom)/2);
   gearIcon(null,slot,W/2-15,cy-31,2);
   mid(weapons?'No weapons yet.':'No '+slot+' equipment yet.',W/2,cy+5,MILK,1,1);
-  const hint=inForest()?(weapons?'Woodhaven Music is at map stop 4.':'Oak Ridge Gear is at map stop 2.'):inRockaway()?(weapons?'Jetty Armory is at map stop 4.':"Boarder's Choice is at map stop 3."):inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
+  const hint=inHills()?(weapons?'Tudor Strings is at map stop 4.':'Austin Style is at map stop 3.'):inForest()?(weapons?'Woodhaven Music is at map stop 4.':'Oak Ridge Gear is at map stop 2.'):inRockaway()?(weapons?'Jetty Armory is at map stop 4.':"Boarder's Choice is at map stop 3."):inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
    (weapons?'Starline Weapons is at map stop 9.':'Bay Gear is at map stop 8.');
   mid(hint,W/2,cy+20,FADE)
  }

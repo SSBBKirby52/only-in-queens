@@ -66,7 +66,19 @@ const gearStock=[
  {id:'parkbaton',forest:true,slot:'weapon',name:'Carousel Baton',price:148,power:17,stats:{speed:7},colors:['#9c2944','#f5b73b','#fff5b8'],notes:[69,73,76,81,88]},
  {id:'oakstaff',forest:true,slot:'weapon',name:'Oak Ridge Star',price:188,power:21,stats:{guts:10},colors:['#255c44','#52c478','#f2ffa8'],notes:[64,71,76,83,88]},
  {id:'amberlamp',forest:true,rosa:true,slot:'weapon',name:'Amber Lantern',price:155,power:17,stats:{intelligence:8},colors:['#9c3c1e','#ff9e2e','#fff3a6']},
- {id:'evergreen',forest:true,nick:true,slot:'weapon',name:'Evergreen Pike',price:195,power:23,stats:{defense:8,intelligence:6},colors:['#1b5c6e','#42d4c2','#e8ffff'],notes:[69,76,83,88,93]}
+ {id:'evergreen',forest:true,nick:true,slot:'weapon',name:'Evergreen Pike',price:195,power:23,stats:{defense:8,intelligence:6},colors:['#1b5c6e','#42d4c2','#e8ffff'],notes:[69,76,83,88,93]},
+ // Forest Hills stock (Austin Style & Tudor Strings).
+ {id:'chelsea',hills:true,slot:'foot',name:'Tudor Chelsea Boots',price:118,stats:{defense:14,guts:8},immune:'cold',colors:['#4a242b','#8c3a3e','#f0c29e']},
+ {id:'metroshoes',hills:true,slot:'foot',name:'Austin High Tops',price:124,stats:{speed:16,luck:9},immune:'paralysis',colors:['#1a3666','#3a7bd5','#fff29e']},
+ {id:'tudorcoat',hills:true,slot:'body',name:'Tudor Overcoat',price:134,stats:{defense:14,intelligence:9},immune:'poison',colors:['#2f3e4f','#59788e','#e8d9b8']},
+ {id:'stagejacket',hills:true,slot:'body',name:'Stadium Tour Jacket',price:138,stats:{offense:15,speed:9},colors:['#4d1a3b','#b82e5c','#ffe680']},
+ {id:'beret',hills:true,slot:'head',name:'Station Sq. Beret',price:120,stats:{intelligence:14,guts:7},immune:'sleep',colors:['#5c2038','#a8324a','#ffcad4']},
+ {id:'tennisvisor',hills:true,slot:'head',name:'West Side Visor',price:128,stats:{offense:11,speed:11},immune:'daze',colors:['#16543d','#2eb872','#ffffff']},
+ {id:'austinstaff',hills:true,slot:'weapon',name:'Austin Bell Rod',price:215,power:23,stats:{speed:9},colors:['#25488a','#4fa8e8','#fff6b8'],notes:[67,74,79,86,91]},
+ {id:'usopenstar',hills:true,slot:'weapon',name:'Grand Slam Star',price:255,power:27,stats:{guts:12},colors:['#185c42','#9ee638','#ffffb8'],notes:[64,71,76,83,88,95]},
+ {id:'velvetlamp',hills:true,rosa:true,slot:'weapon',name:'Velvet Lantern',price:225,power:22,stats:{intelligence:12},colors:['#7d1f44','#ff577f','#fff5ad']},
+ {id:'crystalpike',hills:true,nick:true,slot:'weapon',name:'Crystal Halberd',price:260,power:28,stats:{defense:10,intelligence:9},colors:['#1e4a8c','#6be3ff','#ffffff'],notes:[71,78,83,90,95]},
+ {id:'stadiumaxe',hills:true,anna:true,slot:'weapon',name:'Stadium Custom',price:265,power:26,stats:{intelligence:10,guts:10},colors:['#381a59','#ff4a7e','#ffe878'],notes:[64,68,71,76,80,88]}
 ];
 const gearById=Object.fromEntries(gearStock.map(item=>[item.id,item]));
 const ownsGear=item=>!!P.ownedGear?.includes(item.id);
@@ -124,7 +136,7 @@ function openGear(store=null,rosa=false){
  const slot=store?gearSlots.indexOf(store.slots[0]):0;
  fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),anna:!!(P.anna&&rosa==='anna'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
  openUI('gear');
- announce(store?.island||store?.rock||store?.forest?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
+ announce(store?.island||store?.rock||store?.forest||store?.hills?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
   store?'Bay Gear. Foot equipment. Left and right change categories.':'Equipment. Choose Foot, Body, Head or Weapon.')
 }
 function gearTabs(page=fitting.page){
@@ -140,7 +152,7 @@ function gearPage(page,slot=fitting.slot,index=0,notice=''){
 }
 function gearList(){
  const {page,slot}=fitting;
- const tier=x=>x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
+ const tier=x=>x?.hills?'hills':x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
  const wOwner=item=>item.anna?'anna':item.nick?'nick':!!item.rosa;
  return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||wOwner(item)===activeWearer())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
 }

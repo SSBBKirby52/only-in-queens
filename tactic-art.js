@@ -8,6 +8,7 @@ function phaseLabel(b,f){
  if(b.phase==='shift')return 'PHASE 2';
  if(b.phase!=='choose'||b.opening)return '';
  const aim=enemyAim(b,f);
+ if(f.kind==='headliner'&&headlinerDue(b))return 'Stadium Feedback > All   /   Riff Break!';
  if(f.kind==='carousel'&&carouselDue(b))return 'Merry-Go-Roundhouse > All   /   Riff Break!';
  if(f.kind==='kraken'&&tideDue(b))return 'Tidal Surge > All   /   Ice Lock!';
  if(f.kind==='king'&&scanDue(b))return 'Red Scan > All   /   Ice Lock!';
