@@ -2,7 +2,7 @@
 // Rockaway Beach sits on its own compact coastal canvas, connected to the
 // south end of Broad Channel across the Cross Bay Veterans Memorial Bridge.
 const RX=200,RY=7600,RW=1560,RH=1080;
-const inRockaway=()=>P.y>=RY;
+const inRockaway=()=>P.y>=RY&&P.y<FY;
 const rockOpen=()=>won('king');
 const rockPoint=(id,name,x,y)=>({id,name,x:RX+x,y:RY+y});
 const rockKinds=['shark','urchin','bucket','pelican'];
@@ -216,14 +216,14 @@ function krakenAttack(b,f){
  }
  const barkSplit=b.barkTurn===b.turn;
  const base=foeDamage(b,f,true)*(barkSplit?.45:.86),hits=[],dogIndex=P.hp?1:0;
- for(const [r,s,guard,held,hurt] of [[P,b.stats,b.guarding,'heldOn','hurt'],[P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],[P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt']]){
-  if(!r?.hp)continue;
+ for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt']]){
+  if(!isOut(id)||!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
   if(d===r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}
   r.hp-=d;b[hurt]=time;hits.push(d);
   if(!guard&&!barkSplit&&r.hp)r.sp=max(0,r.sp-2)
  }
- if(pup().hp){const hp=pup().hp;hitChumley(b,base*.82);hits.splice(dogIndex,0,hp-pup().hp)}
+ if(pupUp()){const hp=pup().hp;hitChumley(b,base*.82);hits.splice(dogIndex,0,hp-pup().hp)}
  b.line=barkSplit?'Big Bark split Tidal Surge in half!':'Tidal Surge crashes over the jetty!';
  b.note='Damage  '+hits.join(' / ')+(barkSplit?'':'  (-2 SP unguarded)');
  tone(34,0,.72,.2,'sawtooth',-8);tone(41,.05,.66,.16,'triangle',-6);

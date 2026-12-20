@@ -41,6 +41,7 @@ function chooseFire(b,cmd,cost,i){
 function lockFire(b,cmd,cost,target){
  const hero=b.heroPlan;
  if(canPlanNick(b)){planNick(b,hero,b.plannedDog,{cmd,cost,target});return}
+ if(canPlanAnna(b)){planAnna(b,hero,b.plannedDog,{cmd,cost,target},null);return}
  b.rosaAction={cmd,cost,target};b.dogAction=b.plannedDog;
  b.heroPlan=b.plannedDog=null;b.pickingRosa=false;b.preview=null;
  b.choiceError='';selected=0;sub='';inputList=[];buttons=[];
@@ -75,7 +76,7 @@ function fireMove(b,{cmd,cost,target}){
   const crit=(small||kick)&&chance(s.guts);b.critical=crit;
   const scale=wave?areaScale(b):1;
   if(scale<1)b.note=noWakeHint;
-  const damage=targets.map(foe=>scaledHit((base+int(0,3))*(crit?1.5:1)*(b.rosaDaze?.75:1),scale*(!kick&&['broc','snow','bucket'].includes(foe.kind)?1.4:1)));
+  const damage=targets.map(foe=>scaledHit((base+int(0,3))*(crit?1.5:1)*(b.rosaDaze?.75:1),scale*(!kick&&['broc','snow','bucket','stag','stump'].includes(foe.kind)?1.4:1)));
   b.rosaDaze=false;
   b.fire={targets,damage,sun,wave,small,kick,landed:false};
   b.line=kick?'Rosa winds up for a kick!':'Rosa cast '+cmd+'!';b.next=time+.32;
@@ -101,16 +102,17 @@ function fireImpact(b){
 // Chumley's Guard Dog still intercepts every attack. Otherwise cycle through
 // living targets. Skip fallen foes when assigning the next teammate.
 function enemyAim(b,f){
- if(!rosaUp()&&!nickUp())return aimsAtPup(b,f)?'Chumley':'Brendan';
- if(pup().hp&&b.dogGuard)return 'Chumley';
+ if(!rosaUp()&&!nickUpActive()&&!annaUp())return aimsAtPup(b,f)?'Chumley':'Brendan';
+ if(pupUp()&&b.dogGuard)return 'Chumley';
  if(b.opening==='foe'&&P.hp)return 'Brendan';
  // A marked Anchor Drop on Rosa stays on her if Chumley sits out.
- if(f.kind==='tug'&&b.dogStay&&P.hp&&pup().hp&&rosaUp()&&b.turn%3===0)return 'Rosa';
+ if(f.kind==='tug'&&b.dogStay&&P.hp&&pupUp()&&rosaUp()&&b.turn%3===0)return 'Rosa';
  const targets=[];
  if(P.hp)targets.push('Brendan');
- if(pup().hp&&!b.dogStay)targets.push('Chumley');
+ if(pupUp()&&!b.dogStay)targets.push('Chumley');
  if(rosaUp())targets.push('Rosa');
- if(nickUp())targets.push('Nicholas');
+ if(nickUpActive())targets.push('Nicholas');
+ if(annaUp())targets.push('Anna');
  return targets[(b.turn-1+(b.splitAim?living(b).indexOf(f):0))%targets.length]
 }
 function hitRosa(b,f,big){

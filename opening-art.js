@@ -128,25 +128,20 @@ function livingRoom(t,l,r,top,bottom,news){
    box(a-7,y+10,12,3,MILK);box(a-1,y+4,4,1,MILK);box(a-1,y+6,4,1,MILK)
   }
  };
- const guests=!news?[['nick',P.nick,'#2479b7'],['rosa',P.rosa,'#6952a4']].filter(g=>g[1]):[];
- if(guests.length===2)doorShoes(248,121,worn('foot',P.nick?.gear)?.colors[1]||'#2479b7');
- if(guests.length>=1){
-  const [,member,fallback]=guests.at(-1);
-  doorShoes(246,guests.length===2?132:129,worn('foot',member?.gear)?.colors[1]||fallback)
- }
- doorShoes(242,guests.length===2?143:141,(!news&&worn('foot')?.colors[1])||'#345693');
- const heroX=!news&&P.nick&&P.rosa?132:122;
+ const guests=!news?[['anna',P.anna,'#a82b4d'],['nick',P.nick,'#2479b7'],['rosa',P.rosa,'#6952a4']].filter(g=>g[1]):[];
+ guests.forEach(([,member,fallback],i)=>{
+  doorShoes(248-i*2,115+i*10+(guests.length<3?10:0),worn('foot',member?.gear)?.colors[1]||fallback)
+ });
+ doorShoes(242,143,(!news&&worn('foot')?.colors[1])||'#345693');
+ const heroX=!news&&guests.length>=2?134:122;
  oval(heroX+1,140,20,4,'#6125388c');at(heroX,139,()=>{g.scale(2,2);person(0,0,'hero',news?3:0,0,mod(t,4.7)<.13,false,{socks:true})});
  oval(180,110,21,4,'#20304b6b');at(181,110,()=>{g.scale(2,2);puppy(0,0,news?3:0,sin(t*2.2)>.5?1:0,news?null:wornCollar())});
- if(!news&&P.rosa){
-  oval(217,141,18,4,'#6125388c');
-  at(216,140,()=>{g.scale(2,2);person(0,0,'rosa',0,0,mod(t+1.6,4.9)<.14,false,{socks:true})})
- }
- if(!news&&P.nick){
-  const nx=P.rosa?88:216,ny=P.rosa?143:140;
-  oval(nx+1,ny+1,18,4,'#6125388c');
-  at(nx,ny,()=>{g.scale(2,2);person(0,0,'nick',0,0,mod(t+2.4,4.4)<.14,false,{socks:true})})
- }
+ const spots=[[216,140],[88,143],[175,146]];
+ guests.forEach(([who],i)=>{
+  const [gx,gy]=spots[i];
+  oval(gx+1,gy+1,18,4,'#6125388c');
+  at(gx,gy,()=>{g.scale(2,2);person(0,0,who,0,0,mod(t+1.6*(i+1),4.7)<.14,false,{socks:true})})
+ });
  if(news){cut(199,52,17,17,INK);cut(200,53,15,15,GOLD);mid('!',208,57,INK,1,1);poly(GOLD,200,65,204,67,199,72)}
  else if(sin(t*1.7)>.3)icon('heart',199,62+round(2*sin(t*3)));
  if(bottom>186){

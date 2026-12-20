@@ -1,7 +1,7 @@
 'use strict';
 const scanDue=b=>b.kind==='king'&&b.foes[0].second&&bigMove(b,b.foes[0]);
 const glued=(b,who)=>!!b.stuck?.includes(who);
-const canPlanNick=b=>nickUp()&&!b.nickSleep&&!glued(b,'Nicholas');
+const canPlanNick=b=>nickUpActive()&&!b.nickSleep&&!glued(b,'Nicholas');
 const iceFirst=cmd=>['Ice Lock','Snow Fort','Thaw'].includes(cmd);
 function iceSkills(book=false){
  const base=attackPower(nickStats(),worn('weapon',P.nick.gear));
@@ -23,6 +23,7 @@ function planNick(b,hero,dog=null,rosa=null){
 }
 function nickChoices(b){
  const moves=iceSkills();
+ if(carouselDue(b))moves[2][1]='Goes first. Halves Merry-Go-Roundhouse!';
  if(tideDue(b))moves[2][1]='Freezes Tidal Surge solid!';
  if(scanDue(b))moves[2][1]='Stops the scanner before it fires!';
  return [...moves,b.plannedDog||b.heroPlan||b.plannedRosa?['Back','Change the previous move.']:['Run','Leave this battle.']]
@@ -37,6 +38,7 @@ function undoNick(b){
 }
 function lockIce(b,cmd,cost,target){
  const h=b.heroPlan;
+ if(canPlanAnna(b)){planAnna(b,h,b.plannedDog,b.plannedRosa,{cmd,cost,target});return}
  b.dogAction=b.plannedDog;b.rosaAction=b.plannedRosa;b.nickAction={cmd,cost,target};
  b.heroPlan=b.plannedDog=b.plannedRosa=null;
  b.pickingNick=false;b.preview=null;b.choiceError='';selected=0;sub='';buttons=[];inputList=[];
@@ -69,7 +71,7 @@ function iceMove(b,{cmd,cost,target}){
   if(big)b.avalancheUsed=true;
   const dmg=strike?attackPower(s,b.fork):round(s.intelligence*(big?1.91:all?.68:lock?.85:.63))+(b.fork?.power||0)+(big?18:5);
   const damage=targets.map(f=>{
-   const mod=strike?1:['frank','milk','urchin','pelican'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
+   const mod=strike?1:['frank','milk','urchin','pelican','shroom','coyote'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
    return scaledHit((dmg+int(0,3)-(strike?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.nickDaze?.75:1)*mod,all?areaScale(b):1)
   });
   b.nickDaze=false;b.ice={strike,all,big,lock,targets,damage,landed:false};
@@ -87,7 +89,7 @@ function iceImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.iceCmd+' hit for '+a.damage.join(', ')+'.';
-  if(a.lock&&(scanDue(b)||tideDue(b))){b.jammed=b.turn;b.note=tideDue(b)?'The wave crest is frozen solid!':'The scanner is frozen solid!'}
+  if(a.lock&&(scanDue(b)||tideDue(b)||carouselDue(b))){b.jammed=b.turn;b.note=carouselDue(b)?'Frosted the carousel gears!':tideDue(b)?'The wave crest is frozen solid!':'The scanner is frozen solid!'}
   else if(a.lock){
    // The current order is already locked. Slow the next three queues.
    b.target.chill=3;b.target.chilledOn=b.turn;b.note='Foe speed halved for 3 rounds.'
@@ -124,7 +126,7 @@ function iceRound(b){
  b.nickGuard=false;b.thaw=false;
  if(b.nickSleep)b.nickSleep--;
  if(b.nickParalysis)b.nickParalysis--;
- if(nickUp()&&b.nickTicks){
+ if(nickUpActive()&&b.nickTicks){
   const lost=min(2,P.nick.hp);P.nick.hp-=lost;b.nickTicks--;
   b.nickHurt=time;return 'Nicholas   Poison  -'+lost+' HP'
  }
@@ -146,13 +148,13 @@ function redScan(b,f){
   b.note='PLEASE DEFROST YOUR PURCHASE.';chime([86,83,76,71]);return
  }
  const base=foeDamage(b,f,true)*.82,hits=[],dogIndex=P.hp?1:0;
- for(const [r,s,guard,held,hurt] of [[P,b.stats,b.guarding,'heldOn','hurt'],[P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],[P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt']]){
-  if(!r?.hp)continue;
+ for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt']]){
+  if(!isOut(id)||!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
   if(d===r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}
   r.hp-=d;b[hurt]=time;hits.push(d)
  }
- if(pup().hp){const hp=pup().hp;hitChumley(b,base*.81);hits.splice(dogIndex,0,hp-pup().hp)}
+ if(pupUp()){const hp=pup().hp;hitChumley(b,base*.81);hits.splice(dogIndex,0,hp-pup().hp)}
  b.line='Red Scan hits the whole party!';
  b.note='Damage   '+hits.join(' / ');b.lunge=true;tone(85,0,.26,.11,'sawtooth',-35);tone(47,.06,.26,.14,'triangle',-14)
 }

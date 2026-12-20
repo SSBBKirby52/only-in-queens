@@ -38,7 +38,13 @@ const collars=[
  {id:'riptide',rock:true,name:'Riptide Collar',price:82,color:'#2ad4d8',edge:'#174b8c',light:'#c2ffff',attack:5,speed:10,dodge:30,
   detail:'+5 ATK, +10 SPD, 30% dodge',info:'Move fast and dodge nearly a third of incoming attacks.'},
  {id:'surfking',reward:true,name:'Surf King Collar',color:'#ffb736',edge:'#9e3847',light:'#fff7b5',attack:6,defense:10,pep:2,endure:true,
-  detail:'+6 ATK, +10 DEF, full Pep, endure',info:'King Tide trophy collar. Maximum Pep, endure once and huge stats.'}
+  detail:'+6 ATK, +10 DEF, full Pep, endure',info:'King Tide trophy collar. Maximum Pep, endure once and huge stats.'},
+ {id:'pinecollar',forest:true,name:'Pine Trail Collar',price:95,color:'#3ea86b',edge:'#1b543c',light:'#c2ff9e',attack:8,defense:10,
+  detail:'+8 ATK, +10 DEF',info:'Smells like Forest Park evergreens. Heavy bites and solid bark defense.'},
+ {id:'rangercollar',forest:true,name:'Ranger Collar',price:112,color:'#cf7c38',edge:'#6b3024',light:'#ffe99e',attack:7,speed:14,dodge:35,
+  detail:'+7 ATK, +14 SPD, 35% dodge',info:'Scout speed and slick woodland reflexes.'},
+ {id:'bandleader',reward:true,name:'Bandleader Collar',color:'#d63b47',edge:'#5c1836',light:'#ffe875',attack:8,defense:12,pep:2,endure:true,
+  detail:'+8 ATK, +12 DEF, full Pep, endure',info:'Grand Galloper trophy collar. Maximum Pep, endure once and top power.'}
 ];
 const wornCollar=()=>collars.find(c=>c.id===pup().collar&&pup().owned.includes(c.id))||null;
 function dogStats(c=wornCollar(),lv=dogLevel()){

@@ -2,7 +2,7 @@
 // All street sprites, Journal pictures and dialogue portraits share a foot anchor.
 const residentHeights={chef:42,library:38,block:38,spring:41,dock:31,chapel:37,walgreens:38,baygear:37,starline:39,petco:39,officer:39,fern:39,watcher:38,osprey:42,
  dottie:38,skip:34,bea:32,carmine:34,inez:37,ziggy:41,pearl:38,june:38,manny:38,nell:42,vince:37,tino:38};
-const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)?40:35);
+const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)||forestFolk.includes(n)?40:35);
 const complexions=[
  ['#ffe8ad','#ffc087','#d17a5a','#f59273'],['#ffcb91','#ed9969','#ac5251','#df7061'],
  ['#e89a69','#bc6849','#813c42','#a44948'],['#c87a54','#934b3e','#67303e','#833e46']
@@ -39,12 +39,15 @@ const looks={
  chapel:[1,'brown','plum'],party:[2,'ink','dark'],bruno:[1,'ink','teal'],
  rico:[1,'brown','teal'],margo:[2,'ink','ocean'],kaya:[1,'blonde','teal'],dante:[2,'ink','plum'],
  toby:[0,'copper','tomato'],marisol:[2,'brown','tomato'],zeke:[0,'blonde','lemon'],
- devin:[3,'ink','tomato'],nona:[0,'silver','pink'],gabe:[1,'brown','ocean',3]
+ devin:[3,'ink','tomato'],nona:[0,'silver','pink'],gabe:[1,'brown','ocean',3],
+ hollis:[1,'brown','leaf'],gwen:[0,'copper','teal'],sora:[2,'ink','tomato'],miles:[3,'ink','plum'],
+ hector:[1,'brown','lemon'],priya:[2,'ink','pink'],otto:[0,'silver','leaf'],salma:[2,'brown','tomato']
 };
 function drawResident(n,x,y,blink=false){
  const id=n.id,t=time+n.x*.037,beat=round(sin(t*3)),k=INK,w=MILK;
  if(n===freezerBoy){person(x,y,'nick',0,0,blink,false,{...P.nick?.gear,weapon:null});return}
  if(id==='rosa'){person(x,y,'rosa',0,0,blink,false,P.rosa?.gear||{});return}
+ if(id==='anna'){person(x,y,'anna',0,0,blink,false,P.anna?.gear||{weapon:'acoustic'});return}
  if(id==='osprey'){
   at(x,y,()=>{if(mode==='talk'&&x===0)g.scale(.62,.62);enemySprite('osprey',0,0)});
   return
@@ -431,7 +434,32 @@ function drawResident(n,x,y,blink=false){
     line(7,-11,13,-1,k,2);oval(14,0,5,2,k);oval(14,0,4,1,GOLD);break;
    case 'gabe':
     cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#2b6ec7');box(-13,-30,8,2,k);
-    oval(10,-12,4,10,k);oval(10,-12,3,9,'#ff9447');dot(10,-16,ICE);dot(10,-8,ICE);break
+    oval(10,-12,4,10,k);oval(10,-12,3,9,'#ff9447');dot(10,-16,ICE);dot(10,-8,ICE);break;
+   case 'hollis':
+    cut(-12,-35,25,7,k,3);box(-11,-34,23,5,'#875b3e');box(-14,-30,29,3,k);box(-13,-29,27,1,'#d4a266');
+    box(-1,-34,3,3,GOLD);box(3,-12,3,3,GOLD);break;
+   case 'gwen':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    band(-9,-31,19,'#79d68b');flower(-7,-30,GOLD);box(-5,-14,11,2,'#fff2c4');break;
+   case 'sora':
+    fringe();cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#e0584c');
+    box(-5,-14,11,7,'#2e5446');pawPrint(0,-11,GOLD);break;
+   case 'miles':
+    fringe();specs(k,'#2a2252');band(-9,-31,19,'#ff75a0');
+    line(-6,-15,6,-8,k,3);line(-6,-15,6,-8,GOLD,1);staffNote(8,-14,1,GOLD);break;
+   case 'hector':
+    fringe();cut(-10,-36,21,7,k,3);box(-9,-35,19,5,w);box(-6,-14,13,9,w);
+    oval(9,-11,5,5,k);oval(9,-11,4,4,'#d6833c');dot(9,-11,w);break;
+   case 'priya':
+    puff(8,-30,5,shade,hair);band(-9,-31,19,'#58e0d6');
+    box(-5,-13,11,2,w);box(4,-12,4,4,GOLD);break;
+   case 'otto':
+    cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#4c7852');specs(k,'#96e8f2');
+    for(const d of [-1,1]){frame(d*4-2,-12,5,6,k,'#3c4768');box(d*4-1,-10,3,2,ICE)}break;
+   case 'salma':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#d63b47');box(-9,-31,19,2,GOLD);
+    box(-4,-14,9,2,GOLD);dot(0,-10,GOLD);break
    }
   })
  })

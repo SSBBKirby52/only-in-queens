@@ -34,6 +34,7 @@ function lockPupMove(b,cmd,cost,target){
  const a=b.heroPlan;
  if(canPlanRosa(b)){planRosa(b,a,{cmd,cost,target});return}
  if(canPlanNick(b)){planNick(b,a,{cmd,cost,target});return}
+ if(canPlanAnna(b)){planAnna(b,a,{cmd,cost,target});return}
  b.dogAction={cmd,cost,target};
  b.heroPlan=null;b.pickingPup=false;b.choiceError='';
  selected=0;sub='';inputList=[];buttons=[];
@@ -49,6 +50,7 @@ function choosePupAction(b,cmd,cost,i){
 function queueParty(b){
  const order=b.opening==='hero'?[]:enemyOrder(b).map(foe=>({actor:foe,speed:effectiveSpeed(foe)}));
  // In a tie party members act first. Protection and recovery take priority.
+ if(b.annaAction)order.unshift({actor:'anna',speed:annaFirst(b.annaAction.cmd)?99:b.annaStats.speed});
  if(b.nickAction)order.unshift({actor:'nick',speed:iceFirst(b.nickAction.cmd)?99:b.nickStats.speed});
  if(b.rosaAction)order.unshift({actor:'rosa',speed:quickFire(b.rosaAction.cmd)?99:b.rosaStats.speed});
  if(b.dogAction)order.unshift({actor:'pup',speed:quickPup(b.dogAction.cmd)?99:b.dogStats.speed});
@@ -79,8 +81,8 @@ function dogMove(b,action){
   }
   case 'Big Bark':{
    const scale=areaScale(b),damage=scaledHit(barkPower(s),scale),foes=living(b);let confused=0;
-   const answer=wakeDue(b)||tideDue(b);
-   if(answer){b.barkTurn=b.turn;b.note=tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
+   const answer=wakeDue(b)||tideDue(b)||carouselDue(b);
+   if(answer){b.barkTurn=b.turn;b.note=carouselDue(b)?'Chumley barks off the beat!':tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
    if(scale<1)b.note=noWakeHint;
    for(const foe of foes){
     hitFoe(b,foe,damage);
@@ -116,7 +118,7 @@ function dogMove(b,action){
    b.note='He takes all hits at 40% damage.';chime([60,67,72]);break;
   case 'Stay':
    b.dogStay=true;b.line='Chumley takes a breather.';
-   b.note=rosaUp()||nickUp()?'Chumley stays out of reach.':P.hp?'Brendan draws the attacks.':'Braced for the next hit.';chime([67,64]);break
+   b.note=rosaUp()||nickUpActive()||annaUp()?'Chumley stays out of reach.':P.hp?'Brendan draws the attacks.':'Braced for the next hit.';chime([67,64]);break
  }
  if(!b.note)b.note='Pep '+b.pep+'/'+pepMax;
  b.next=time+.81;announce(b.line+' '+b.note)
@@ -124,7 +126,7 @@ function dogMove(b,action){
 // Single foes focus on Brendan two rounds out of three. Patrols alternate.
 // Check again at impact so no attack ever hits a resting party member.
 function aimsAtPup(b,f){
- if(!pup().hp)return false;
+ if(!pupUp())return false;
  if(!P.hp||b.dogGuard)return true;
  if(b.dogStay||b.opening==='foe')return false;
  return (b.turn%3===2)!==(b.splitAim&&living(b).indexOf(f)===1)

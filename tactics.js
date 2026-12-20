@@ -2,6 +2,7 @@
 // Each boss changes its pattern once, between actions. The first new
 // move always waits for a fresh command menu so the party can react.
 const phaseData={
+ carousel:{title:'Final Lap',line:'The 1903 band organ hits overdrive!',tip:'Riff Break stops Merry-Go-Roundhouse! Ice Lock softens it.',speed:88,move:'Merry-Go-Roundhouse'},
  kraken:{title:'High Tide',line:'King Tide raises the Atlantic surf!',tip:'Ice Lock freezes Tidal Surge! Big Bark halves it.',speed:82,move:'Tidal Surge'},
  king:{title:'Double Shift',line:'Lane 13 clocks in for another shift!',tip:'Ice Lock jams the scanner. Guard too!',speed:58,move:'Red Scan'},
  tug:{title:'Full Steam',line:'The wheelhouse splits wide open!',tip:'Big Bark stops the Ghost Wake!',speed:39,move:'Ghost Wake'},
@@ -33,7 +34,7 @@ function bossChange(b){
  if(!f)return false;
  const data=phaseData[f.boss];
  f.second=true;f.speed=data.speed;f.specialAt=b.turn+1;
- f.period=['train','tug','king','kraken'].includes(f.boss)?2:3;
+ f.period=['train','tug','king','kraken','carousel'].includes(f.boss)?2:3;
  if(f.kind==='gull')f.hp=min(f.max,f.hp+8);
  if(f.kind==='osprey')f.tailwind=true;
  b.phase='shift';b.shiftAt=time;b.acting=f;b.line=data.line;b.note=data.tip;
@@ -64,8 +65,8 @@ function playSolo(b){
 }
 // Never spend a point promised to a slower party member's pending move.
 function siphon(b,who,limit){
- const nick=who==='Nicholas',rosa=who==='Rosa',r=nick?P.nick:rosa?P.rosa:P,s=nick?b.nickStats:rosa?b.rosaStats:b.stats;
- const cost=max(0,(nick?b.nickAction:rosa?b.rosaAction:b.pending)?.cost||0);
+ const anna=who==='Anna',nick=who==='Nicholas',rosa=who==='Rosa',r=anna?P.anna:nick?P.nick:rosa?P.rosa:P,s=anna?b.annaStats:nick?b.nickStats:rosa?b.rosaStats:b.stats;
+ const cost=max(0,(anna?b.annaAction:nick?b.nickAction:rosa?b.rosaAction:b.pending)?.cost||0);
  const lost=min(limit,max(0,r.sp-cost));
  if(!lost)return;
  if(chance(s.luck)){if(!b.note)b.note='Lucky! Kept your SP.';return}
@@ -82,11 +83,11 @@ function takeSnack(b){
 }
 function onEnemyHit(b,f,aim,big){
  if(b.opening||!b.lunge)return;
- const dog=aim==='Chumley',rosa=aim==='Rosa',nick=aim==='Nicholas';
- if(dog?b.dogGuard||b.dogStay:nick?b.nickGuard:rosa?b.rosaGuard:b.guarding)return;
- if(f.kind==='waffle'&&(dog?pup().hp:nick?nickUp():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
- if(f.kind==='squirrel'||f.kind==='pelican'){takeSnack(b);return}
- if(dog||!(nick?nickUp():rosa?rosaUp():P.hp))return;
+ const dog=aim==='Chumley',rosa=aim==='Rosa',nick=aim==='Nicholas',anna=aim==='Anna';
+ if(dog?b.dogGuard||b.dogStay:anna?b.annaGuard:nick?b.nickGuard:rosa?b.rosaGuard:b.guarding)return;
+ if(f.kind==='waffle'&&(dog?pupUp():anna?annaUp():nick?nickUpActive():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
+ if(f.kind==='squirrel'||f.kind==='pelican'||f.kind==='coyote'){takeSnack(b);return}
+ if(dog||!(anna?annaUp():nick?nickUpActive():rosa?rosaUp():P.hp))return;
  if(f.kind==='cobra'&&big)siphon(b,aim,7);
  if(f.kind==='eel')siphon(b,aim,big?5:3);
  if(f.kind==='radio'&&f.second&&big)siphon(b,aim,4)
@@ -110,6 +111,8 @@ function expressRush(b,f){
  tone(41,0,.43,.14,'sawtooth',-16);tone(66,.12,.34,.09,'triangle',-14)
 }
 function tacticHint(b){
+ if(b.kind==='carousel')return b.foes[0].second?'Riff Break stops Merry-Go-Roundhouse! Weak to Sound/Volts.':'Weak to Sound and Lab Spark! Guard Stampede.';
+ if(living(b).some(f=>f.kind==='stump'))return 'Thick oak bark blocks 40% physical hits. Try Fire!';
  if(b.kind==='kraken')return b.foes[0].second?'Ice Lock freezes Tidal Surge! Weak to Lab Spark.':'Weak to Lab Spark! Guard Riptide Slam.';
  if(living(b).some(f=>f.kind==='urchin'))return 'Spines block half physical hits. Try Ice!';
  if(living(b).some(f=>f.kind==='bucket'))return 'Fire melts Sandcastle Knight (+40%).';
@@ -129,15 +132,17 @@ function tacticHint(b){
  return ''
 }
 function tacticMoveHint(b,name,tip){
+ if(name==='Riff Break'&&carouselDue(b))return 'Goes first. Cancels Merry-Go-Roundhouse!';
+ if(['Ice Lock','Big Bark'].includes(name)&&carouselDue(b))return 'Goes first. Cuts Merry-Go-Roundhouse in half!';
  if(name==='Ice Lock'&&tideDue(b))return 'Goes first. Freezes Tidal Surge solid!';
  if(name==='Big Bark'&&tideDue(b))return 'Goes first. Splits Tidal Surge in half!';
  if(name==='Ice Lock'&&scanDue(b))return 'Goes first. Stops Red Scan for all!';
- if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc','bucket'].includes(f.kind)))return 'Fire deals 40% more to ice, greens or sand.';
+ if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc','bucket','stag','stump'].includes(f.kind)))return 'Fire deals 40% more to ice, wood or sand.';
  if(b.kind==='tug'){
   if(name==='Big Bark'&&wakeDue(b))return 'Goes first. Cancels Ghost Wake!';
   if(physicalSkill(name))return 'Armored hull takes 40% less damage.'
  }
- if(noWake(b)&&['Static Storm','Heat Wave','Big Bark','Blizzard'].includes(name))return 'No Wake Zone cuts area damage by 70%.';
+ if(noWake(b)&&['Static Storm','Heat Wave','Big Bark','Blizzard','Amp Blast'].includes(name))return 'No Wake Zone cuts area damage by 70%.';
  if(boltSkill(name)&&living(b).some(f=>f.kind==='eel'))return 'Surge Eel takes 60% less electric damage.';
  if(physicalSkill(name)&&living(b).some(f=>airborne(b,f)))return 'Out of reach! Use Lab Spark or Bark.';
  return tip

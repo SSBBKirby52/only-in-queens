@@ -115,18 +115,20 @@ function tugAttack(b,f){
  // Chumley in one reduced hit, and Stay clears his lane if anyone is up.
  b.trick='wake';
  const hits=[],hit=foeDamage(b,f,true);
- if(!b.dogGuard||!pup().hp){
-  for(const [who,r,s,guard,held,flash] of [
-   ['Brendan',P,b.stats,b.guarding,'heldOn','hurt'],
-   ['Rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt']
+ if(!b.dogGuard||!pupUp()){
+  for(const [id,who,r,s,guard,held,flash] of [
+   ['hero','Brendan',P,b.stats,b.guarding,'heldOn','hurt'],
+   ['rosa','Rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],
+   ['nick','Nicholas',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],
+   ['anna','Anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt']
   ]){
-   if(!r?.hp)continue;
+   if(!isOut(id)||!r?.hp)continue;
    let d=min(r.hp,max(1,round(hit*(1-s.defense/100)*(guard?.2:1))));
    if(d>=r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}
    r.hp-=d;b[flash]=time;hits.push(who+' -'+d)
   }
  }
- if(pup().hp&&(!b.dogStay||!hits.length)){
+ if(pupUp()&&(!b.dogStay||!hits.length)){
   const old=pup().hp;
   hitChumley(b,hit*.85);hits.push('Chumley -'+(old-pup().hp))
  }

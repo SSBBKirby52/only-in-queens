@@ -2,7 +2,7 @@
 // Broad Channel continues on the same grid. Long stretches of the boulevard
 // and the numbered side roads are compressed to fit a walkable neighborhood.
 const channelStart=3545;
-const inChannel=()=>P.y>=channelStart&&!inMarket()&&!inRockaway();
+const inChannel=()=>P.y>=channelStart&&!inMarket()&&!inRockaway()&&!inForest();
 const channelSpecies=['buoy','goose','eel','bass'];
 const channelPatrols=[
  ['goose',512,3902],['buoy',1112,3888,'y'],['eel',1142,4100],['bass',335,4270],
@@ -108,4 +108,4 @@ function channelStep(from){
  }
 }
 const channelWins=()=>wild.filter(e=>e.index>=channelPatrolStart&&e.index<marketStart&&won(e.id)).length;
-const localNeighbors=()=>inRockaway()?rockFolk:inChannel()?channelFolk:neighbors;
+const localNeighbors=()=>inForest()?forestFolk.filter(n=>n!==forestAnna||!P.anna):inRockaway()?rockFolk:inChannel()?channelFolk:neighbors;

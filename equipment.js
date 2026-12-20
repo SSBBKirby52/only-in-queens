@@ -51,7 +51,22 @@ const gearStock=[
  {id:'lighthouse',rock:true,rosa:true,slot:'weapon',name:'Lighthouse Lamp',price:92,power:11,stats:{intelligence:6},colors:['#a62e49','#ff7b47','#fff39c']},
  {id:'flare',rock:true,rosa:true,slot:'weapon',name:'Solar Flare',price:124,power:14,stats:{speed:7},colors:['#b5284c','#ff9a2e','#ffffb8']},
  {id:'glacier',rock:true,nick:true,slot:'weapon',name:'Glacier Trident',price:135,power:17,stats:{defense:6},colors:['#1b5c9e','#4de3f2','#e8ffff'],notes:[69,76,83,88]},
- {id:'permafrost',rock:true,nick:true,slot:'weapon',name:'Permafrost Lance',price:165,power:20,stats:{intelligence:9},colors:['#3c3496','#7ab8ff','#f2feff'],notes:[67,74,81,86,93]}
+ {id:'permafrost',rock:true,nick:true,slot:'weapon',name:'Permafrost Lance',price:165,power:20,stats:{intelligence:9},colors:['#3c3496','#7ab8ff','#f2feff'],notes:[67,74,81,86,93]},
+ // Anna's starting guitar & Forest Park stock (Oak Ridge Gear & Woodhaven Music).
+ {id:'acoustic',anna:true,slot:'weapon',name:'Acoustic Guitar',price:0,power:6,stats:{intelligence:2},colors:['#7d432a','#d98a4a','#ffe5ad'],notes:[64,68,71,76]},
+ {id:'hollowbody',forest:true,anna:true,slot:'weapon',name:'Hollowbody Six',price:110,power:12,stats:{speed:4},colors:['#6b1f3b','#c9385a','#ffd1dc'],notes:[64,69,73,76]},
+ {id:'strat',forest:true,anna:true,slot:'weapon',name:'Bandshell Strat',price:150,power:16,stats:{intelligence:6},colors:['#185478','#38b8d6','#e3ffff'],notes:[67,71,74,79]},
+ {id:'lespaul',forest:true,anna:true,slot:'weapon',name:'Queens Les Paul',price:195,power:20,stats:{guts:8},colors:['#7a2626','#e88c28','#fff08a'],notes:[64,68,71,76,83]},
+ {id:'trailboots',forest:true,slot:'foot',name:'Trail Boots',price:84,stats:{defense:12,guts:6},immune:'poison',colors:['#4a2d24','#8c5238','#e6ba7e']},
+ {id:'hikerunners',forest:true,slot:'foot',name:'Blue Trail Runners',price:88,stats:{speed:13,luck:6},colors:['#1c4f6e','#38a2d8','#c7f7ff']},
+ {id:'parka',forest:true,slot:'body',name:'Ranger Parka',price:96,stats:{defense:12,intelligence:6},immune:'cold',colors:['#244a3b','#3d8c5e','#a8e882']},
+ {id:'bandjacket',forest:true,slot:'body',name:'Bandshell Jacket',price:94,stats:{offense:12,speed:6},colors:['#5c1c3d','#ba345c','#ffa1b8']},
+ {id:'beanie',forest:true,slot:'head',name:'Acorn Beanie',price:86,stats:{intelligence:10,guts:5},immune:'sleep',colors:['#6b3c28','#c97c3e','#ffdf96']},
+ {id:'studio',forest:true,slot:'head',name:'Studio Headset',price:92,stats:{offense:8,speed:8},immune:'daze',colors:['#26244d','#5c52a8','#88e8ff']},
+ {id:'parkbaton',forest:true,slot:'weapon',name:'Carousel Baton',price:148,power:17,stats:{speed:7},colors:['#9c2944','#f5b73b','#fff5b8'],notes:[69,73,76,81,88]},
+ {id:'oakstaff',forest:true,slot:'weapon',name:'Oak Ridge Star',price:188,power:21,stats:{guts:10},colors:['#255c44','#52c478','#f2ffa8'],notes:[64,71,76,83,88]},
+ {id:'amberlamp',forest:true,rosa:true,slot:'weapon',name:'Amber Lantern',price:155,power:17,stats:{intelligence:8},colors:['#9c3c1e','#ff9e2e','#fff3a6']},
+ {id:'evergreen',forest:true,nick:true,slot:'weapon',name:'Evergreen Pike',price:195,power:23,stats:{defense:8,intelligence:6},colors:['#1b5c6e','#42d4c2','#e8ffff'],notes:[69,76,83,88,93]}
 ];
 const gearById=Object.fromEntries(gearStock.map(item=>[item.id,item]));
 const ownsGear=item=>!!P.ownedGear?.includes(item.id);
@@ -93,23 +108,23 @@ function gearChange(item){
 // The shop and the wardrobe share one set of tabs. A purchase always
 // needs a separate confirmation and equips the item in the same save.
 let fitting=null;
-const outfitOwner=()=>human(wearing());
-const outfitStats=(gear=outfitOwner().gear)=>fitting?.nick?nickStats(gear):fitting?.rosa?rosaStats(gear):statsFor(level(),gear);
+const outfitOwner=()=>rosterMember(activeWearer());
+const outfitStats=(gear=outfitOwner().gear)=>fitting?.anna?annaStats(gear):fitting?.nick?nickStats(gear):fitting?.rosa?rosaStats(gear):statsFor(level(),gear);
 const outfitItem=slot=>worn(slot,outfitOwner().gear);
-const outfitName=(item,slot)=>!item&&slot==='weapon'&&fitting?.nick?'Bare hands':!item&&slot==='weapon'&&fitting?.rosa?'Bare flame':gearName(item,slot);
+const outfitName=(item,slot)=>!item&&slot==='weapon'&&fitting?.anna?'Air guitar':!item&&slot==='weapon'&&fitting?.nick?'Bare hands':!item&&slot==='weapon'&&fitting?.rosa?'Bare flame':gearName(item,slot);
 function changeWearer(which){
- if(!(P.rosa||P.nick)||!fitting||fitting.item)return;
- const id=which===undefined?nextHuman(wearing()):which;
- if(!humanSlots().includes(id))return;
- fitting.nick=id==='nick';fitting.rosa=id===true;
+ if(rosterHumans().length<2||!fitting||fitting.item)return;
+ const id=which===undefined?nextRosterHuman(activeWearer()):which;
+ if(!rosterHumans().includes(id))return;
+ fitting.anna=id==='anna';fitting.nick=id==='nick';fitting.rosa=id===true;
  gearPage(fitting.page,fitting.slot,fitting.page==='overview'?fitting.slot:0);
- announce('Equipment for '+humanName(wearing()))
+ announce('Equipment for '+rosterName(activeWearer()))
 }
 function openGear(store=null,rosa=false){
  const slot=store?gearSlots.indexOf(store.slots[0]):0;
- fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
+ fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),anna:!!(P.anna&&rosa==='anna'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
  openUI('gear');
- announce(store?.island||store?.rock?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
+ announce(store?.island||store?.rock||store?.forest?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
   store?'Bay Gear. Foot equipment. Left and right change categories.':'Equipment. Choose Foot, Body, Head or Weapon.')
 }
 function gearTabs(page=fitting.page){
@@ -125,8 +140,9 @@ function gearPage(page,slot=fitting.slot,index=0,notice=''){
 }
 function gearList(){
  const {page,slot}=fitting;
- const tier=x=>x?.rock?'rock':x?.island?'island':'town';
- return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||(item.nick?'nick':!!item.rosa)===wearing())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
+ const tier=x=>x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
+ const wOwner=item=>item.anna?'anna':item.nick?'nick':!!item.rosa;
+ return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||wOwner(item)===activeWearer())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
 }
 function inspectGear(item,index){
  if(!gearList().includes(item))return;
@@ -150,7 +166,7 @@ function confirmGear(){
  }
  outfitOwner().gear=gear;
  let notice=(next?'Equipped ':'Removed ')+item.name+'.';
- if(!wearing()&&next?.immune&&sick(next.immune)){
+ if(!activeWearer()&&next?.immune&&sick(next.immune)){
   removeCondition(next.immune);
   notice=ailments[next.immune].name+' cleared! '+item.name+' on.'
  }
@@ -166,13 +182,13 @@ function gearBack(){
  const previous=fitting.returnTo;
  fitting=null;buttons=[];inputList=[];
  if(backMode==='menu'){mode='menu';selected=2;backMode='world'}
- else if(['stats','bag','medicine','rosa','nick'].includes(backMode)){mode=backMode;selected=0;backMode=previous}
+ else if(['stats','bag','medicine','rosa','nick','anna'].includes(backMode)){mode=backMode;selected=0;backMode=previous}
  else roam()
 }
 function gearHorizontal(delta){
  if(fitting.item||fitting.page==='overview')return false;
  const tabs=gearTabs();
- if(tabs.length===1){if(!P.rosa&&!P.nick)return false;changeWearer(nextHuman(wearing(),delta));return true}
+ if(tabs.length===1){if(rosterHumans().length<2)return false;changeWearer(nextRosterHuman(activeWearer(),delta));return true}
  const next=mod(tabs.indexOf(gearSlots[fitting.slot])+delta,tabs.length);
  gearPage(fitting.page,gearSlots.indexOf(tabs[next]));return true
 }

@@ -1,6 +1,7 @@
 'use strict';
 // Small catalogue illustrations also stock the shop windows and tag the slots.
 const gearShapes={
+ guitar:'...........kk.. ..........khhk. .........khhk.. ........khbk... .......khbk.... ...kkkkhbk..... ..khbbbbk...... .khhbwwbbk..... .khbbwwbbk..... kbbbbbbbsk..... khbbbbbssk..... kbbbbbsssk..... .kssssssk...... ..kkkkkk....... ...............',
  lantern:'.....kkkkk..... ....khkkkhk.... ....kbk.ksk.... ...kkkkkkkkk... ..khhhhhhhbsk.. .kkkkkkkkkkkkk. ..kbskwwwksbk.. ..khkhwwwhkbk.. ..khkwwhwwkbk.. ..khkhwwwhkbk.. ..kbskhhhksbk.. .kkkkkkkkkkkkk. .khhhhhbbbbssk. ..kkkkkkkkkkk.. ......kbk......',
  shellstar:'......kkk...... ...kkkhwhkkk... .kkbhkhwhkhbkk. .khbhkhwhkhbhk. khbhhbhwhbhhbhk khwhhbwhwbhhwhk kbhwhbhwhbhwhbk .kbhwbhwhbwhbk. ..ksbhhwhhbsk.. ...ksbhhhbsk... ....kbsssbk.... ...kbhhhhbbk... ...kkkkkkkkk...',
  tidegem:'.......k....... ......khk...... .....khwhk..... ....khhwhbk.... ...khwhwhbbk... ..khwhhwhbbsk.. .khwhbhwhbbssk. kkkkkkkkkkkkkkk .khhbbbwbssssk. ..khhbbwbsssk.. ...khhbwbssk... ....khhwbsk.... .....khwsk..... ......khk...... .......k.......',
@@ -22,12 +23,12 @@ function gearIcon(item,slot,x,y,z=1){
  const [s,b,h]=item?.colors||['#56688e','#8594b5','#c1ceed'];
  if(item?.nick){
   at(x,y,()=>{g.scale(z,z);line(2,12,10,4,INK,3);line(3,12,11,4,b,1);
-   if(['sleet','auric','permafrost'].includes(item.id)){iceShard(10,9,4,7);shine(10,4,h,4)}
+   if(['sleet','auric','permafrost','evergreen'].includes(item.id)){iceShard(10,9,4,7);shine(10,4,h,4)}
    else for(let i=0;i<3;i++){const a=6+2*i;line(a,a-2,a+3,a-5,INK,2);line(a,a-2,a+3,a-5,h)}
    box(1,11,3,3,s);dot(2,12,h)
   });return
  }
- const shape=item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones",shades:"frames",sunhat:"cap",conchbell:"shellstar",atlantic:"solar",fins:"boots"})[item?.id]]||gearShapes[item?.slot||slot];
+ const shape=item?.anna?gearShapes.guitar:item?.rosa?gearShapes.lantern:gearShapes[item?.id]||gearShapes[({reef:"boots",tidephones:"phones",shades:"frames",sunhat:"cap",conchbell:"shellstar",atlantic:"solar",fins:"boots",trailboots:"boots",studio:"phones",beanie:"cap",parkbaton:"bell",oakstaff:"solar"})[item?.id]]||gearShapes[item?.slot||slot];
  bitmap(x,y,shape,{s,b,h,k:INK,w:MILK,r:'#e44854'},z)
 }
 function floatingWeapon(item,profile,far){
@@ -58,7 +59,7 @@ function weaponBurst(item,x,y,z,age){
 function gearShoe(item,profile,far,dir){
  const [s,b,h]=item.colors;
  if(!profile&&dir<0)g.scale(-1,1);
- if(item.id==='boots'||item.id==='reef'){
+ if(item.id==='boots'||item.id==='reef'||item.id==='trailboots'){
   frame(-3,-7,6,7,INK,b);box(-3,-6,6,1,h);box(-2,-4,1,3,s);
   box(2,-3,3,3,INK);box(2,-2,2,1,b);box(-2,-1,6,1,s);return
  }
@@ -75,11 +76,11 @@ function gearJacket(item,profile,far){
   poly('#268193',-4,-14,4,-14,0,-8);
   poly(MILK,-5,-14,-2,-14,0,-9);poly(MILK,5,-14,2,-14,0,-9);
   box(0,-9,1,3,s);box(2,-10,3,2,ROSE);dot(3,-9,MILK);break;
- case 'regatta':case 'varsity':
+ case 'regatta':case 'varsity':case 'bandjacket':
   for(const x of [-8,6]){box(x,-13,3,5,h);box(x,-8,3,1,b)}
   for(let i=-13;i<-6;i+=2)dot(0,i,MILK);
   box(-4,-7,9,1,MILK);box(2,-12,3,3,GOLD);dot(3,-11,b);break;
- case 'slicker':case 'winter':
+ case 'slicker':case 'winter':case 'parka':
   for(const y of [-12,-9])box(-4,y,9,1,s);
   box(0,-14,1,8,h);box(-6,-15,13,2,MILK);box(-5,-13,11,1,'#c8deee');break;
  case 'hoodie':
@@ -95,7 +96,7 @@ function gearJacket(item,profile,far){
 function gearHat(item,profile,far){
  const [s,b,h]=item.colors;
  switch(item.id){
- case 'skipper':case 'cap':case 'sunhat':
+ case 'skipper':case 'cap':case 'sunhat':case 'beanie':
   cut(-10,-36,21,10,INK,4);cut(-9,-35,19,8,b,3);
   box(-6,-34,10,1,'#619ced');box(-1,-37,3,2,INK);
   if(far){cut(-4,-30,9,4,INK,1);box(-3,-29,7,2,s)}
@@ -108,7 +109,7 @@ function gearHat(item,profile,far){
   cut(-11,-37,23,12,INK,5);cut(-10,-36,21,9,b,4);
   box(-9,-29,19,2,h);box(-7,-35,12,1,'#ffbc7a');
   for(const u of [-6,-1,4])cut(u,-33,3,3,s,1);break;
- case 'tidephones':case 'phones':
+ case 'tidephones':case 'phones':case 'studio':
   cut(-10,-36,21,7,INK,4);cut(-9,-35,19,5,b,3);cut(-8,-33,17,5,hair.m,3);
   for(const u of profile?[-6]:[-11,8]){
    cut(u,-27,5,9,INK,2);cut(u+1,-26,3,7,s,1);box(u+1,-25,2,4,b);dot(u+1,-25,h)

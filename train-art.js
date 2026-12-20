@@ -105,16 +105,20 @@ function subwayCar(lead,t){
   box(left+2,-40,24,2,'#fff2b9');box(left+2,-30,24,11,'#c76653');
   box(left+2,-26,24,6,'#9b474e');
   crop(left+2,-41,24,23,()=>{
-   if(lead&&P.nick&&i===2){
-    const both=!!P.rosa;
-    at(center,-18,()=>{
-     g.scale(both?.65:1,both?.75:1);
-     if(both)person(-9,14,'rosa',0,0,false,false,{...P.rosa.gear,weapon:null});
-     person(both?9:0,14,'nick',0,0,false,false,{...P.nick.gear,weapon:null})
-    })
-   }else if(lead&&i===0)person(center,-4,'hero',0,0,mod(t,4)<.11,false,{...P.gear,weapon:null});
-   else if(lead&&i===1)puppy(center,-17+round(sin(t*4)*.7),0);
-   else if(lead&&P.rosa)person(center,-4,'rosa',0,0,mod(t+1,4)<.11,false,{...P.rosa.gear,weapon:null});
+   const pals=lead?syncParty().filter(id=>id!=='pup'):[];
+   if(lead&&i===0)person(center,-4,'hero',0,0,mod(t,4)<.11,false,{...P.gear,weapon:null});
+   else if(lead&&i===1&&pupOut())puppy(center,-17+round(sin(t*4)*.7),0);
+   else if(lead&&i===1&&pals[0])person(center,-4,pals[0],0,0,mod(t+1,4)<.11,false,{...P[pals[0]].gear,weapon:null});
+   else if(lead&&i===2&&pals.length){
+    const shown=pupOut()?pals.slice(0,2):pals.slice(1,3);
+    if(shown.length===2){
+     at(center,-18,()=>{
+      g.scale(.65,.75);
+      person(-9,14,shown[0],0,0,false,false,{...P[shown[0]].gear,weapon:null});
+      person(9,14,shown[1],0,0,false,false,{...P[shown[1]].gear,weapon:null})
+     })
+    }else if(shown.length===1)person(center,-4,shown[0],0,0,mod(t+1,4)<.11,false,{...P[shown[0]].gear,weapon:null});
+   }
    else{
     box(left+8,-41,2,25,'#a25560');box(left+9,-41,1,25,'#fff4a5');
     frame(left+13,-38,9,7,dark,'#659dc3')

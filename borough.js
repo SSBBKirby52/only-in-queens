@@ -5,7 +5,7 @@ const props=[],ripples=[],leaves=[],walkers=[],puffs=[],waters=[],homes=[],stops
 let mask;
 function block(x,y,w,h,r=0){collide.fillStyle='#000';collide.fillRect(x-r,y-r,w+2*r,h+2*r)}
 function unblock(x,y,w,h){collide.clearRect(x,y,w,h)}
-function blocked(x,y){if(y>=RY)return rockSolid(x,y);if(y>=MY)return storeSolid(x,y);return x<0||y<0||x>=DW||y>=DH||mask[floor(y)*DW+floor(x)]>0||atRoadblock(x,y)||atRockGate(x,y)}
+function blocked(x,y){if(y>=FY)return forestSolid(x,y);if(y>=RY)return rockSolid(x,y);if(y>=MY)return storeSolid(x,y);return x<0||y<0||x>=DW||y>=DH||mask[floor(y)*DW+floor(x)]>0||atRoadblock(x,y)||atRockGate(x,y)||atForestGate(x,y)}
 function texture(x,y,w,h,d,colors,len=2){for(let i=0;i<w*h*d;i++){let j=int(x,x+w-1);box(j,int(y,y+h-1),min(int(1,len),x+w-j),1,pick(colors))}}
 const grass=['#62b568','#8fd05f','#a1dc68','#9bd668','#79c060','#70bf61','#b1e674'];
 function lawn(x,y,w,h){
@@ -513,6 +513,11 @@ function buildTown(){
  paving(x+40,202,23,51);home(x,223,101,true);tree(x-15,232,7);fence(x+63,245,51);blooms(x+13,239,8)
  }
  buildAddabbo();buildRefuge();buildChannel();
+ // North overpass on Woodhaven Blvd / Cross Bay Blvd over Belt Parkway into Forest Park.
+ for(let i=props.length-1;i>=0;i--)if(props[i].x>=716&&props[i].x<=880&&props[i].y<=172)props.splice(i,1);
+ paving(724,0,148,164);street(737,0,122,164,true,true);
+ for(const rx of [725,868]){frame(rx-2,0,6,148,INK,'#5d8c82');box(rx-1,0,2,146,MILK)}
+ unblock(728,106,140,76);block(700,88,196,20);
  seed=oldSeed;
  for(let i=0;i<26;i++)leaves.push([rand(),rand(),rand()*7]);
  });
@@ -541,6 +546,7 @@ function drawTown(cx,cy,actors){
  oval(3+p*.6,-8+p,2,3,INK);box(2+p*.6,-10+p,3,4,'#526686');dot(4+p*.6,-9+p,MILK);box(5+p*.6,-8+p,2,1,'#ffb850');box(2,-6,3,1,'#53b6a9')
  })
  }
+ if(visible(CB,135,165))forestGateArt();
  if(visible(marketDoor.x,marketDoor.y,155))marketDoorLight();
  if(cy+H>2130&&cy<channelStart)refugeLife(visible);
  if(cy+H>=channelStart-80)channelLife(visible);

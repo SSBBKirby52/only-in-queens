@@ -31,10 +31,11 @@ function fittingRoom(x,y,w,h,gear,accent=false){
  }
  shine(x+9,y+14,accent?GOLD:ICE,2);shine(x+w-10,y+round(h*.36),MILK,1);
  oval(cx,fy,11*z,2,NAVY);
- at(cx,fy,()=>{g.scale(z,z);person(0,0,fitting?.nick?'nick':fitting?.rosa?'rosa':'hero',0,0,mod(time,4.7)<.13,false,gear)})
+ at(cx,fy,()=>{g.scale(z,z);person(0,0,fitting?.anna?'anna':fitting?.nick?'nick':fitting?.rosa?'rosa':'hero',0,0,mod(time,4.7)<.13,false,gear)})
 }
 function outfitView(){
- const {x,y,w,h}=gearTitle(P.rosa||P.nick?'Equipment / '+humanName(wearing()):'Equipment',H>=380?324:288),tall=h>305;
+ const multi=rosterHumans().length>1;
+ const {x,y,w,h}=gearTitle(multi?'Equipment / '+rosterName(activeWearer()):'Equipment',H>=380?324:288),tall=h>305;
  const by=y+h-(tall?42:35),sy=by-(tall?88:h<252?62:77),top=y+32;
  const portraitW=min(w<300?60:88,round((sy-top-4)*.75));
  const left=x+12+portraitW+5,rw=x+w-12-left,rh=floor((sy-top-3)/gearSlots.length);
@@ -64,11 +65,11 @@ function outfitView(){
   label(value,end,cy-4,bonus?MINT:ICE,1,1,'right')
  });
  const count=P.ownedGear?.length||0;
- mid(fitting.notice||count+'/'+gearStock.filter(item=>(!item.rosa||P.rosa)&&(!item.nick||P.nick)).length+' owned    /    Select a slot to change',W/2,by-12,FADE);
+ mid(fitting.notice||count+'/'+gearStock.filter(item=>(!item.rosa||P.rosa)&&(!item.nick||P.nick)&&(!item.anna||P.anna)).length+' owned    /    Select a slot to change',W/2,by-12,FADE);
  let actions=fitting.store?[['Shop',()=>gearPage('shop')],['Leave',()=>{fitting=null;buttons=[];roam()}]]:
   [...(inMarket()?[shopLink(gearClerk)]:[shopLink(gearClerk),shopLink(weaponClerk)]),['Collars',()=>openPup(false,1)],['Back',closeUI]];
- if(P.rosa||P.nick){
-  let who=humanName(nextHuman(wearing()));
+ if(multi){
+  let who=rosterName(nextRosterHuman(activeWearer()));
   if(w<318&&who==='Nicholas'&&!inMarket())who='Nick';
   const change=[who,changeWearer];
   if(!inMarket()&&!fitting.store&&w<318){actions[0][0]='Clothes';actions[1][0]='Weapons'}
@@ -78,6 +79,7 @@ function outfitView(){
 }
 function shopLink(clerk){
  if(inMarket())return ['To exit',()=>{fitting=null;buttons=[];visitShopPoint(2)}];
+ if(inForest())return [clerk===weaponClerk?'Music':'Oak Ridge',()=>{fitting=null;buttons=[];visitForestStop(clerk===weaponClerk?3:1)}];
  if(inRockaway())return [clerk===weaponClerk?'Armory':"Boarder's",()=>{fitting=null;buttons=[];visitRockStop(clerk===weaponClerk?3:2)}];
  if(inChannel())return [clerk===weaponClerk?'Weapons':'High Tide',()=>{fitting=null;buttons=[];visitChannel(clerk===weaponClerk?4:2)}];
  const name=clerk===weaponClerk?(W<311?'Weapons':'Weapons (9)'):(W<311?'Bay Gear':'Bay Gear (8)');
@@ -87,27 +89,30 @@ function gearRack(){
  const shop=fitting.page==='shop',slot=gearSlots[fitting.slot],items=gearList();
  const clerk=fitting.store,weapons=slot==='weapon',tabs=gearTabs();
  const name=shop?clerk.storeName:'Equip';
- const title=shop&&weapons&&(P.rosa||P.nick)?name:name+(P.rosa||P.nick?' / '+humanName(wearing()):shop?'':'   /   Change');
+ const multi=rosterHumans().length>1;
+ const title=shop&&weapons&&multi?name:name+(multi?' / '+rosterName(activeWearer()):shop?'':'   /   Change');
  const {x,y,w,h}=gearTitle(title,H>=380?340:298);
  const tall=h>310,showClerk=shop&&h>=268,tw=floor((w-21)/tabs.length)-3;
  let ty=y+31;
  if(showClerk){
   cut(x+12,ty,34,33,weapons?'#654380':'#196871',3);
   crop(x+12,ty,34,33,()=>drawResident(clerk,x+29,ty+39,mod(time,4.7)<.11));
-  fitLabel(clerk.name+'   /   '+(clerk.rock?'Rockaway Blvd':'Cross Bay Blvd'),x+54,ty+4,w-68,GOLD);
-  const line=clerk.rock?(weapons?(fitting.nick?'Forged in Atlantic sea spray.':fitting.rosa?'Bright enough for the whole coast.':'Salt-tested out on the East Jetty.'):['Sand shakes right out of these.','SPF fifty built into the stitching.','Blocks glare and pelican stares.'][fitting.slot]):weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
+  fitLabel(clerk.name+'   /   '+(clerk.forest?'Forest Park':clerk.rock?'Rockaway Blvd':'Cross Bay Blvd'),x+54,ty+4,w-68,GOLD);
+  const line=clerk.forest?(weapons?(fitting.anna?'Tuned for the Seuffert Bandshell!':fitting.nick?'Carved from glacial oak.':fitting.rosa?'Warm glow for night trails.':'Built for the 1903 Carousel.'):['Grip for muddy oak trails.','Keeps the park breeze out.','Noise-canceling for calliopes.'][fitting.slot]):clerk.rock?(weapons?(fitting.nick?'Forged in Atlantic sea spray.':fitting.rosa?'Bright enough for the whole coast.':'Salt-tested out on the East Jetty.'):['Sand shakes right out of these.','SPF fifty built into the stitching.','Blocks glare and pelican stares.'][fitting.slot]):weapons&&fitting.nick?'Keep frozen until equipped.':weapons&&fitting.rosa?(clerk.island?'Handblown. No batteries needed.':'Rosa gets the bright ones.'):clerk.island?(weapons?['The shell hums in B flat.','Low tide. High speed.','Works indoors too.'][selected]:['Squeak free since Tuesday.','The rain goes around you.','No captain license needed.'][fitting.slot]):weapons?['No, the star is not edible.','Chumley thinks it means dinner.','The trailer got a standing ovation.','Mint condition. One eclipse.'][selected]:
    ['Both shoes for one price.','Chumley wears a small, right?','All hats are one head wide.'][fitting.slot];
   label(line||'We take cash. No subway tokens.',x+54,ty+19,MILK);
   ty+=37
  }
  const th=tall?28:22;
- if(shop&&weapons&&(P.rosa||P.nick)){
-  for(const [i,id] of humanSlots().entries()){
-   const name=humanName(id),width=floor((w-21)/humanSlots().length)-3,a=x+12+i*(width+3),on=id===wearing();
-   const hot=button(a,ty,width,th,()=>{if(!on)changeWearer(id)},name+' weapons');
-   cut(a,ty,width,th,on?id==='nick'?'#23619c':i?'#923b4f':'#256176':hot?EDGE:'#303c61',3);
-   if(on)box(a+2,ty+th-3,width-4,3,i?GOLD:ICE);
-   mid(name,a+width/2,ty+floor(th/2)-4,on?MILK:FADE,1,1)
+ if(shop&&weapons&&multi){
+  const list=rosterHumans();
+  for(const [i,id] of list.entries()){
+   const full=rosterName(id),name=list.length>=4&&full==='Nicholas'?'Nick':full;
+   const width=floor((w-21)/list.length)-3,a=x+12+i*(width+3),on=id===activeWearer();
+   const hot=button(a,ty,width,th,()=>{if(!on)changeWearer(id)},full+' weapons');
+   cut(a,ty,width,th,on?(id==='anna'?'#8c264a':id==='nick'?'#23619c':i?'#923b4f':'#256176'):hot?EDGE:'#303c61',3);
+   if(on)box(a+2,ty+th-3,width-4,3,id==='anna'?'#ff95b6':i?GOLD:ICE);
+   mid(name,a+width/2,ty+floor(th/2)-4,on?MILK:FADE,1,measure(name,1,1)<width-4?1:0)
   }
  }else if(shop&&weapons){
   const current=outfitItem(slot);
@@ -143,7 +148,7 @@ function gearRack(){
   const cy=round((top+bottom)/2);
   gearIcon(null,slot,W/2-15,cy-31,2);
   mid(weapons?'No weapons yet.':'No '+slot+' equipment yet.',W/2,cy+5,MILK,1,1);
-  const hint=inRockaway()?(weapons?'Jetty Armory is at map stop 4.':"Boarder's Choice is at map stop 3."):inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
+  const hint=inForest()?(weapons?'Woodhaven Music is at map stop 4.':'Oak Ridge Gear is at map stop 2.'):inRockaway()?(weapons?'Jetty Armory is at map stop 4.':"Boarder's Choice is at map stop 3."):inChannel()?(weapons?'Drift Weapons is at map stop 5.':'High Tide is at map stop 3.'):
    (weapons?'Starline Weapons is at map stop 9.':'Bay Gear is at map stop 8.');
   mid(hint,W/2,cy+20,FADE)
  }
@@ -153,12 +158,12 @@ function gearRack(){
  mid(fitting.notice||hint,W/2,by-(tall?15:12),fitting.notice?MINT:FADE);
  const link=shop?['Equipment',()=>gearPage('overview',fitting.slot,fitting.slot)]:
   clerk?['Shop',()=>gearPage('shop')]:shopLink(weapons?weaponClerk:gearClerk);
- gearFooter(x+12,by,w-24,[link,...(P.rosa||P.nick?[[(P.nick?'':'For ')+humanName(nextHuman(wearing())),changeWearer]]:[]),[shop?'Leave':'Back',closeUI]],tall)
+ gearFooter(x+12,by,w-24,[link,...(multi?[[(rosterHumans().length>2?'':'For ')+rosterName(nextRosterHuman(activeWearer())),changeWearer]]:[]),[shop?'Leave':'Back',closeUI]],tall)
 }
 function gearReview(){
  const {item}=fitting,{old,next,gear,cost,changes}=gearChange(item);
  const weapon=item.slot==='weapon';
- const {x,y,w,h}=gearTitle((wearing()?humanName(wearing())+' / ':'')+(next?weapon?'Compare':'Try on':'Remove')+'   /   '+slotName(item.slot),H>=380?326:290);
+ const {x,y,w,h}=gearTitle((activeWearer()?rosterName(activeWearer())+' / ':'')+(next?weapon?'Compare':'Try on':'Remove')+'   /   '+slotName(item.slot),H>=380?326:290);
  const tall=h>305,by=y+h-(tall?42:35),half=floor((w-28)/2);
  const dy=y+32,ph=by-dy-(h<250?46:60),row=h<250?12:15;
  for(let i=0;i<2;i++){
@@ -178,7 +183,7 @@ function gearReview(){
   mid(text,cx,changeY+floor(i/2)*row,gain?MINT:ROSE,1,measure(text,1,1)<half-2?1:0)
  });
  const short=cost>P.money;
- const detail=short?'Need $'+(cost-P.money)+' more.':!wearing()&&next?.immune&&sick(next.immune)?'Also clears your '+next.immune+'.':
+ const detail=short?'Need $'+(cost-P.money)+' more.':!activeWearer()&&next?.immune&&sick(next.immune)?'Also clears your '+next.immune+'.':
   cost?'Cash after purchase   $'+(P.money-cost):next?'Swap gear for free.':'This item stays in your collection.';
  mid(detail,W/2,by-13,short?ROSE:FADE);
  const action=cost?'Buy & equip $'+cost:next?'Equip':'Remove';

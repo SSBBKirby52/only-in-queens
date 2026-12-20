@@ -58,6 +58,7 @@ function checkSteps(distance){
 // Street attacks sometimes inflict an ailment. Big moves guarantee an
 // attempt. Guard, a dodge, or a successful Luck roll still prevents it.
 const afflictions={
+ shroom:['sleep',40,'Spore cloud!'],owl:['paralysis',35,'Piercing hoot!'],carousel:['cold',25,'Night wind off the canopy!'],
  urchin:['poison',50,'Toxic sea spines!'],kraken:['cold',30,'Freezing Atlantic spray!'],
  snow:['cold',65,'Freezer burn!'],milk:['poison',40,'Expired dairy!'],
  goose:['sleep',25,'The minutes go on for hours.'],eel:['paralysis',33,'A static shock!'],
@@ -107,9 +108,10 @@ function nextRound(b){
  b.stuck=b.syrup||[];b.syrup=[];
  if(b.stuck.length)b.line=b.stuck.join(' and ')+' stuck in syrup!';
  if(b.sleep||!P.hp||glued(b,'Brendan')){
-  if(pup().hp&&!glued(b,'Chumley')){planForChumley(b,null);return}
+  if(pupUp()&&!glued(b,'Chumley')){planForChumley(b,null);return}
   if(canPlanRosa(b)){planRosa(b,null);return}
   if(canPlanNick(b)){planNick(b,null);return}
+  if(canPlanAnna(b)){planAnna(b,null);return}
   if(b.stuck.length){b.phase='miss';b.next=time+.85;b.note='Syrup wears off next turn.';announce(b.line);return}
   missTurn(b,true);return
  }
@@ -137,6 +139,7 @@ function defeated(){
   recovery.chumley={...pup(),hp:dogMax()};
   if(P.nick){recovery.nick={...P.nick};restNick(recovery.nick)}
   if(P.rosa){recovery.rosa={...P.rosa};restRosa(recovery.rosa)}
+  if(P.anna){recovery.anna={...P.anna};restAnna(recovery.anna)}
   Object.assign(recovery,{x:brendanHome.x,y:brendanHome.y+18,face:0,wokeAtHome:true})
  }
  defeatSummary={partyDown,lost,reason,recovery};
