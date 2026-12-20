@@ -16,9 +16,13 @@ const marketStart=channelPatrolStart+channelPatrols.length;
 const rockStart=marketStart+shopPatrols.length;
 const forestStart=rockStart+rockPatrols.length;
 const hillsStart=forestStart+forestPatrols.length;
-const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols,...hillsPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
+const astoriaStart=hillsStart+hillsPatrols.length;
+const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols,...hillsPatrols,...astoriaPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
 // A group patrols, counts toward the Journal and respawns as one street stop.
 const patrolPairs={
+ [astoriaStart+4]:['amphora','Dinner and a classical Greek showdown on Ditmars!','Opa! Both step aside.'],
+ [astoriaStart+5]:['piano','Iron rivets meet concert grand chords!','Astoria Park quiets down.'],
+ [astoriaStart+6]:['reelghost','Silent film meets live piano accompaniment!','The credits roll.'],
  [hillsStart+4]:['vinyl','Austin Street rush hour turns into a jam!','Both head back to the record shop.'],
  [hillsStart+5]:['espresso','Cake and coffee form an unstoppable brunch!','Check, please.'],
  [hillsStart+6]:['gargoyle','A Station Square duet blocks the sidewalk!','They return to the arches.'],
@@ -45,6 +49,9 @@ const patrolPairs={
 };
 // The two southern patrols are the first formations with three enemies.
 const patrolTrios={
+ [astoriaStart+7]:['gyro','piano','Astoria Park evening triple feature!','Standing ovation on the lawn.'],
+ [astoriaStart+8]:['gyro','riveter','31st Street elevated rush-hour brawl!','The N train rolls smoothly past.'],
+ [astoriaStart+9]:['amphora','reelghost','Hell Gate Bridge guard squad!','The waterfront promenade is clear.'],
  [hillsStart+7]:['espresso','viper','A full Forest Hills Gardens ambush!','Match over on Continental Ave.'],
  [hillsStart+8]:['gargoyle','vinyl','Pre-show crowd control outside the Stadium!','The doors stay open.'],
  [hillsStart+9]:['viper','espresso','Queens Blvd triple threat!','All three take the local train home.'],
@@ -83,6 +90,7 @@ const streetWins=()=>wild.filter(e=>e.index<townPatrols&&won(e.id)).length;
 const trailWins=()=>wild.filter(e=>e.index>=townPatrols&&e.index<channelPatrolStart&&won(e.id)).length;
 // Sight distance, running speed and patrol distance in world pixels.
 const habits={
+ gyro:[148,186,34],reelghost:[136,162,30],piano:[124,140,28],amphora:[120,132,26],riveter:[118,128,24],
  espresso:[142,178,34],gargoyle:[118,128,24],viper:[138,172,32],vinyl:[130,152,30],bistro:[112,122,24],
  stag:[136,162,32],shroom:[114,124,24],owl:[138,168,34],stump:[108,118,22],coyote:[140,174,34],
  shark:[136,162,32],urchin:[108,118,22],bucket:[115,126,26],pelican:[128,150,30],
@@ -168,8 +176,8 @@ function pursue(e,target,dt,speed){
 function updateStreets(dt){
  invuln=max(0,invuln-dt);
  for(const e of wild){
-  const isHills=e.index>=hillsStart,isForest=e.index>=forestStart&&e.index<hillsStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
-  if(isHills!==inHills()||isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
+  const isAstoria=e.index>=astoriaStart,isHills=e.index>=hillsStart&&e.index<astoriaStart,isForest=e.index>=forestStart&&e.index<hillsStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
+  if(isAstoria!==inAstoria()||isHills!==inHills()||isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
   if(e.index>=townPatrols&&!bridgeOpen())continue;
   if(!e.active){
    // Wait for an open sidewalk. Never materialize under the player.

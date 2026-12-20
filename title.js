@@ -24,6 +24,11 @@ function chapterPercent(num=currentChapter().number){
   const completion=Number(told('gideon'))+hillsWins()+hillsFolk.filter(n=>told(n.id)).length+Number(won('headliner'));
   return floor(100*completion/(2+hillsPatrols.length+hillsFolk.length))
  }
+ if(num===7){
+  const pals=astoriaFolk.filter(n=>n!==astoriaDimitri);
+  const completion=Number(!!P.dimitri)+astoriaWins()+pals.filter(n=>told(n.id)).length+Number(won('hellgate'));
+  return floor(100*completion/(2+astoriaPatrols.length+pals.length))
+ }
  const completion=notes()+Number(bridgeOpen())+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
  return floor(100*completion/(15+streetGoal))
 }

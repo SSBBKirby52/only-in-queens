@@ -5,7 +5,7 @@ const rosaLevel=()=>levelIndex(P.rosa.xp,levelXP)+1;
 const rosaMax=(lv=rosaLevel())=>32+(lv-1)*6;
 const rosaSP=(lv=rosaLevel())=>17+(lv-1)*4;
 const rosaUp=()=>rosaActive()&&P.rosa.hp>0;
-const partyOut=()=>!P.hp&&!pupUp()&&!rosaUp()&&!nickUpActive()&&!annaUp();
+const partyOut=()=>!P.hp&&!pupUp()&&!rosaUp()&&!nickUpActive()&&!annaUp()&&!dimitriUp();
 function rosaStats(gear=P.rosa.gear,lv=rosaLevel()){
  const s=statsFor(lv,gear);
  s.offense-=2;s.defense=max(0,s.defense-3);s.speed+=2;s.intelligence+=3;
@@ -154,21 +154,21 @@ function trioWin(b){
  const learned=b.learned||[],title=wrap(b.winText,span),small=H<293;
  const lineH=small?13:18,header=37+title.length*11,footer=small?35:42;
  const room=H-10-header-footer-learned.length*lineH;
- const members=[false,true,...(P.rosa?['rosa']:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[])];
- const row=min(members.length>=5?36:44,floor((room-17)/members.length)),h=header+row*members.length+17+learned.length*lineH+footer,y=round((H-h)/2);
+ const members=[false,true,...(P.rosa?['rosa']:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[]),...(P.dimitri?['dimitri']:[])];
+ const row=min(members.length>=6?31:members.length>=5?36:44,floor((room-17)/members.length)),h=header+row*members.length+17+learned.length*lineH+footer,y=round((H-h)/2);
  panel(x,y,w,h,b.instant?MINT:GOLD);label(b.instant?'Instant win!':'You won!',l,y+11,b.instant?MINT:GOLD,2,1);label('+$'+b.cash,x+w-12,y+11,MINT,2,1,'right');
  title.forEach((s,i)=>mid(s,W/2,y+30+i*11));
  let top=y+header;
  for(const who of members){rewardRow(b,l,top,span,row,who);top+=row}
  for(const m of learned){
-  mid(m.owner+' learned '+m.name+'!',W/2,top+2,m.owner==='Anna'?'#ff88b0':m.owner==='Rosa'?'#ffac73':m.dog?ICE:GOLD,1,1);
+  mid(m.owner+' learned '+m.name+'!',W/2,top+2,m.owner==='Dimitri'?'#52e0a8':m.owner==='Anna'?'#ff88b0':m.owner==='Rosa'?'#ffac73':m.dog?ICE:GOLD,1,1);
   top+=lineH
  }
- const summary=b.kind==='headliner'?'Boss 6 cleared!   Headliner Collar':hillsKinds.includes(b.kind)?'Forest Hills patrols   '+hillsWins()+' / '+hillsPatrols.length:b.kind==='carousel'?'Boss 5 cleared!   Bandleader Collar':b.bandshell?'Stage clear! Anna joins the party.':forestKinds.includes(b.kind)?'Forest Park patrols   '+forestWins()+' / '+forestPatrols.length:b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
+ const summary=b.kind==='hellgate'?'Boss 7 cleared!   Hell Gate Collar':b.momi?'Archive clear! Dimitri joins the party.':astoriaKinds.includes(b.kind)?'Astoria patrols   '+astoriaWins()+' / '+astoriaPatrols.length:b.kind==='headliner'?'Boss 6 cleared!   Headliner Collar':hillsKinds.includes(b.kind)?'Forest Hills patrols   '+hillsWins()+' / '+hillsPatrols.length:b.kind==='carousel'?'Boss 5 cleared!   Bandleader Collar':b.bandshell?'Stage clear! Anna joins the party.':forestKinds.includes(b.kind)?'Forest Park patrols   '+forestWins()+' / '+forestPatrols.length:b.kind==='kraken'?'Boss 4 cleared!   Surf King Collar':b.kind==='king'?'Boss 3 cleared!   Sixth note found':b.kind==='tug'?'Boss 2 cleared!   First Mate Collar':b.beacon?'Beacon lit! Rosa joins the party.':b.rematch?'Rematch   /   75% XP, full cash':b.guideLine||(
   rockKinds.includes(b.kind)?'Rockaway patrols   '+rockWins()+' / '+rockPatrols.length:
   storeKinds.includes(b.kind)?'Store patrols   '+marketClears()+' / '+shopPatrols.length:
   channelSpecies.includes(b.kind)?'Island patrols   '+channelWins()+' / '+channelPatrols.length:
   b.kind==='osprey'?'Fourth note recovered!':'First win!');
- mid(summary,W/2,top+4,b.beacon||b.bandshell?GOLD:MINT,1,measure(summary,1,1)<span?1:0);
+ mid(summary,W/2,top+4,b.beacon||b.bandshell||b.momi?GOLD:MINT,1,measure(summary,1,1)<span?1:0);
  choice('Continue',x+floor((w-140)/2),y+h-footer+2,140,25,0,finishBattle,true)
 }

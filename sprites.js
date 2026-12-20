@@ -97,8 +97,8 @@ function heroGlasses(profile,far,blink,frames=false){
 function sockFoot(who,profile,far,d){
  const pal={
   k:INK,w:'#fff8e6',s:'#cfd7ea',
-  c:who==='anna'?'#c9385a':who==='rosa'?'#8c4fb8':who==='nick'?'#26a9d8':'#3874d6',
-  t:who==='anna'?'#ffadc2':who==='rosa'?'#d4b5ea':who==='nick'?'#a6e5f7':'#a9c1e2'
+  c:who==='dimitri'?'#299c7b':who==='anna'?'#c9385a':who==='rosa'?'#8c4fb8':who==='nick'?'#26a9d8':'#3874d6',
+  t:who==='dimitri'?'#9effd6':who==='anna'?'#ffadc2':who==='rosa'?'#d4b5ea':who==='nick'?'#a6e5f7':'#a9c1e2'
  };
  if(!profile&&d<0)g.scale(-1,1);
  if(far)bitmap(-3,-4,'kwwwwk kcccck kswwsk kssssk .kkkk.',pal);
@@ -106,13 +106,14 @@ function sockFoot(who,profile,far,d){
  else bitmap(-3,-4,'kwwwwk. kcccck. kswwttk ksswttk .kkkkk.',pal)
 }
 function person(x,y,who='hero',dir=0,step=0,blink=false,small=false,gear=P.gear,kick=0){
- let frost=who==='nick',artist=who==='rosa',rocker=who==='anna',main=who==='hero'||artist||frost||rocker,cook=who==='chef',girl=artist||rocker||['librarian','kid','pilot'].includes(who), suit=who==='host',cap=who==='conductor'||who==='ranger',rev=dir===3,profile=dir===1||rev,far=dir===2,shift=step===0?0:1;
+ let frost=who==='nick',artist=who==='rosa',rocker=who==='anna',wind=who==='dimitri',main=who==='hero'||artist||frost||rocker||wind,cook=who==='chef',girl=artist||rocker||['librarian','kid','pilot'].includes(who), suit=who==='host',cap=who==='conductor'||who==='ranger',rev=dir===3,profile=dir===1||rev,far=dir===2,shift=step===0?0:1;
  let outfit=({chef:5,librarian:4,kid:2,neighbor:1,conductor:0,ranger:3,pilot:5,host:4,clerk:3})[who]||0;
  let col={...cloth,...jackets[outfit]}, skin={...hair};
  const socks=main&&gear?.socks,shoe=main&&!socks&&worn('foot',gear),coat=main&&worn('body',gear),head=main&&worn('head',gear);
  if(frost){Object.assign(col,{p:'#123761',b:'#2479b7',l:'#8cebff',z:'#182f55'});Object.assign(skin,{s:'#2e1d26',m:'#543528',l:'#7d5239',o:'#a67652',f:'#ffcca0',h:'#ffe8c2',d:'#d6886c',a:'#eb977f'})}
  if(artist){Object.assign(col,{p:'#342456',b:'#6952a4',l:'#c39beb',z:'#ab2944'});Object.assign(skin,{s:'#672439',m:'#b4373b',l:'#ef633a',o:'#ffb04c',f:'#e39262',h:'#ffbf86',d:'#af5545'})}
  if(rocker){Object.assign(col,{p:'#541b35',b:'#a82b4d',l:'#ff789a',z:'#2a1d3b'});Object.assign(skin,{s:'#2f1b24',m:'#5e2d31',l:'#8e4742',o:'#c9795b',f:'#ffd2ab',h:'#ffecd0',d:'#d68d70',a:'#ee9494'})}
+ if(wind){Object.assign(col,{p:'#164a3e',b:'#299c7b',l:'#7cf2bd',z:'#233252'});Object.assign(skin,{s:'#1d1929',m:'#382a3b',l:'#5c4252',o:'#82606e',f:'#e8a87c',h:'#ffcca0',d:'#b86e52',a:'#df8470'})}
  if(coat){
   const [p,b,l]=coat.colors;
   Object.assign(col,{p,b,l,z:p})
@@ -159,7 +160,7 @@ function person(x,y,who='hero',dir=0,step=0,blink=false,small=false,gear=P.gear,
  bitmap(-3+step*2,-14,`.kkkk.. kbllbk. kbllbk. kpbbpk. kppbpk. kppppk. kzzzzk. kdffdk. .kddk.. ..kk...`,col);
  }else{
  bitmap(-9,-17,`...kkkkkkkkkkkk... ..kbllbbbbbbllbk.. .kbblbbbbbbbbbpbk. kblblpblbblbblpbbk klbbplbpbbpbblpbbk klbbplbwbbwbbppbpk kbbpklbwbbwbbpkbpk kpppklbbbbbbbpkkkk kzzzkpbbbbbbbpkzzk kdddkpbbbbbbbpkffk kffdkzpppppppzkffk .kkk.kkkkkkkkk.kk.`,col);
- if(!artist&&!frost&&!rocker&&(main||who==='pilot')){
+ if(!artist&&!frost&&!rocker&&!wind&&(main||who==='pilot')){
  if(far)bitmap(-6,-15,`.kkkkkkkkkkk. korrrrrrrrrsk korraaaaarrrk korrrrrrrrrsk korrrrrrrrrsk koaaaaaaaaask kssrrrrrrrrsk krskkkkkkksrk krkrrrrrrrksk krkoaarrarksk krkrrrrrrrksk ksskkkkkkkssk .kkkkkkkkkkk.`,col);
  else for(let u of [-6,5]){box(u,-15,2,6,'#932d30');box(u,-15,1,5,'#ff7842');box(u,-10,2,1,GOLD)}
  }

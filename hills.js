@@ -1,13 +1,14 @@
 'use strict';
 // Chapter 6: Forest Hills, Queens (Austin Street, Station Square & Forest Hills Stadium).
 const HX=200,HY=10300,HW=1680,HH=1160;
-const inHills=()=>P.y>=HY;
+const inHills=()=>P.y>=HY&&P.y<ASY;
 const hillsOpen=()=>won('carousel');
 const hillsPoint=(id,name,x,y)=>({id,name,x:HX+x,y:HY+y});
 const hillsKinds=['espresso','gargoyle','viper','vinyl','bistro'];
 const hillsSpecies=[...hillsKinds,'headliner'];
 const hillsSouth=hillsPoint('hillsexit','Forest Park Gate',840,1102);
 const hillsFlushing=hillsPoint('flushinggate','Flushing Gate',1255,114);
+const hillsAstoria=hillsPoint('astoriagate','Astoria Gate',52,584);
 const hillsStadium=hillsPoint('stadium','Forest Hills Stadium',370,348);
 const hillsClothes={...hillsPoint('chloe','Chloe',212,528),place:'Austin Street',storeName:'Austin Style',slots:['foot','body','head'],hills:true};
 const hillsWeapons={...hillsPoint('julian','Julian',472,528),place:'Austin Street',storeName:'Tudor Strings',slots:['weapon'],hills:true};
@@ -36,7 +37,7 @@ const hillsTessa={...hillsPoint('tessa','Tessa',270,354),place:'Forest Hills Sta
 ]};
 const hillsKenny={...hillsPoint('kenny','Kenny',1168,148),place:'Queens Blvd Overpass',lines:[
  ["Whoa there! Road north to Flushing is closed while Queens DOT clears a mountain of stray tennis balls off the overpass.",
-  "Once Chapter 7 opens up, you're headed straight for Flushing—dumplings, the Unisphere, and Citi Field!"],
+  "Flushing is Chapter 8—dumplings, the Unisphere, and Citi Field! Meanwhile, Chapter 7 heads west down Austin Street to Astoria!"],
  "Until then, Austin Street's right behind you and Forest Hills Stadium is roaring to the west!"
 ]};
 const hillsFolk=[hillsGideon,hillsClothes,hillsWeapons,hillsPets,hillsFood,hillsAgent,hillsMilo,hillsTessa,hillsKenny];
@@ -56,7 +57,9 @@ const hillsBlocks=[
 ];
 function hillsSolid(x,y){
  x-=HX;y-=HY;
- if(x<48||x>HW-48||y<56||y>HH-44)return true;
+ if(x<24||x>HW-48||y<56||y>HH-44)return true;
+ // West edge: Austin Street overpass ramp to Astoria only.
+ if(x<48&&(y<542||y>624))return true;
  // North edge: Flushing overpass alcove only.
  if(y<108&&(x<1185||x>1325))return true;
  // South edge: Forest Park entrance ramp only.
@@ -66,7 +69,7 @@ function hillsSolid(x,y){
 const hillsStops=[
  ['Forest Park Exit',hillsSouth],['Station Square',hillsGideon],['Austin Style',hillsClothes],
  ['Tudor Strings',hillsWeapons],['Continental Paws',hillsPets],["Martha's Bakery",hillsFood],
- ['71st Ave Subway',hillsAgent],['FH Stadium',hillsStadium],['Flushing Gate',hillsFlushing],
+ ['71st Ave Subway',hillsAgent],['FH Stadium',hillsStadium],['Astoria Gate',hillsAstoria],['Flushing Gate',hillsFlushing],
  ['Forest Park Map',null]
 ];
 const hillsSites=[
@@ -78,6 +81,7 @@ const hillsSites=[
 function hillsTap(x,y){
  const lx=x-HX,ly=y-HY;
  if(lx>=766&&lx<=914&&ly>=1058&&ly<=1130)return hillsSouth;
+ if(lx>=20&&lx<=86&&ly>=536&&ly<=632)return hillsAstoria;
  if(lx>=1185&&lx<=1325&&ly>=56&&ly<=130)return hillsFlushing;
  if(lx>=140&&lx<=600&&ly>=130&&ly<=365)return hillsStadium;
  return hillsSites.find(([a,b,r,d])=>lx>=a&&lx<=r&&ly>=b&&ly<=d)?.[4]
@@ -85,6 +89,7 @@ function hillsTap(x,y){
 function hillsLocation(){
  const lx=P.x-HX,ly=P.y-HY;
  if(dist(P,hillsStadium)<125)return 'Forest Hills Stadium';
+ if(dist(P,hillsAstoria)<76)return 'Astoria Gate';
  if(dist(P,hillsFlushing)<82)return 'Flushing Gate';
  if(dist(P,hillsSouth)<82)return 'Forest Park Gate';
  if(dist(P,hillsAgent)<105)return '71st Ave Subway';
@@ -98,6 +103,7 @@ function hillsLocation(){
 function hillsGoal(){
  if(!told('gideon'))return ['Visit Gideon at Station Square',1];
  if(!won('headliner'))return ['Challenge The Headliner at FH Stadium',7];
+ if(!won('hellgate'))return ['Head west down Austin St to Astoria',8];
  return ['Explore Forest Hills',-1]
 }
 const hillsWins=()=>wild.filter(e=>e.index>=hillsStart&&won(e.id)).length;
@@ -125,11 +131,17 @@ function hillsShop(n){
 function hillsEvent(n){
  if(n===hillsSouth){hillsWarp(false);return}
  if(n===hillsStadium){visitStadium();return}
+ if(n===hillsAstoria){
+  if(astoriaOpen()){astoriaWarp(true);return}
+  talk('Astoria Gate',[
+   "Orange barricades block the west overpass down Austin Street toward Astoria.",
+   "Defeat The Headliner at Forest Hills Stadium (Boss 6) to open the road west to Astoria (Chapter 7)!"
+  ]);return
+ }
  if(n===hillsFlushing){
   talk('Flushing Gate',[
    "Orange-and-white Queens road barricades seal the overpass heading north toward Flushing.",
-   won('headliner')?"The sign reads: FLUSHING & FLUSHING MEADOWS — CHAPTER 7 COMING SOON! You've conquered Forest Hills Stadium!":
-    "The sign reads: ROAD TO FLUSHING CLOSED FOR NOW. Head over to Forest Hills Stadium on Burns Street first!"
+   "The sign reads: FLUSHING & FLUSHING MEADOWS — CHAPTER 8 COMING SOON! Head west on Austin Street for Astoria (Chapter 7)!"
   ]);return
  }
 }
@@ -157,7 +169,7 @@ function releaseHeadliner(){
   "With one deafening power chord, The Headliner's overload meters drop into the green and the floodlights settle into a warm golden glow.",
   "The ninth chime note rings cleanly across the horseshoe stands, echoing all the way from Austin Street to Station Square!",
   "A velvet-and-gold Headliner Collar drops right onto the center court line. Chumley trots out for a victory lap to thunderous applause.",
-  "Chapter 6 complete! Somewhere north beyond the Flushing Gate, the Unisphere awaits..."
+  "Chapter 6 complete! West down Austin Street, the crimson arch of Astoria's Hell Gate Bridge calls!"
  ],()=>showChapterEnd(6))
 }
 function stadiumView(){
@@ -180,7 +192,7 @@ function stadiumView(){
   team.forEach((id,i)=>{
    const px=16+i*gap;
    if(id==='pup')puppy(px+2,foot,1,sin(t*4)>.3?1:0);
-   else person(px,foot,id,1,0,false,false,id==='hero'?P.gear:id==='rosa'?P.rosa.gear:id==='nick'?P.nick.gear:P.anna.gear)
+   else person(px,foot,id,1,0,false,false,id==='hero'?P.gear:P[id].gear)
   });
   if(clear){
    const ny=foot-39+round(2*sin(t*4));
@@ -214,13 +226,14 @@ function headlinerAttack(b,f){
   b.note='The crowd erupts! Zero damage!';
   chime([76,80,83,88,92],.07);return
  }
- const softened=b.jammed===b.turn||b.barkTurn===b.turn;
+ const softened=b.jammed===b.turn||b.barkTurn===b.turn||b.galeTurn===b.turn;
  const base=foeDamage(b,f,true)*(softened?.48:.90),hits=[],dogIndex=P.hp?1:0;
  for(const [id,who,r,s,guard,held,hurt,dazeKey] of [
   ['hero','Brendan',P,b.stats,b.guarding,'heldOn','hurt','nextDaze'],
   ['rosa','Rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt','rosaDaze'],
   ['nick','Nicholas',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt','nickDaze'],
-  ['anna','Anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt','annaDaze']
+  ['anna','Anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt','annaDaze'],
+  ['dimitri','Dimitri',P.dimitri,b.dimitriStats,b.dimitriGuard,'dimitriHeld','dimitriHurt','dimitriDaze']
  ]){
   if(!isOut(id)||!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
@@ -296,7 +309,7 @@ function hillsMap(){
    if(!n)return;
    const u=clamp(X(n.x),left+7,left+mw-8),v=clamp(Y(n.y),top+7,top+mh-8);
    const hot=button(u-7,v-7,15,15,()=>visitHillsStop(i),'Walk to '+name);
-   const col=hot||i===selected?GOLD:n===hillsStadium?(won('headliner')?MINT:ROSE):n===hillsFlushing?ROSE:n===hillsAgent||n.storeName?MINT:MILK;
+   const col=hot||i===selected?GOLD:n===hillsStadium?(won('headliner')?MINT:ROSE):n===hillsAstoria?(astoriaOpen()?MINT:ROSE):n===hillsFlushing?ROSE:n===hillsAgent||n.storeName?MINT:MILK;
    cut(u-6,v-6,13,13,INK,2);cut(u-5,v-5,11,11,col,2);mid(i+1,u,v-3,NAVY,1,1)
   });
   if(inHills()){
@@ -304,8 +317,8 @@ function hillsMap(){
   }
  });
  const bx=stack?x+11:x+w-130,by=stack?top+mh+7:top;
- const entries=hillsStops.map(([name],i)=>[(i<9?i+1+'  ':'')+name,()=>visitHillsStop(i)]);
+ const entries=hillsStops.map(([name],i)=>[(i<10?i+1+'  ':'')+name,()=>visitHillsStop(i)]);
  simpleList(entries,bx,by,stack?w-22:119,row-2,2,stack?2:1);
- const hints=['Walk south back to Forest Park','Station Square   /   Meet Gideon','Austin Style   /   Ch.6 apparel','Tudor Strings   /   Top-tier weapons','Continental Paws   /   Chumley collars',"Martha's Country Bakery   /   Cakes & pastries",'71st Ave Subway   /   Fast travel',won('headliner')?'FH Stadium   /   Boss 6 cleared':'FH Stadium   /   Boss 6 (The Headliner)','Flushing Gate   /   Closed for Ch.7','Show Forest Park map'];
+ const hints=['Walk south back to Forest Park','Station Square   /   Meet Gideon','Austin Style   /   Ch.6 apparel','Tudor Strings   /   Top-tier weapons','Continental Paws   /   Chumley collars',"Martha's Country Bakery   /   Cakes & pastries",'71st Ave Subway   /   Fast travel',won('headliner')?'FH Stadium   /   Boss 6 cleared':'FH Stadium   /   Boss 6 (The Headliner)',astoriaOpen()?'Astoria Gate   /   Head west to Ch.7!':'Beat The Headliner to open Astoria','Flushing Gate   /   Closed for Ch.8','Show Forest Park map'];
  mid(hints[selected]||hillsGoal()[0],W/2,y+h-17,GOLD,1,1)
 }

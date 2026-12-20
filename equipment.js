@@ -78,7 +78,21 @@ const gearStock=[
  {id:'usopenstar',hills:true,slot:'weapon',name:'Grand Slam Star',price:255,power:27,stats:{guts:12},colors:['#185c42','#9ee638','#ffffb8'],notes:[64,71,76,83,88,95]},
  {id:'velvetlamp',hills:true,rosa:true,slot:'weapon',name:'Velvet Lantern',price:225,power:22,stats:{intelligence:12},colors:['#7d1f44','#ff577f','#fff5ad']},
  {id:'crystalpike',hills:true,nick:true,slot:'weapon',name:'Crystal Halberd',price:260,power:28,stats:{defense:10,intelligence:9},colors:['#1e4a8c','#6be3ff','#ffffff'],notes:[71,78,83,90,95]},
- {id:'stadiumaxe',hills:true,anna:true,slot:'weapon',name:'Stadium Custom',price:265,power:26,stats:{intelligence:10,guts:10},colors:['#381a59','#ff4a7e','#ffe878'],notes:[64,68,71,76,80,88]}
+ {id:'stadiumaxe',hills:true,anna:true,slot:'weapon',name:'Stadium Custom',price:265,power:26,stats:{intelligence:10,guts:10},colors:['#381a59','#ff4a7e','#ffe878'],notes:[64,68,71,76,80,88]},
+ // Dimitri's starting staff & Astoria stock (Steinway Style & Steinway Armory).
+ {id:'boomstaff',dimitri:true,slot:'weapon',name:'Boom-Mic Staff',price:0,power:16,stats:{speed:6},colors:['#26344d','#4e688c','#b8e8ff'],notes:[64,69,74,79]},
+ {id:'astoriaboots',astoria:true,slot:'foot',name:'Astoria Park Boots',price:162,stats:{defense:16,guts:11},immune:'poison',colors:['#1f4d44','#38a87e','#c2ffdb']},
+ {id:'steinwaykicks',astoria:true,slot:'foot',name:'Steinway Runners',price:174,stats:{speed:20,luck:12},immune:'cold',colors:['#1c3f8a','#3ca8e8','#fff6a8']},
+ {id:'aegeancoat',astoria:true,slot:'body',name:'Aegean Trench',price:184,stats:{defense:16,intelligence:12},immune:'paralysis',colors:['#184a85','#2e8be0','#d4f4ff']},
+ {id:'bridgejacket',astoria:true,slot:'body',name:'Hell Gate Jacket',price:192,stats:{offense:18,speed:12},colors:['#7a1c2b','#d93644','#ffdf78']},
+ {id:'laurelcap',astoria:true,slot:'head',name:'Laurel Wreath Cap',price:168,stats:{intelligence:17,guts:10},immune:'sleep',colors:['#245c44','#54bf76','#fff29e']},
+ {id:'directorhat',astoria:true,slot:'head',name:'MoMI Director Cap',price:178,stats:{offense:14,speed:14},immune:'daze',colors:['#1f2442','#4a588c','#ff85a8']},
+ {id:'steinwaystar',astoria:true,slot:'weapon',name:'Steinway Grand Star',price:335,power:34,stats:{guts:15,speed:10},colors:['#1f233b','#e6b43c','#ffffff'],notes:[64,71,76,83,88,95]},
+ {id:'aegeanlamp',astoria:true,rosa:true,slot:'weapon',name:'Aegean Sun Lamp',price:325,power:29,stats:{intelligence:16},colors:['#1a5496','#ff992e','#fff6b8']},
+ {id:'olympuspike',astoria:true,nick:true,slot:'weapon',name:'Olympus Frost Pike',price:345,power:35,stats:{defense:12,intelligence:12},colors:['#1b4587','#52e3ff','#ffffff'],notes:[71,78,83,90,95]},
+ {id:'astoriaaxe',astoria:true,anna:true,slot:'weapon',name:'Bohemian SG',price:350,power:33,stats:{intelligence:14,guts:12},colors:['#6b1d32','#e64258','#ffe878'],notes:[64,68,71,76,80,88]},
+ {id:'zephyrpole',astoria:true,dimitri:true,slot:'weapon',name:'Zephyr Bo Staff',price:280,power:28,stats:{speed:12,guts:8},colors:['#19594b','#38d6a3','#d6ffeb'],notes:[67,71,74,79,86]},
+ {id:'hellgatestaff',astoria:true,dimitri:true,slot:'weapon',name:'Hell Gate Halberd',price:360,power:35,stats:{offense:10,speed:14},colors:['#7d1c2b','#e63b4b','#ffe878'],notes:[64,69,74,79,86,91]}
 ];
 const gearById=Object.fromEntries(gearStock.map(item=>[item.id,item]));
 const ownsGear=item=>!!P.ownedGear?.includes(item.id);
@@ -121,22 +135,22 @@ function gearChange(item){
 // needs a separate confirmation and equips the item in the same save.
 let fitting=null;
 const outfitOwner=()=>rosterMember(activeWearer());
-const outfitStats=(gear=outfitOwner().gear)=>fitting?.anna?annaStats(gear):fitting?.nick?nickStats(gear):fitting?.rosa?rosaStats(gear):statsFor(level(),gear);
+const outfitStats=(gear=outfitOwner().gear)=>fitting?.dimitri?dimitriStats(gear):fitting?.anna?annaStats(gear):fitting?.nick?nickStats(gear):fitting?.rosa?rosaStats(gear):statsFor(level(),gear);
 const outfitItem=slot=>worn(slot,outfitOwner().gear);
-const outfitName=(item,slot)=>!item&&slot==='weapon'&&fitting?.anna?'Air guitar':!item&&slot==='weapon'&&fitting?.nick?'Bare hands':!item&&slot==='weapon'&&fitting?.rosa?'Bare flame':gearName(item,slot);
+const outfitName=(item,slot)=>!item&&slot==='weapon'&&fitting?.dimitri?'Bare hands':!item&&slot==='weapon'&&fitting?.anna?'Air guitar':!item&&slot==='weapon'&&fitting?.nick?'Bare hands':!item&&slot==='weapon'&&fitting?.rosa?'Bare flame':gearName(item,slot);
 function changeWearer(which){
  if(rosterHumans().length<2||!fitting||fitting.item)return;
  const id=which===undefined?nextRosterHuman(activeWearer()):which;
  if(!rosterHumans().includes(id))return;
- fitting.anna=id==='anna';fitting.nick=id==='nick';fitting.rosa=id===true;
+ fitting.dimitri=id==='dimitri';fitting.anna=id==='anna';fitting.nick=id==='nick';fitting.rosa=id===true;
  gearPage(fitting.page,fitting.slot,fitting.page==='overview'?fitting.slot:0);
  announce('Equipment for '+rosterName(activeWearer()))
 }
 function openGear(store=null,rosa=false){
  const slot=store?gearSlots.indexOf(store.slots[0]):0;
- fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),anna:!!(P.anna&&rosa==='anna'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
+ fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),anna:!!(P.anna&&rosa==='anna'),dimitri:!!(P.dimitri&&rosa==='dimitri'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
  openUI('gear');
- announce(store?.island||store?.rock||store?.forest||store?.hills?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
+ announce(store?.island||store?.rock||store?.forest||store?.hills||store?.astoria?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
   store?'Bay Gear. Foot equipment. Left and right change categories.':'Equipment. Choose Foot, Body, Head or Weapon.')
 }
 function gearTabs(page=fitting.page){
@@ -152,8 +166,8 @@ function gearPage(page,slot=fitting.slot,index=0,notice=''){
 }
 function gearList(){
  const {page,slot}=fitting;
- const tier=x=>x?.hills?'hills':x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
- const wOwner=item=>item.anna?'anna':item.nick?'nick':!!item.rosa;
+ const tier=x=>x?.astoria?'astoria':x?.hills?'hills':x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
+ const wOwner=item=>item.dimitri?'dimitri':item.anna?'anna':item.nick?'nick':!!item.rosa;
  return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||wOwner(item)===activeWearer())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
 }
 function inspectGear(item,index){
@@ -194,7 +208,7 @@ function gearBack(){
  const previous=fitting.returnTo;
  fitting=null;buttons=[];inputList=[];
  if(backMode==='menu'){mode='menu';selected=2;backMode='world'}
- else if(['stats','bag','medicine','rosa','nick','anna'].includes(backMode)){mode=backMode;selected=0;backMode=previous}
+ else if(['stats','bag','medicine','rosa','nick','anna','dimitri'].includes(backMode)){mode=backMode;selected=0;backMode=previous}
  else roam()
 }
 function gearHorizontal(delta){

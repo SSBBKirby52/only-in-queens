@@ -13,7 +13,7 @@ function restAnna(a=P.anna){
  if(a){a.hp=annaMax();a.sp=annaSP()}
 }
 function allCompanions(){
- return ['pup',...(P.rosa?['rosa']:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[])]
+ return ['pup',...(P.rosa?['rosa']:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[]),...(P.dimitri?['dimitri']:[])]
 }
 function syncParty(){
  const all=allCompanions();
@@ -33,19 +33,21 @@ const pupOut=()=>isOut('pup');
 const rosaActive=()=>!!P.rosa&&isOut('rosa');
 const nickActive=()=>!!P.nick&&isOut('nick');
 const annaActive=()=>!!P.anna&&isOut('anna');
+const dimitriActive=()=>!!P.dimitri&&isOut('dimitri');
 const pupUp=()=>pupOut()&&pup().hp>0;
 const nickUpActive=()=>nickActive()&&P.nick.hp>0;
 const annaUp=()=>annaActive()&&P.anna.hp>0;
+const dimitriUp=()=>dimitriActive()&&P.dimitri.hp>0;
 const benchXP=xp=>max(1,round(xp*.25));
 // Roster helpers for Equipment, Bag and Battle healing across all humans (including Anna).
-const rosterHumans=()=>[false,...(P.rosa?[true]:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[])];
-const battleHumans=()=>[false,...(rosaActive()?[true]:[]),...(nickActive()?['nick']:[]),...(annaActive()?['anna']:[])];
-const rosterMember=id=>id==='anna'?P.anna:id==='nick'?P.nick:id===true?P.rosa:P;
-const rosterName=id=>id==='anna'?'Anna':id==='nick'?'Nicholas':id===true?'Rosa':'Brendan';
-const rosterHP=id=>id==='anna'?annaMax():id==='nick'?nickMax():id===true?rosaMax():hpMax();
-const rosterSP=id=>id==='anna'?annaSP():id==='nick'?nickSP():id===true?rosaSP():spMax();
+const rosterHumans=()=>[false,...(P.rosa?[true]:[]),...(P.nick?['nick']:[]),...(P.anna?['anna']:[]),...(P.dimitri?['dimitri']:[])];
+const battleHumans=()=>[false,...(rosaActive()?[true]:[]),...(nickActive()?['nick']:[]),...(annaActive()?['anna']:[]),...(dimitriActive()?['dimitri']:[])];
+const rosterMember=id=>id==='dimitri'?P.dimitri:id==='anna'?P.anna:id==='nick'?P.nick:id===true?P.rosa:P;
+const rosterName=id=>id==='dimitri'?'Dimitri':id==='anna'?'Anna':id==='nick'?'Nicholas':id===true?'Rosa':'Brendan';
+const rosterHP=id=>id==='dimitri'?dimitriMax():id==='anna'?annaMax():id==='nick'?nickMax():id===true?rosaMax():hpMax();
+const rosterSP=id=>id==='dimitri'?dimitriSP():id==='anna'?annaSP():id==='nick'?nickSP():id===true?rosaSP():spMax();
 const nextRosterHuman=(id,d=1)=>{const s=rosterHumans();return s[mod(s.indexOf(id)+d,s.length)]};
-const activeWearer=()=>fitting?.anna?'anna':fitting?.nick?'nick':!!fitting?.rosa;
+const activeWearer=()=>fitting?.dimitri?'dimitri':fitting?.anna?'anna':fitting?.nick?'nick':!!fitting?.rosa;
 function cycleFoodTarget(){
  if(mode!=='bag'||rosterHumans().length<2)return;
  bagRosa=nextRosterHuman(rosterMember(bagRosa)?bagRosa:false);
@@ -149,14 +151,16 @@ function memberMeta(id){
  if(id==='pup')return {name:'Chumley',role:'Good Boy',lv:dogLevel(),hp:pup().hp,max:dogMax(),mp:'Pep',tint:GOLD};
  if(id==='rosa')return {name:'Rosa',role:'Fire / Glass',lv:rosaLevel(),hp:P.rosa.hp,max:rosaMax(),mp:'SP '+P.rosa.sp,tint:'#ff9e66'};
  if(id==='nick')return {name:'Nicholas',role:'Ice / Fork',lv:nickLevel(),hp:P.nick.hp,max:nickMax(),mp:'SP '+P.nick.sp,tint:ICE};
- return {name:'Anna',role:'Guitar / Sound',lv:annaLevel(),hp:P.anna.hp,max:annaMax(),mp:'SP '+P.anna.sp,tint:'#ff75a0'}
+ if(id==='anna')return {name:'Anna',role:'Guitar / Sound',lv:annaLevel(),hp:P.anna.hp,max:annaMax(),mp:'SP '+P.anna.sp,tint:'#ff75a0'};
+ return {name:'Dimitri',role:'Wind / Staff',lv:dimitriLevel(),hp:P.dimitri.hp,max:dimitriMax(),mp:'SP '+P.dimitri.sp,tint:'#52e0a8'}
 }
 function drawMemberIcon(id,x,y,size){
  if(id==='hero'){cut(x,y,size,size,'#5172a4',3);updatePortrait();stamp(portrait,x,y,1,size,size)}
  else if(id==='pup')pupPortrait(x,y,size,size);
  else if(id==='rosa')rosaPortrait(x,y,size);
  else if(id==='nick')nickPortrait(x,y,size);
- else annaPortrait(x,y,size)
+ else if(id==='anna')annaPortrait(x,y,size);
+ else dimitriPortrait(x,y,size)
 }
 function togglePartyMember(id){
  if(id==='hero'){sfx('bad');sub='Brendan always leads the party.';announce(sub);return}
@@ -219,7 +223,7 @@ function partyMenuView(){
 // Unified active-party battle HUD (supports 2, 3, or 4 active members in any mix).
 function partyTeamHud(b,x,y,w,tiny,short){
  const ids=activePartyIds();
- const active=b.phase==='choose'?(b.pickingAnna?'anna':b.pickingNick?'nick':b.pickingRosa?'rosa':b.pickingPup?'pup':'hero'):b.phase;
+ const active=b.phase==='choose'?(b.pickingDimitri?'dimitri':b.pickingAnna?'anna':b.pickingNick?'nick':b.pickingRosa?'rosa':b.pickingPup?'pup':'hero'):b.phase;
  const cards=ids.map(id=>{
   if(id==='hero')return ['hero','Brendan',P.hp,hpMax(),'SP '+P.sp,b.hurt,MILK,''];
   if(id==='pup')return ['pup','Chumley',pup().hp,dogMax(),'Pep '+b.pep,b.dogHurt,ICE,''];
@@ -231,8 +235,12 @@ function partyTeamHud(b,x,y,w,tiny,short){
    const st=b.nickSleep?'Sleep':b.nickDaze?'Daze':b.nickParalysis?'Shock':b.nickTicks?'Poison':'';
    return ['nick','Nicholas',P.nick.hp,nickMax(),'SP '+P.nick.sp,b.nickHurt,ICE,st]
   }
-  const st=b.annaSleep?'Sleep':b.annaDaze?'Daze':b.annaParalysis?'Shock':b.annaTicks?ailments[b.annaIll].name:'';
-  return ['anna','Anna',P.anna.hp,annaMax(),'SP '+P.anna.sp,b.annaHurt,'#ff75a0',st]
+  if(id==='anna'){
+   const st=b.annaSleep?'Sleep':b.annaDaze?'Daze':b.annaParalysis?'Shock':b.annaTicks?ailments[b.annaIll].name:'';
+   return ['anna','Anna',P.anna.hp,annaMax(),'SP '+P.anna.sp,b.annaHurt,'#ff75a0',st]
+  }
+  const st=b.dimitriSleep?'Sleep':b.dimitriDaze?'Daze':b.dimitriParalysis?'Shock':b.dimitriTicks?ailments[b.dimitriIll].name:'';
+  return ['dimitri','Dimitri',P.dimitri.hp,dimitriMax(),'SP '+P.dimitri.sp,b.dimitriHurt,'#52e0a8',st]
  });
  const n=cards.length,width=tiny?floor((w-(n-1)*2)/n):149,h=tiny?(short?23:49):(n>=4?16:21),gap=n>=4?17:22;
  cards.forEach(([id,name,hp,cap,mp,hit,col,state],i)=>{
@@ -268,6 +276,7 @@ function planAnna(b,hero,dog=null,rosa=null,nick=null){
 }
 function annaChoices(b){
  const moves=annaSkills();
+ if(hellGateDue(b))moves[2][1]='Goes first. Halves Hell Gate Surge!';
  if(headlinerDue(b))moves[2][1]='Goes first. Harmonizes Stadium Feedback!';
  if(carouselDue(b))moves[2][1]='Goes first. Shatters Merry-Go-Roundhouse!';
  return [...moves,b.plannedNick||b.plannedRosa||b.plannedDog||b.heroPlan?['Back','Change the previous move.']:['Run','Leave this battle.']]
@@ -283,6 +292,7 @@ function undoAnna(b){
 }
 function lockAnna(b,cmd,cost,target){
  const h=b.heroPlan;
+ if(canPlanDimitri(b)){planDimitri(b,h,b.plannedDog,b.plannedRosa,b.plannedNick,{cmd,cost,target});return}
  b.dogAction=b.plannedDog;b.rosaAction=b.plannedRosa;b.nickAction=b.plannedNick;b.annaAction={cmd,cost,target};
  b.heroPlan=b.plannedDog=b.plannedRosa=b.plannedNick=null;
  b.pickingAnna=false;b.preview=null;b.choiceError='';selected=0;sub='';buttons=[];inputList=[];
@@ -311,6 +321,7 @@ function annaMove(b,{cmd,cost,target}){
   if(rosaUp()){const g=min(38,rosaMax()-P.rosa.hp);P.rosa.hp+=g;if(g)healed.push('Rosa +'+g)}
   if(nickUpActive()){const g=min(38,nickMax()-P.nick.hp);P.nick.hp+=g;if(g)healed.push('Nicholas +'+g)}
   if(annaUp()){const g=min(38,annaMax()-a.hp);a.hp+=g;if(g)healed.push('Anna +'+g)}
+  if(dimitriUp()){const g=min(38,dimitriMax()-P.dimitri.hp);P.dimitri.hp+=g;if(g)healed.push('Dimitri +'+g)}
   b.line='Encore! Warm chords heal the whole party!';
   b.note=healed.length?healed.slice(0,3).join('  /  '):'Everyone is already topped off!';
   chime([64,68,71,76,80],.07)
@@ -322,7 +333,7 @@ function annaMove(b,{cmd,cost,target}){
   const boost=b.annaBoost?1.45:1;b.annaBoost=false;
   const dmg=strum?attackPower(s,b.guitar):round(s.intelligence*(big?1.95:all?.72:riff?.88:.66))+(b.guitar?.power||0)+(big?24:6);
   const damage=targets.map(f=>{
-   const mod=strum?1:['shroom','owl','carousel','gargoyle','vinyl','headliner'].includes(f.kind)?1.3:1;
+   const mod=strum?1:['shroom','owl','carousel','gargoyle','vinyl','headliner','reelghost','piano'].includes(f.kind)?1.3:1;
    return scaledHit((dmg+int(0,3)-(strum?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.annaDaze?.75:1)*boost*mod,all?areaScale(b):1)
   });
   b.annaDaze=false;
@@ -342,7 +353,7 @@ function annaImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.annaCmd+' hit for '+a.damage.join(', ')+'!';
-  if(a.riff&&(carouselDue(b)||headlinerDue(b))){b.riffTurn=b.turn;b.note=headlinerDue(b)?'Harmonized the arena feedback!':'The carousel calliope snaps out of tune!'}
+  if(a.riff&&(carouselDue(b)||headlinerDue(b)||hellGateDue(b))){b.riffTurn=b.turn;b.note=hellGateDue(b)?'Dampened the Hell Gate arch resonance!':headlinerDue(b)?'Harmonized the arena feedback!':'The carousel calliope snaps out of tune!'}
   else if(a.riff){
    if(b.target.hp&&chance(65)){inflict(b,b.target,'confusion',1);b.note=b.target.name+' is confused by the riff!'}
    else b.note='Sharp feedback rattled the park!'

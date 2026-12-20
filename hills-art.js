@@ -245,7 +245,7 @@ function buildHills(){
    if(x<740||x>940)hillsTreeProp(x,1112,floor(x/24)+3,x%144===42)
   }
   for(let y=126;y<HH-70;y+=54){
-   hillsTreeProp(38,y,floor(y/18),y%108===18);
+   if(y<520||y>650)hillsTreeProp(38,y,floor(y/18),y%108===18);
    hillsTreeProp(HW-38,y,floor(y/18)+5,y%108===72)
   }
   for(const [tx,ty,k,aut] of [[956,232,1,false],[1058,232,4,true],[1008,218,7,false],[940,860,2,true],[1148,860,6,false],[1388,860,8,true],[1592,860,3,false],[718,220,5,true],[718,320,9,false],[1362,250,10,true],[84,698,1,false],[732,960,4,true]]){
@@ -265,6 +265,22 @@ function drawHills(actors){
   // South exit sign back to Forest Park.
   cut(778,1094,124,18,INK,3);cut(780,1096,120,14,'#1a5c46',2);
   mid('v FOREST PARK',840,1100,GOLD,1,1);
+  // West Austin Street Overpass to Astoria (Chapter 7)!
+  if(!astoriaOpen()){
+   frame(44,548,14,72,INK,'#fff1c1');
+   for(let y=552;y<614;y+=14)box(46,y,10,6,'#dc5844');
+   cut(46,526,104,18,INK,3);cut(48,528,100,14,'#7a2638',2);
+   mid('< ASTORIA (CH.7)',98,532,GOLD,1,1);
+   if(mode==='world'&&dist(P,hillsAstoria)<88)balloon(62,522,'!',false)
+  }else{
+   for(const dy of [-34,34]){
+    roadCone(56,584+dy);
+    if(sin(t*4)>0)oval(56,572+dy,3,3,MINT)
+   }
+   cut(40,574,98,18,INK,3);cut(42,576,94,14,'#1a5c46',2);
+   mid('< ASTORIA',89,580,GOLD,1,1);
+   if(mode==='world'&&!P.enteredAstoria)balloon(62,566,'!')
+  }
   // North-East Flushing Gate closed roadblock (Chapter 7 teaser!).
   frame(1192,86,126,12,INK,'#fff1c1');
   for(let x=1195;x<1310;x+=16)poly('#dc5844',x,87,x+7,87,x+14,96,x+7,96);
@@ -273,7 +289,7 @@ function drawHills(actors){
    if(sin(t*4+dx)>0)oval(1255+dx,90,3,3,GOLD)
   }
   cut(1190,62,130,18,INK,3);cut(1192,64,126,14,'#7a2638',2);
-  mid('^ FLUSHING (CH. 7)',1255,68,GOLD,1,1);
+  mid('^ FLUSHING (CH. 8)',1255,68,GOLD,1,1);
   if(mode==='world'&&dist(P,hillsFlushing)<84)balloon(1255,60,'!',false);
   // Animated fountain splash in Forest Hills Gardens.
   const fx=1200,fy=956;

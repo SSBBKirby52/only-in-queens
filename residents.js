@@ -2,7 +2,7 @@
 // All street sprites, Journal pictures and dialogue portraits share a foot anchor.
 const residentHeights={chef:42,library:38,block:38,spring:41,dock:31,chapel:37,walgreens:38,baygear:37,starline:39,petco:39,officer:39,fern:39,watcher:38,osprey:42,
  dottie:38,skip:34,bea:32,carmine:34,inez:37,ziggy:41,pearl:38,june:38,manny:38,nell:42,vince:37,tino:38};
-const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)||forestFolk.includes(n)||hillsFolk.includes(n)?40:35);
+const residentHeight=n=>residentHeights[n.id]||(channelFolk.includes(n)||rockFolk.includes(n)||forestFolk.includes(n)||hillsFolk.includes(n)||astoriaFolk.includes(n)?40:35);
 const complexions=[
  ['#ffe8ad','#ffc087','#d17a5a','#f59273'],['#ffcb91','#ed9969','#ac5251','#df7061'],
  ['#e89a69','#bc6849','#813c42','#a44948'],['#c87a54','#934b3e','#67303e','#833e46']
@@ -43,13 +43,17 @@ const looks={
  hollis:[1,'brown','leaf'],gwen:[0,'copper','teal'],sora:[2,'ink','tomato'],miles:[3,'ink','plum'],
  hector:[1,'brown','lemon'],priya:[2,'ink','pink'],otto:[0,'silver','leaf'],salma:[2,'brown','tomato'],
  gideon:[0,'silver','dark'],chloe:[1,'blonde','teal'],julian:[2,'ink','plum'],nadia:[3,'brown','tomato'],
- salina:[1,'copper','pink'],arthur:[2,'silver','ocean'],milo:[0,'brown','dark'],tessa:[1,'silver','leaf'],kenny:[3,'ink','lemon']
+ salina:[1,'copper','pink'],arthur:[2,'silver','ocean'],milo:[0,'brown','dark'],tessa:[1,'silver','leaf'],kenny:[3,'ink','lemon'],
+ spiro:[1,'silver','leaf'],eleni:[1,'brown','ocean'],kostas:[2,'silver','lemon'],nikoleta:[0,'ink','teal'],
+ darius:[3,'ink','plum'],yasmine:[2,'brown','tomato'],vasilis:[1,'brown','ocean'],daphne:[0,'blonde','teal'],
+ nikos:[1,'silver','tomato'],elena:[1,'copper','pink']
 };
 function drawResident(n,x,y,blink=false){
  const id=n.id,t=time+n.x*.037,beat=round(sin(t*3)),k=INK,w=MILK;
  if(n===freezerBoy){person(x,y,'nick',0,0,blink,false,{...P.nick?.gear,weapon:null});return}
  if(id==='rosa'){person(x,y,'rosa',0,0,blink,false,P.rosa?.gear||{});return}
  if(id==='anna'){person(x,y,'anna',0,0,blink,false,P.anna?.gear||{weapon:'acoustic'});return}
+ if(id==='dimitri'){person(x,y,'dimitri',0,0,blink,false,P.dimitri?.gear||{weapon:'boomstaff'});return}
  if(id==='osprey'){
   at(x,y,()=>{if(mode==='talk'&&x===0)g.scale(.62,.62);enemySprite('osprey',0,0)});
   return
@@ -490,7 +494,34 @@ function drawResident(n,x,y,blink=false){
     box(-4,-14,9,2,GOLD);box(3,-12,4,4,GOLD);break;
    case 'kenny':
     cut(-10,-36,21,7,k,3);box(-9,-35,19,5,'#ff942e');box(-11,-30,23,2,k);
-    box(-6,-14,13,7,'#ff942e');box(-5,-12,11,2,MILK);box(-5,-9,11,2,MILK);break
+    box(-6,-14,13,7,'#ff942e');box(-5,-12,11,2,MILK);box(-5,-9,11,2,MILK);break;
+   case 'spiro':
+    cut(-10,-35,21,7,k,3);box(-9,-34,19,5,'#3c7a52');box(-4,-18,9,2,light);
+    frame(7,-14,6,8,k,'#f2ae38');box(8,-14,4,2,w);break;
+   case 'eleni':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    band(-9,-31,19,'#2980d9');box(-6,-14,13,9,w);box(-5,-12,11,2,'#2980d9');break;
+   case 'kostas':
+    cut(-10,-36,21,8,k,3);box(-9,-35,19,6,'#214b8a');box(-10,-29,21,2,k);
+    oval(0,-32,3,3,'#f5c236');dot(0,-32,k);box(-4,-14,9,2,GOLD);break;
+   case 'nikoleta':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    specs(k,'#96e8f2');flower(7,-32,GOLD);box(-5,-14,11,2,GOLD);break;
+   case 'darius':
+    fringe();band(-9,-31,19,GOLD);box(-4,-14,9,2,ICE);shine(8,-12,GOLD,2);break;
+   case 'yasmine':
+    for(let a of [-9,9])puff(a,-25,4,shade,hair);
+    band(-9,-31,19,'#ffe382');box(-5,-14,11,7,'#6e243d');pawPrint(0,-11,GOLD);break;
+   case 'vasilis':
+    fringe();specs(k,'#223c66');frame(8,-14,5,8,k,'#d99552');box(9,-15,3,2,w);break;
+   case 'daphne':
+    for(let a of [-9,9])puff(a,-24,4,shade,hair);
+    band(-9,-31,19,ICE);box(-4,-14,9,2,w);break;
+   case 'nikos':
+    cut(-10,-36,21,7,k,3);box(-9,-35,19,5,'#b82e38');box(-11,-30,23,2,k);
+    box(-4,-18,9,2,light);break;
+   case 'elena':
+    puff(7,-31,5,shade,hair);band(-9,-31,19,'#ff8eb8');box(-5,-14,11,2,GOLD);break
    }
   })
  })

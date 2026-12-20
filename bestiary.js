@@ -7,7 +7,8 @@ const guideChapters=[
  {name:'Ch.3',title:'Stop & Shop',kinds:['frank','waffle','cobra','milk','snow','broc','king']},
  {name:'Ch.4',title:'Rockaway',kinds:['pelican','shark','urchin','bucket','kraken']},
  {name:'Ch.5',title:'Forest Park',kinds:['coyote','owl','stag','shroom','stump','carousel']},
- {name:'Ch.6',title:'Forest Hills',kinds:['espresso','viper','vinyl','gargoyle','bistro','headliner']}
+ {name:'Ch.6',title:'Forest Hills',kinds:['espresso','viper','vinyl','gargoyle','bistro','headliner']},
+ {name:'Ch.7',title:'Astoria',kinds:['gyro','reelghost','piano','amphora','riveter','hellgate']}
 ];
 const guideEntries=guideChapters.flatMap(c=>c.kinds);
 const guideTotal=guideEntries.length;
@@ -59,7 +60,13 @@ const guideMeta={
  vinyl:['Austin Street','Weak to Reels/Sound','Spinning LP; may Sleep or Confuse.'],
  gargoyle:['Station Square','Weak to Spark/Sound','Stone skin blocks 40% physical hits.'],
  bistro:['Austin Street','Weak to Fire/Ice','Sticky frosting skips a turn! Use Thaw.'],
- headliner:['FH Stadium','Boss 6 / Note 9','Riff Break stops Stadium Feedback!']
+ headliner:['FH Stadium','Boss 6 / Note 9','Riff Break stops Stadium Feedback!'],
+ gyro:['Ditmars Blvd','Weak to Ice +30%','Ultra fast; snags snacks & may Daze.'],
+ reelghost:['Moving Image','Weak to Wind/Sound','Haunted 35mm reel; Sleep or SP drain.'],
+ piano:['Steinway St','Weak to Fire +40%','Thunderous chords may Paralyze.'],
+ amphora:['30th Avenue','Weak to Spark/Wind','Ceramic armor cuts physical 40%.'],
+ riveter:['Astoria Park','Weak to Spark/Ice','Heavy iron girder hits can Daze.'],
+ hellgate:['Hell Gate Bridge','Boss 7 / Note 10','Gale Counter cancels Hell Gate Surge!']
 };
 function logSightings(foes){
  P.seen??=[];
@@ -79,6 +86,7 @@ function guideProgress(){
 }
 let bestiaryTab=0,bestiaryOrigin='world';
 function defaultBestiaryTab(){
+ if(inAstoria())return 6;
  if(inHills())return 5;
  if(inForest())return 4;
  if(inRockaway())return 3;
@@ -97,7 +105,7 @@ function openBestiary(){
  bestiaryTab=defaultBestiaryTab();
  openUI('bestiary');
  const {beaten}=guideProgress();
- announce('Bestiary. '+beaten.size+' of '+guideTotal+' beaten. '+guideChapters[bestiaryTab].title+'. Use arrows to browse, 1 to 6 to switch chapters.')
+ announce('Bestiary. '+beaten.size+' of '+guideTotal+' beaten. '+guideChapters[bestiaryTab].title+'. Use arrows to browse, 1 to 7 to switch chapters.')
 }
 function closeBestiary(){
  buttons=[];inputList=[];

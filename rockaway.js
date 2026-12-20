@@ -218,7 +218,7 @@ function krakenAttack(b,f){
  }
  const barkSplit=b.barkTurn===b.turn;
  const base=foeDamage(b,f,true)*(barkSplit?.45:.86),hits=[],dogIndex=P.hp?1:0;
- for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt']]){
+ for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt'],['dimitri',P.dimitri,b.dimitriStats,b.dimitriGuard,'dimitriHeld','dimitriHurt']]){
   if(!isOut(id)||!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
   if(d===r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}

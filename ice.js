@@ -23,6 +23,7 @@ function planNick(b,hero,dog=null,rosa=null){
 }
 function nickChoices(b){
  const moves=iceSkills();
+ if(hellGateDue(b))moves[2][1]='Goes first. Halves Hell Gate Surge!';
  if(headlinerDue(b))moves[2][1]='Goes first. Halves Stadium Feedback!';
  if(carouselDue(b))moves[2][1]='Goes first. Halves Merry-Go-Roundhouse!';
  if(tideDue(b))moves[2][1]='Freezes Tidal Surge solid!';
@@ -40,6 +41,7 @@ function undoNick(b){
 function lockIce(b,cmd,cost,target){
  const h=b.heroPlan;
  if(canPlanAnna(b)){planAnna(b,h,b.plannedDog,b.plannedRosa,{cmd,cost,target});return}
+ if(canPlanDimitri(b)){planDimitri(b,h,b.plannedDog,b.plannedRosa,{cmd,cost,target},null);return}
  b.dogAction=b.plannedDog;b.rosaAction=b.plannedRosa;b.nickAction={cmd,cost,target};
  b.heroPlan=b.plannedDog=b.plannedRosa=null;
  b.pickingNick=false;b.preview=null;b.choiceError='';selected=0;sub='';buttons=[];inputList=[];
@@ -72,7 +74,7 @@ function iceMove(b,{cmd,cost,target}){
   if(big)b.avalancheUsed=true;
   const dmg=strike?attackPower(s,b.fork):round(s.intelligence*(big?1.91:all?.68:lock?.85:.63))+(b.fork?.power||0)+(big?18:5);
   const damage=targets.map(f=>{
-   const mod=strike?1:['frank','milk','urchin','pelican','shroom','coyote','espresso','bistro'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
+   const mod=strike?1:['frank','milk','urchin','pelican','shroom','coyote','espresso','bistro','gyro','riveter'].includes(f.kind)?1.3:f.kind==='snow'?.45:1;
    return scaledHit((dmg+int(0,3)-(strike?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.nickDaze?.75:1)*mod,all?areaScale(b):1)
   });
   b.nickDaze=false;b.ice={strike,all,big,lock,targets,damage,landed:false};
@@ -90,7 +92,7 @@ function iceImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.iceCmd+' hit for '+a.damage.join(', ')+'.';
-  if(a.lock&&(scanDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b))){b.jammed=b.turn;b.note=headlinerDue(b)?'Cooled the overheating amps!':carouselDue(b)?'Frosted the carousel gears!':tideDue(b)?'The wave crest is frozen solid!':'The scanner is frozen solid!'}
+  if(a.lock&&(scanDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b)||hellGateDue(b))){b.jammed=b.turn;b.note=hellGateDue(b)?'Frosted the Hell Gate steel coils!':headlinerDue(b)?'Cooled the overheating amps!':carouselDue(b)?'Frosted the carousel gears!':tideDue(b)?'The wave crest is frozen solid!':'The scanner is frozen solid!'}
   else if(a.lock){
    // The current order is already locked. Slow the next three queues.
    b.target.chill=3;b.target.chilledOn=b.turn;b.note='Foe speed halved for 3 rounds.'
@@ -149,7 +151,7 @@ function redScan(b,f){
   b.note='PLEASE DEFROST YOUR PURCHASE.';chime([86,83,76,71]);return
  }
  const base=foeDamage(b,f,true)*.82,hits=[],dogIndex=P.hp?1:0;
- for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt']]){
+ for(const [id,r,s,guard,held,hurt] of [['hero',P,b.stats,b.guarding,'heldOn','hurt'],['rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt'],['nick',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt'],['anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt'],['dimitri',P.dimitri,b.dimitriStats,b.dimitriGuard,'dimitriHeld','dimitriHurt']]){
   if(!isOut(id)||!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
   if(d===r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}

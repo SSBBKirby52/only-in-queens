@@ -222,7 +222,7 @@ function carouselView(){
   team.forEach((id,i)=>{
    const px=16+i*gap;
    if(id==='pup')puppy(px+2,foot,1,sin(t*4)>.3?1:0);
-   else person(px,foot,id,1,0,false,false,id==='hero'?P.gear:id==='rosa'?P.rosa.gear:id==='nick'?P.nick.gear:P.anna.gear)
+   else person(px,foot,id,1,0,false,false,id==='hero'?P.gear:P[id].gear)
   });
   if(clear){
    const ny=foot-39+round(2*sin(t*4));
@@ -256,15 +256,16 @@ function carouselAttack(b,f){
   b.note='The Grand Galloper stumbles! No damage!';
   chime([76,81,84,88],.07);return
  }
- const softened=b.jammed===b.turn||b.barkTurn===b.turn;
+ const softened=b.jammed===b.turn||b.barkTurn===b.turn||b.galeTurn===b.turn;
  const base=foeDamage(b,f,true)*(softened?.48:.88),hits=[],dogIndex=P.hp?1:0;
  for(const [who,r,s,guard,held,hurt,dazeKey] of [
   ['Brendan',P,b.stats,b.guarding,'heldOn','hurt','nextDaze'],
   ['Rosa',P.rosa,b.rosaStats,b.rosaGuard,'rosaHeld','rosaHurt','rosaDaze'],
   ['Nicholas',P.nick,b.nickStats,b.nickGuard,'nickHeld','nickHurt','nickDaze'],
-  ['Anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt','annaDaze']
+  ['Anna',P.anna,b.annaStats,b.annaGuard,'annaHeld','annaHurt','annaDaze'],
+  ['Dimitri',P.dimitri,b.dimitriStats,b.dimitriGuard,'dimitriHeld','dimitriHurt','dimitriDaze']
  ]){
-  if(who!=='Brendan'&&!isOut(who==='Rosa'?'rosa':who==='Nicholas'?'nick':'anna'))continue;
+  if(who!=='Brendan'&&!isOut(who==='Rosa'?'rosa':who==='Nicholas'?'nick':who==='Anna'?'anna':'dimitri'))continue;
   if(!r?.hp)continue;
   let d=min(r.hp,max(1,round(base*(1-s.defense/100)*(guard?.2:1))));
   if(d===r.hp&&!b[held]&&chance(hangOnRate(s))){b[held]=true;d--}

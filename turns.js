@@ -19,6 +19,9 @@ function tickBattle(){
  case 'poison':
   if(b.acting.hp){enemyMove(b,b.acting);return}
   break;
+ case 'dimitri':
+  if(b.gale&&!b.gale.landed){dimitriImpact(b);return}
+  b.gale=null;b.dimitriCmd='';break;
  case 'anna':
   if(b.sound&&!b.sound.landed){annaImpact(b);return}
   b.sound=null;b.annaCmd='';break;
@@ -42,6 +45,11 @@ function advanceOrder(b){
  if(bossChange(b))return;
  while(b.order.length){
   const actor=b.order.shift();
+  if(actor==='dimitri'){
+   const action=b.dimitriAction;b.dimitriAction=null;
+   if(!dimitriUp())continue;
+   dimitriMove(b,action);return
+  }
   if(actor==='anna'){
    const action=b.annaAction;b.annaAction=null;
    if(!annaUp())continue;
@@ -82,21 +90,23 @@ function advanceOrder(b){
   // The bonus move precedes round one. No extra poison or cold tick.
   const sneak=b.opening==='hero';
   b.opening='';b.phase='choose';b.line=sneak?'Sneak attack! Go again.':'Back on your feet! Choose an action.';
-  b.rosaGuard=false;b.nickGuard=false;b.annaGuard=false;b.thaw=false;
+  b.rosaGuard=false;b.nickGuard=false;b.annaGuard=false;b.dimitriGuard=false;b.thaw=false;
   if(!P.hp&&pupUp())planForChumley(b,null);
   else if(!P.hp&&canPlanRosa(b))planRosa(b,null);
   else if(!P.hp&&canPlanNick(b))planNick(b,null);
   else if(!P.hp&&canPlanAnna(b))planAnna(b,null);
+  else if(!P.hp&&canPlanDimitri(b))planDimitri(b,null);
   else announce(b.line);return
  }
  // Persistent player ailments tick once, however many opponents acted.
- const loss=P.hp&&healthLoss(false),fireLoss=rosaRound(b),iceLoss=iceRound(b),soundLoss=annaRound(b);
- const drain=loss||fireLoss||iceLoss||soundLoss;
+ const loss=P.hp&&healthLoss(false),fireLoss=rosaRound(b),iceLoss=iceRound(b),soundLoss=annaRound(b),windLoss=dimitriRound(b);
+ const drain=loss||fireLoss||iceLoss||soundLoss||windLoss;
  if(drain){
   b.phase='drain';b.line=drain;b.next=time+.76;if(loss)b.hurt=time;
   b.note=loss?(fireLoss||(!P.hp?'Poison knocked Brendan out!':'Bag > Medicine for a cure.')):rosaUp()?'Rosa will recover after battle.':'Rosa needs food.';
   if(iceLoss)b.note=drain===iceLoss?'Nicholas   /   Poison':iceLoss;
   if(soundLoss)b.note=drain===soundLoss?'Anna   /   Ailment':soundLoss;
+  if(windLoss)b.note=drain===windLoss?'Dimitri   /   Ailment':windLoss;
   announce(drain+' '+b.note);tone(47,0,.22,.15,'triangle',-10);return
  }
  nextRound(b)
@@ -106,7 +116,7 @@ function consumeEffect(f,k){
  if(--f.effects[k]===0)delete f.effects[k];
  return true
 }
-const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag','viper'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel','viper','gargoyle','headliner'];
+const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag','viper','gyro'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel','viper','gargoyle','headliner','gyro','riveter','hellgate'];
 const trainCharged=f=>f.kind==='train'&&f.second;
 function foeDamage(b,f,big){
  let d=big?f.pow*2+3:f.pow+int(-1,1);
@@ -125,7 +135,9 @@ function enemyMove(b,f){
  b.acting=f;b.phase='enemy';b.note='';b.lunge=false;b.actionAt=time;b.foeCrit=false;b.trick='';
  let attacked=false;
  const paralyzed=consumeEffect(f,'paralysis');
- if(f.kind==='headliner'&&special){
+ if(f.kind==='hellgate'&&special){
+  hellGateAttack(b,f)
+ }else if(f.kind==='headliner'&&special){
   headlinerAttack(b,f)
  }else if(f.kind==='carousel'&&special){
   carouselAttack(b,f)
@@ -156,6 +168,8 @@ function enemyMove(b,f){
   expressRush(b,f)
  }else if(f.kind==='raccoon'&&!f.snacked&&f.hp<=f.max/2&&!big){
   f.snacked=true;f.hp+=6;b.line='Found a slice in the bin!  +6 HP';sfx('item')
+ }else if(aim==='Dimitri'){
+  attacked=b.lunge=true;hitDimitri(b,f,big)
  }else if(aim==='Anna'){
   attacked=b.lunge=true;hitAnna(b,f,big)
  }else if(aim==='Nicholas'){

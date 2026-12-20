@@ -82,10 +82,10 @@ function battleStage(b,bot,midX,first){
  const aiming=sub==='aim'&&b.phase==='choose',alive=living(b);
  const top=group?59:54;
  const bottom=bot-(group&&activeConditions(b).length?16:0),zone=bottom-top;
- const king=b.kind==='king'||b.kind==='kraken'||b.kind==='carousel'||b.kind==='headliner',tug=b.kind==='tug';
+ const king=b.kind==='king'||b.kind==='kraken'||b.kind==='carousel'||b.kind==='headliner'||b.kind==='hellgate',tug=b.kind==='tug';
  const hullZoom=min((W-14)/94,(zone-3)/52,6.5);
  const groceryScale=max(1,min((zone-6)/42,(cw-1)/47,4));
- const z=king?max(1,min((zone-5)/49,W/64,6)):group&&(storeKinds.includes(b.kind)||rockKinds.includes(b.kind)||forestKinds.includes(b.kind)||hillsKinds.includes(b.kind))?floor(groceryScale*4)/4:tug?max(1,round(hullZoom)):clamp(floor((zone-4)/(train?45:39)),1,min(5,floor((trio?cw+2:group?cw+10:W-6)/(train?61:47))));
+ const z=king?max(1,min((zone-5)/49,W/64,6)):group&&(storeKinds.includes(b.kind)||rockKinds.includes(b.kind)||forestKinds.includes(b.kind)||hillsKinds.includes(b.kind)||astoriaKinds.includes(b.kind))?floor(groceryScale*4)/4:tug?max(1,round(hullZoom)):clamp(floor((zone-4)/(train?45:39)),1,min(5,floor((trio?cw+2:group?cw+10:W-6)/(train?61:47))));
  // Leave the tall crowns, ghost lights and the bobbing groceries below the
  // effect labels even when the available height just fits another zoom step.
  const height=train?43:b.kind==='gull'?40:b.kind==='radio'?39:37;
@@ -98,7 +98,7 @@ function battleStage(b,bot,midX,first){
  }
  const split=aiming&&selected===alive.length&&movieSkill(b.aim.cmd);
  const targetOn=f=>aiming?(split?alive.slice(0,b.aim.cmd==='Triple Feature'?3:2).includes(f):alive[selected]===f):
-  b.phase==='anna'?b.sound?.targets.includes(f):b.phase==='nick'?b.ice?.targets.includes(f):b.phase==='rosa'?b.fire?.targets.includes(f):b.phase==='pup'?['Big Bark','Intimidating Bark','Growl'].includes(b.pet)||b.focus===f:
+  b.phase==='dimitri'?b.gale?.targets.includes(f):b.phase==='anna'?b.sound?.targets.includes(f):b.phase==='nick'?b.ice?.targets.includes(f):b.phase==='rosa'?b.fire?.targets.includes(f):b.phase==='pup'?['Big Bark','Intimidating Bark','Growl'].includes(b.pet)||b.focus===f:
   b.phase==='hero'?(b.spark?b.spark.targets.includes(f):b.focus===f):b.acting===f;
  crop(0,42,W,bot-42,()=>{
   tacticBackground(b,top,bottom);
@@ -139,8 +139,10 @@ function battleStage(b,bot,midX,first){
    cut(x-35,58,70,15,'#88204a',3);mid('CRITICAL!',x,62,GOLD,1,1)
   }
   if(b.pet)dogMoveArt(b,center,bottom,by,z);
+  if(b.phase==='dimitri'&&b.dimitriCmd)dimitriArt(b,center,bottom,y,z);
   if(b.phase==='anna'&&b.annaCmd)annaArt(b,center,bottom,y,z);
   if(b.phase==='nick'&&b.iceCmd)iceArt(b,center,bottom,y,z);
+  if(b.phase==='enemy'&&b.trick==='surge')hellGateEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&b.trick==='feedback')headlinerEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&b.trick==='spin')carouselEffect(b,center(b.acting),y,bottom);
   if(b.phase==='enemy'&&b.trick==='tide')tideEffect(b,center(b.acting),y,bottom);
@@ -168,7 +170,7 @@ function battleStage(b,bot,midX,first){
    const side=b.feature?(b.feature.played%2?-1:1):group&&f.slot?-1:1;
    const fx=center(f)+side*min(max(0,floor((cw-measure(f.damage,2,2))/2)-2),(b.spark||b.feature?24:15)*z);
    for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,2]])mid(f.damage,fx+dx,fy+dy,INK,2,2);
-   mid(f.damage,fx,fy,b.phase==='poison'?ailments.poison.color:b.critical&&(b.phase==='hero'||b.phase==='rosa'||b.phase==='nick'||b.phase==='anna')?GOLD:MILK,2,2)
+   mid(f.damage,fx,fy,b.phase==='poison'?ailments.poison.color:b.critical&&(b.phase==='hero'||b.phase==='rosa'||b.phase==='nick'||b.phase==='anna'||b.phase==='dimitri')?GOLD:MILK,2,2)
   }
  });
  for(const f of b.foes){
@@ -186,7 +188,7 @@ function battleStage(b,bot,midX,first){
    const label=f.chill&&!warn?'Chill '+f.chill:calling(b,f)?'Backup!':willSolo(b,f)?'Solo!':null;
    const line=label||(measure(message)+12<=cw?message:(warn?'! > ':'> ')+aim),span=measure(line)+12;
    cut(x-floor(span/2),43,span,13,INK);
-   mid(line,x,46,label?GOLD:warn?ROSE:aim==='Chumley'?ICE:aim==='Anna'?'#ff88b0':aim==='Rosa'?'#ffad75':MILK)
+   mid(line,x,46,label?GOLD:warn?ROSE:aim==='Chumley'?ICE:aim==='Dimitri'?'#52e0a8':aim==='Anna'?'#ff88b0':aim==='Rosa'?'#ffad75':MILK)
   }
  }
  if(b.phase==='choose'&&(b.growl||b.grumpy)){

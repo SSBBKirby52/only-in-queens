@@ -11,8 +11,8 @@ const learnedMoves=(dog,lv=dog?dogLevel():level(),since=0)=>moveLevels
  .filter(m=>m.lv>since&&m.lv<=lv).map(m=>m[moveRole(dog)]);
 const movieSkill=cmd=>cmd==='Double Feature'||cmd==='Triple Feature';
 const boltSkill=cmd=>cmd==='Lab Spark'||cmd==='Lab Spark II'||cmd==='Static Storm';
-const physicalSkill=cmd=>['Attack','Bite','Pounce','Zoomies','Kick','Strike','Strum'].includes(cmd);
-const quickPup=cmd=>cmd==='Big Bark'&&(wakeDue(battle)||tideDue(battle)||carouselDue(battle)||headlinerDue(battle))||['Stay','Guard Dog','Good Boy','Run','Growl','Zoomies','Grumpy Old Man'].includes(cmd);
+const physicalSkill=cmd=>['Attack','Bite','Pounce','Zoomies','Kick','Strike','Strum','Staff Strike'].includes(cmd);
+const quickPup=cmd=>cmd==='Big Bark'&&(wakeDue(battle)||tideDue(battle)||carouselDue(battle)||headlinerDue(battle)||hellGateDue(battle))||['Stay','Guard Dog','Good Boy','Run','Growl','Zoomies','Grumpy Old Man'].includes(cmd);
 const dogPower=b=>b.grumpy?{...b.dogStats,attack:round(b.dogStats.attack*1.5)}:b.dogStats;
 function heroSkills(b=null){
  const weak=b&&living(b).some(sparkWeak);
@@ -36,8 +36,12 @@ function learnedInBattle(b){
  return [false,true].flatMap(dog=>learnedMoves(dog,dog?dogLevel():level(),dog?b.oldDogLv:b.oldLv)
   .map(([name])=>({dog,name,owner:dog?'Chumley':'Brendan'})))
 }
-const lowEnergy=b=>b.pickingAnna?'Low SP. Try Power Chord or Soundcheck.':b.pickingNick?'Low SP. Try Flurry or Snow Fort.':b.pickingRosa?'Low SP. Use Cinder or Fire Wall.':b.pickingPup?'Low Pep. Try Pounce, Guard Dog or Stay.':'Low SP. Attack or guard to recover.';
+const lowEnergy=b=>b.pickingDimitri?'Low SP. Try Zephyr Slash or Wind Stance.':b.pickingAnna?'Low SP. Try Power Chord or Soundcheck.':b.pickingNick?'Low SP. Try Flurry or Snow Fort.':b.pickingRosa?'Low SP. Use Cinder or Fire Wall.':b.pickingPup?'Low Pep. Try Pounce, Guard Dog or Stay.':'Low SP. Attack or guard to recover.';
 function moveUnavailable(b,cmd,cost){
+ if(b.pickingDimitri){
+  if(cmd==='East River Tempest'&&b.tempestUsed)return 'Already used East River Tempest this fight.';
+  return cost>P.dimitri.sp?lowEnergy(b):''
+ }
  if(b.pickingAnna){
   if(cmd==='Guitar Solo'&&b.soloUsed)return 'Already played Guitar Solo this fight.';
   return cost>P.anna.sp?lowEnergy(b):''
@@ -64,7 +68,7 @@ function moveUnavailable(b,cmd,cost){
  }
  return ''
 }
-const movePicking=b=>b.phase==='choose'&&(sub==='skill'||(b.pickingPup||b.pickingRosa||b.pickingNick||b.pickingAnna)&&sub!=='aim');
+const movePicking=b=>b.phase==='choose'&&(sub==='skill'||(b.pickingPup||b.pickingRosa||b.pickingNick||b.pickingAnna||b.pickingDimitri)&&sub!=='aim');
 const battleCols=n=>sub==='aim'?living(battle).length:sub==='items'&&n===9?3:n>=5?Math.ceil(n/2):2;
 function bindBattleInputs(opts){
  inputList=opts.map((_,i)=>()=>battleAction(i));cols=battleCols(opts.length)

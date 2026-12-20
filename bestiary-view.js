@@ -14,7 +14,7 @@ function bestiarySprite(kind,x,y,z,known){
   drawTug(x,y-2,min(1.1,z*.52),'haunt',titleMotion.matches?0:time);
   return
  }
- const boss=['train','osprey','king','kraken','carousel','headliner'].includes(kind);
+ const boss=['train','osprey','king','kraken','carousel','headliner','hellgate'].includes(kind);
  enemySprite(kind,x,y,boss?z*.72:z,false,0,false)
 }
 function bestiaryView(){

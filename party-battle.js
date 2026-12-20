@@ -35,6 +35,7 @@ function lockPupMove(b,cmd,cost,target){
  if(canPlanRosa(b)){planRosa(b,a,{cmd,cost,target});return}
  if(canPlanNick(b)){planNick(b,a,{cmd,cost,target});return}
  if(canPlanAnna(b)){planAnna(b,a,{cmd,cost,target});return}
+ if(canPlanDimitri(b)){planDimitri(b,a,{cmd,cost,target});return}
  b.dogAction={cmd,cost,target};
  b.heroPlan=null;b.pickingPup=false;b.choiceError='';
  selected=0;sub='';inputList=[];buttons=[];
@@ -50,6 +51,7 @@ function choosePupAction(b,cmd,cost,i){
 function queueParty(b){
  const order=b.opening==='hero'?[]:enemyOrder(b).map(foe=>({actor:foe,speed:effectiveSpeed(foe)}));
  // In a tie party members act first. Protection and recovery take priority.
+ if(b.dimitriAction)order.unshift({actor:'dimitri',speed:dimitriFirst(b.dimitriAction.cmd)?99:b.dimitriStats.speed});
  if(b.annaAction)order.unshift({actor:'anna',speed:annaFirst(b.annaAction.cmd)?99:b.annaStats.speed});
  if(b.nickAction)order.unshift({actor:'nick',speed:iceFirst(b.nickAction.cmd)?99:b.nickStats.speed});
  if(b.rosaAction)order.unshift({actor:'rosa',speed:quickFire(b.rosaAction.cmd)?99:b.rosaStats.speed});
@@ -81,8 +83,8 @@ function dogMove(b,action){
   }
   case 'Big Bark':{
    const scale=areaScale(b),damage=scaledHit(barkPower(s),scale),foes=living(b);let confused=0;
-   const answer=wakeDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b);
-   if(answer){b.barkTurn=b.turn;b.note=headlinerDue(b)?'Chumley out-barked the amps!':carouselDue(b)?'Chumley barks off the beat!':tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
+   const answer=wakeDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b)||hellGateDue(b);
+   if(answer){b.barkTurn=b.turn;b.note=hellGateDue(b)?'Chumley barked into the Hell Gate Surge!':headlinerDue(b)?'Chumley out-barked the amps!':carouselDue(b)?'Chumley barks off the beat!':tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
    if(scale<1)b.note=noWakeHint;
    for(const foe of foes){
     hitFoe(b,foe,damage);
@@ -118,7 +120,7 @@ function dogMove(b,action){
    b.note='He takes all hits at 40% damage.';chime([60,67,72]);break;
   case 'Stay':
    b.dogStay=true;b.line='Chumley takes a breather.';
-   b.note=rosaUp()||nickUpActive()||annaUp()?'Chumley stays out of reach.':P.hp?'Brendan draws the attacks.':'Braced for the next hit.';chime([67,64]);break
+   b.note=rosaUp()||nickUpActive()||annaUp()||dimitriUp()?'Chumley stays out of reach.':P.hp?'Brendan draws the attacks.':'Braced for the next hit.';chime([67,64]);break
  }
  if(!b.note)b.note='Pep '+b.pep+'/'+pepMax;
  b.next=time+.81;announce(b.line+' '+b.note)
