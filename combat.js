@@ -1,6 +1,12 @@
 'use strict';
 // Name, HP, Power, XP, cash, then encounter, attack, big move and victory text.
 const bestiary={
+ dumpling:['Dumpling Dragon',4650,178,820,265,"Steaming straight out of a Roosevelt Ave bamboo basket.","Steam puff!","Xiaolongbao blitz!","It tucks back neatly inside its steamer."],
+ boba:['Boba Slime',4900,182,860,280,"Extra sweet, 100% ice, and bouncing tapioca pearls.","Straw slap!","Sticky pearl splash!","It seals its cup lid and slides away."],
+ homerun:['Home Run Apple',5350,192,920,295,"Popped straight out of Citi Field in a giant top hat!","Slugger swing!","Grand slam smash!","It tips its top hat and sinks back down."],
+ neonsign:['Neon Sign Spirit',5100,188,900,290,"Crackling Main Street marquee buzzing at 10,000 volts.","Voltage flicker!","Neon overdrive!","Its neon tubes fade to a gentle pastel hum."],
+ fairdroid:["World's Fair Droid",5800,196,980,310,"Retro-futuristic 1964 chrome automaton from the Pavilion.","Chrome punch!","Tomorrowland beam!","It salutes and powers down in standby mode."],
+ unisphere:['The Unisphere',38000,235,5000,2500,"THE HEART OF QUEENS RESONATES! ALL ELEVEN NOTES CONVERGE!","Orbital slam!","Planetary Convergence!","The stainless-steel rings settle into a calm silver glow."],
  gyro:['Gyro Spinner',3100,148,560,195,"Sizzling off Ditmars Blvd at 3,000 RPM.","Pita bash!","Tzatziki cyclone!","It slows down and serves a fresh wrap."],
  reelghost:['Celluloid Specter',3350,154,600,210,"Escaped the 35mm archive at Moving Image.","Frame splice!","Director's cut!","It rewinds cleanly back into its film tin."],
  piano:['Steinway Phantom',3600,158,625,218,"Hand-built on Steinway Street with a haunted lid.","Ivory snap!","Fortissimo slam!","It closes its lid with a polite bow."],
@@ -61,11 +67,12 @@ const food=[['Pizza slice','Restore 24 HP',4,24,0],['Vanilla shake','Restore 10 
  ['Cheese Arepa','Restore 75 HP',8,75,0],['Fish Taco','Restore 36 SP',10,0,36],['Boardwalk Platter','Full HP and SP',16,Infinity,Infinity],
  ['Maple Pretzel','Restore 110 HP',10,110,0],['Hot Cider','Restore 50 SP',12,0,50],['Picnic Basket','Full HP and SP',20,Infinity,Infinity],
  ['Red Velvet Cake','Restore 160 HP',14,160,0],['Berry Napoleon','Restore 70 SP',16,0,70],['Bakery Box','Full HP and SP',26,Infinity,Infinity],
- ['Gyro Pita','Restore 220 HP',18,220,0],['Baklava Tray','Restore 100 SP',20,0,100],['Taverna Feast','Full HP and SP',34,Infinity,Infinity]];
-const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6,hasForestFood=()=>P.bag.length>9,hasHillsFood=()=>P.bag.length>12,hasAstoriaFood=()=>P.bag.length>15;
+ ['Gyro Pita','Restore 220 HP',18,220,0],['Baklava Tray','Restore 100 SP',20,0,100],['Taverna Feast','Full HP and SP',34,Infinity,Infinity],
+ ['Soup Dumplings','Restore 320 HP',22,320,0],['Brown Sugar Boba','Restore 150 SP',24,0,150],['Flushing Banquet','Full HP and SP',42,Infinity,Infinity]];
+const hasTakeout=()=>P.bag.length>3,hasRockFood=()=>P.bag.length>6,hasForestFood=()=>P.bag.length>9,hasHillsFood=()=>P.bag.length>12,hasAstoriaFood=()=>P.bag.length>15,hasFlushingFood=()=>P.bag.length>18;
 function foodError(i,forRosa=false){
  const r=rosterMember(forRosa);
- if(!P.bag[i])return i>14?"None left. Try Taverna Kyclades.":i>11?"None left. Try Martha's Bakery.":i>8?"None left. Try Trailside Cafe.":i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
+ if(!P.bag[i])return i>17?"None left. Try Nan Xiang Dumplings.":i>14?"None left. Try Taverna Kyclades.":i>11?"None left. Try Martha's Bakery.":i>8?"None left. Try Trailside Cafe.":i>5?"None left. Try Boardwalk Bites.":i>2?"None left. Try Adrienne's.":'None left. Try the deli.';
  const [,,,hp,sp]=food[i];
  return hp&&r.hp<rosterHP(forRosa)||sp&&r.sp<rosterSP(forRosa)?'':'Save that for later.'
 }
@@ -79,8 +86,9 @@ const partnerHP=hp=>round(hp*.75);
 const bonusFood={gull:0,crab:2};
 // A clam resists each basic attack. Pounce and Zoomies bypass its shell.
 const shellPenalty=(f,cmd)=>f.kind==='clam'&&['Attack','Bite','Kick','Strike'].includes(cmd)?4:0;
-const physicalHint=(f,cmd)=>f.kind==='amphora'?'Ceramic blocks 40%. Try Wind or Spark!':f.kind==='gargoyle'?'Stone blocks 40%. Try Spark or Sound!':f.kind==='stump'?'Thick bark blocks 40%. Try Fire!':f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
+const physicalHint=(f,cmd)=>f.kind==='fairdroid'?'Chrome blocks 40%. Try Spark or Fire!':f.kind==='amphora'?'Ceramic blocks 40%. Try Wind or Spark!':f.kind==='gargoyle'?'Stone blocks 40%. Try Spark or Sound!':f.kind==='stump'?'Thick bark blocks 40%. Try Fire!':f.kind==='urchin'?'Spines block 50%. Try Ice!':f.kind==='tug'?'Hull blocks 40%.':f.kind==='crab'&&f.second?'Shell blocks half.':f.kind==='terrapin'?'Shell cuts hits by 70%.':f.kind==='squirrel'?'30% dodge.':shellPenalty(f,cmd)?'Shell blocks 4 damage.':'';
 function physicalHit(b,f,damage){
+ if(f.kind==='fairdroid'){damage=scaledHit(damage,.6);b.note='Chrome plating blocks 40%! Try Spark or Fire.'}
  if(f.kind==='amphora'){damage=scaledHit(damage,.6);b.note='Ceramic armor blocks 40%! Try Wind or Spark.'}
  if(f.kind==='gargoyle'){damage=scaledHit(damage,.6);b.note='Stone skin blocks 40%! Try Spark or Sound.'}
  if(f.kind==='stump'){damage=scaledHit(damage,.6);b.note='Thick oak bark blocks 40%! Try Fire.'}
@@ -137,7 +145,7 @@ const threatens=(b,f)=>bigMove(b,f)&&!calling(b,f)&&(scanDue(b)||!f.effects.slee
 const danger=()=>living(battle).some(f=>threatens(battle,f));
 const featureWeak=f=>['bagel','ball','goose','frank','pelican','coyote','vinyl','reelghost'].includes(f.kind);
 const reelFlight=.36;
-const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken','owl','carousel','gargoyle','headliner','amphora','riveter','hellgate'].includes(f.kind);
+const sparkWeak=f=>['meter','cart','radio','hydrant','fare','buoy','bass','king','cobra','shark','kraken','owl','carousel','gargoyle','headliner','amphora','riveter','hellgate','homerun','fairdroid','unisphere'].includes(f.kind);
 const sparkCharge=.26;
 function enemyLeads(b,cmd){
  if(b.opening)return b.opening==='foe';
@@ -174,13 +182,13 @@ function targetHint(f,cmd){
  if(f.kind==='bass'&&battle.turn<=battle.soloThrough)return f.hp+' HP   Ends attack boost.';
  const hint=physicalSkill(cmd)&&physicalHint(f,cmd);
  if(hint)return f.hp+' HP   '+hint;
- if(['Zephyr Slash','Gale Counter','Cyclone Spin','East River Tempest'].includes(cmd)&&['reelghost','amphora','hellgate','owl','vinyl'].includes(f.kind))return f.hp+' HP   Weak to wind! +30% damage.';
- if(['Power Chord','Riff Break','Amp Blast','Guitar Solo'].includes(cmd)&&['shroom','owl','carousel','gargoyle','vinyl','headliner','reelghost','piano'].includes(f.kind))return f.hp+' HP   Weak to sound! +30% damage.';
+ if(['Zephyr Slash','Gale Counter','Cyclone Spin','East River Tempest'].includes(cmd)&&['reelghost','amphora','hellgate','owl','vinyl','neonsign','unisphere'].includes(f.kind))return f.hp+' HP   Weak to wind! +30% damage.';
+ if(['Power Chord','Riff Break','Amp Blast','Guitar Solo'].includes(cmd)&&['shroom','owl','carousel','gargoyle','vinyl','headliner','reelghost','piano','neonsign','unisphere'].includes(f.kind))return f.hp+' HP   Weak to sound! +30% damage.';
  if(['Flurry','Ice Lock','Avalanche'].includes(cmd)){
   if(f.kind==='snow')return f.hp+' HP   Resists ice!';
-  if(['milk','frank','urchin','pelican','shroom','coyote','espresso','bistro','gyro','riveter'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
+  if(['milk','frank','urchin','pelican','shroom','coyote','espresso','bistro','gyro','riveter','dumpling','homerun'].includes(f.kind))return f.hp+' HP   Weak to ice! +30% damage.'
  }
- if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket','stag','stump','viper','bistro','piano'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
+ if(['Cinder','Fireball','Sunburst'].includes(cmd)&&['broc','snow','bucket','stag','stump','viper','bistro','piano','boba','fairdroid'].includes(f.kind))return f.hp+' HP   Weak to fire! +40% damage.';
  const weak=boltSkill(cmd)?sparkWeak(f):movieSkill(cmd)?featureWeak(f):false;
  return f.hp+'/'+f.max+' HP    '+(weak?'Weak to this move!':
   f.effects.sleep?'Asleep. A hit will wake it.':threatens(battle,f)?'Big move coming!':'Speed '+effectiveSpeed(f))
@@ -230,9 +238,9 @@ function battleChoices(){
   ...snacks.map((it,i)=>[it.name+' x'+pup().food[i],it.detail+' for Chumley. Goes first.']),
   ['Back','Return to actions.']];
  if(sub==='skill')return [...heroSkills(battle),['Back','Return to actions.']];
- const battleFoodIndices=()=>hasAstoriaFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].filter(i=>i>=15||(P.bag[i]||0)>0).slice(-6):hasHillsFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].filter(i=>i>=12||(P.bag[i]||0)>0).slice(-6):hasForestFood()?[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i>=9||(P.bag[i]||0)>0).slice(-6):hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
+ const battleFoodIndices=()=>hasFlushingFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].filter(i=>i>=18||(P.bag[i]||0)>0).slice(-6):hasAstoriaFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].filter(i=>i>=15||(P.bag[i]||0)>0).slice(-6):hasHillsFood()?[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].filter(i=>i>=12||(P.bag[i]||0)>0).slice(-6):hasForestFood()?[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i>=9||(P.bag[i]||0)>0).slice(-6):hasRockFood()?[0,1,2,3,4,5,6,7,8].filter(i=>i>=6||(P.bag[i]||0)>0).slice(-6):hasTakeout()?[0,1,2,3,4,5]:[0,1,2];
  if(sub==='items')return [
-  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter','Pretzel','Cider','Picnic','Velvet','Napoleon','Box','Gyro','Baklava','Feast'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
+  ...battleFoodIndices().map(i=>[['Pizza','Shake','Pasta','Yukons','Cacio','Bucatini','Arepa','Taco','Platter','Pretzel','Cider','Picnic','Velvet','Napoleon','Box','Gyro','Baklava','Feast','Dumpl.','Boba','Banq.'][i]+' x'+(P.bag[i]||0),food[i][0]+'   '+food[i][1],i]),
   ['Medicine','Use a cure from Walgreens.'],['Effects','Check what each condition does.'],['Back','Return to actions.']];
  if(sub==='cures')return [...remedies.map(({name,kind},i)=>[name+' x'+medCount(i),
   'Cures '+kind+'. '+(sick(kind)?'You have it now.':'')]),['Back','Return to your bag.']];
@@ -513,6 +521,7 @@ function victory(){
  if(b.kind==='carousel'){P.ending=5;if(!pup().owned.includes('bandleader'))pup().owned.push('bandleader')}
  if(b.kind==='headliner'){P.ending=6;if(!pup().owned.includes('headlinercollar'))pup().owned.push('headlinercollar')}
  if(b.kind==='hellgate'){P.ending=7;if(!pup().owned.includes('hellgatecollar'))pup().owned.push('hellgatecollar')}
+ if(b.kind==='unisphere'){P.ending=8;P.gameComplete=true;if(!pup().owned.includes('unispherecollar'))pup().owned.push('unispherecollar')}
  if(bonusFood[b.kind]!==undefined)P.bag[bonusFood[b.kind]]++;
  save();if(b.instant){chime([67,72,76,84],.055);tone(91,.22,.16,.14,'triangle')}else sfx('win');
  const hero='Brendan gained '+b.xp+' XP.'+(b.levelUp?' Level '+level()+'! '+statGains(oldLv).join('. ')+'.':'');
@@ -534,6 +543,7 @@ function finishBattle(){
  if(b.bandshell){welcomeAnna();return}
  if(b.momi){welcomeDimitri();return}
  if(k===chapter.boss){finale();return}
+ if(k==='unisphere'){releaseUnisphere();return}
  if(k==='hellgate'){releaseHellGate();return}
  if(k==='headliner'){releaseHeadliner();return}
  if(k==='carousel'){releaseCarousel();return}
@@ -599,6 +609,7 @@ function battleTip(b,fn){
   if(b.pickingPup&&!sub)return fn[selected]?.[1]||'Choose a move.';
   if(sub)return fn[selected]?.[1]||'';
   if(b.opening==='hero')return fn[selected]?.[1]||'Pick your opening move.';
+  if(unisphereDue(b))return unisphereTurnNotice(b);
   if(hellGateDue(b))return hellGateTurnNotice(b);
   if(headlinerDue(b))return headlinerTurnNotice(b);
   if(carouselDue(b))return carouselTurnNotice(b);
@@ -635,6 +646,7 @@ function battleView(){
  const b=battle,tiny=W<434,short=tiny&&H<280,extra=tiny&&H>=300?26:0;
  const h=short?112:tiny?136+extra:105,bot=H-h-9,midX=round(W/2);
  if(b.kind==='tug')ghostBay(W,H,titleMotion.matches?0:time,b.foes[0].second?'storm':'night',.17,bot);
+ else if(flushingSpecies.includes(b.kind))unisphereBackdrop(W,H,b.kind==='unisphere');
  else if(astoriaSpecies.includes(b.kind))hellGateBackdrop(W,H,b.kind==='hellgate');
  else if(hillsSpecies.includes(b.kind))stadiumBackdrop(W,H,b.kind==='headliner');
  else if(forestSpecies.includes(b.kind))forestBackdrop(W,H,b.kind==='carousel');

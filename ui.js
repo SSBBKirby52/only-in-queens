@@ -134,6 +134,7 @@ function closeUI(){
  if(mode==='intro'){endIntro();return}
  if(mode==='ride'){finishRide();return}
  if(mode==='fare'){leaveStation();return}
+ if(mode==='credits'){finishCredits();return}
  if(mode==='home'){leaveHome();return}
  sfx('tap');if(mode==='world'){openUI('menu');return}
  if(atTitle()){showTitle();return}
@@ -171,6 +172,7 @@ function overlay(){
  else if(mode==='bestiary')bestiaryView();
  else if(mode==='harbor')harborView();
  else if(mode==='jetty')jettyView();
+ else if(mode==='unisphere')unisphereView();
  else if(mode==='hellgate')hellGateView();
  else if(mode==='momi')momiView();
  else if(mode==='dimitri')dimitriView();
@@ -193,11 +195,12 @@ function overlay(){
  const soundX=x+w-46;
  if(button(soundX-13,y+3,26,24,soundToggle,'Sound (V)'))cut(soundX-10,y+6,20,17,EDGE);
  icon(P.mute?'muted':'sound',soundX,y+14);
- status(x+13,y+35);label('$'+P.money,x+176,y+43,GOLD,1,1);label(P.xp+' XP',x+176,y+58,MINT);label(won('hellgate')?'10th note found':won('headliner')?'9th note found':won('carousel')?'8th note found':won('kraken')?'7th note found':won('king')?'6th note found':P.shopKey?'Store key':won('tug')?'5th note found':won('osprey')?'4th note found':notes()+'/3 notes',x+176,y+71,ICE);
+ status(x+13,y+35);label('$'+P.money,x+176,y+43,GOLD,1,1);label(P.xp+' XP',x+176,y+58,MINT);label(won('unisphere')?'Queens saved!':won('hellgate')?'10th note found':won('headliner')?'9th note found':won('carousel')?'8th note found':won('kraken')?'7th note found':won('king')?'6th note found':P.shopKey?'Store key':won('tug')?'5th note found':won('osprey')?'4th note found':notes()+'/3 notes',x+176,y+71,ICE);
  button(x+13,y+35,149,49,()=>openUI('stats'),'Stats (C)');
  mid(objective()[0],W/2,y+94,MILK,1,1);
  const goGoal=()=>{
-  if(inAstoria()){if(won('hellgate'))showChapterEnd(7);else visitAstoriaStop(astoriaGoal()[1]);return}
+  if(inFlushing()){if(won('unisphere'))startCredits();else visitFlushingStop(flushingGoal()[1]);return}
+  if(inAstoria()){if(won('hellgate')&&won('unisphere'))showChapterEnd(7);else visitAstoriaStop(astoriaGoal()[1]);return}
   if(inHills()){if(won('headliner')&&won('hellgate'))showChapterEnd(6);else visitHillsStop(hillsGoal()[1]);return}
   if(inForest()){if(won('carousel')&&won('headliner'))showChapterEnd(5);else visitForestStop(forestGoal()[1]);return}
   if(inRockaway()){if(won('kraken'))showChapterEnd(4);else visitRockStop(rockGoal()[1]);return}
@@ -205,6 +208,7 @@ function overlay(){
   if(objective()[1]==='market')return visitStop(marketDoor);
   if(inChannel()){const i=channelGoal()[1];if(i<0){if(won('tug'))showChapterEnd(2);else openUI('map')}else visitChannel(i)}
   else if(inRefuge())visitTrail(refugeGoal()[1]);
+  else if(won('hellgate')&&!won('unisphere'))goToMap(5);
   else if(won('headliner')&&!won('hellgate'))goToMap(5);
   else if(won('carousel')&&!won('headliner'))goToMap(5);
   else if(won('kraken')&&!won('carousel'))visitStop(forestGateTrigger);
@@ -212,7 +216,7 @@ function overlay(){
   else if(P.done)finale();
   else goToMap(objective()[1])
  };
- const goalLbl=inAstoria()?(won('hellgate')?'Replay scene':'Go to goal'):inHills()?(won('headliner')&&won('hellgate')?'Replay scene':'Go to goal'):inForest()?(won('carousel')&&won('headliner')?'Replay scene':'Go to goal'):inRockaway()?(won('kraken')?'Replay scene':'Go to goal'):inMarket()?(won('king')?'Replay scene':'Go to goal'):objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?(won('tug')?'Replay scene':'Island map'):'Go to goal'):inRefuge()?'Go to goal':(won('king')&&!won('hellgate'))?'Go to goal':P.done?'Replay scene':'Go to goal';
+ const goalLbl=inFlushing()?(won('unisphere')?'Watch credits':'Go to goal'):inAstoria()?(won('hellgate')&&won('unisphere')?'Replay scene':'Go to goal'):inHills()?(won('headliner')&&won('hellgate')?'Replay scene':'Go to goal'):inForest()?(won('carousel')&&won('headliner')?'Replay scene':'Go to goal'):inRockaway()?(won('kraken')?'Replay scene':'Go to goal'):inMarket()?(won('king')?'Replay scene':'Go to goal'):objective()[1]==='market'?'Go to goal':inChannel()?(channelGoal()[1]<0?(won('tug')?'Replay scene':'Island map'):'Go to goal'):inRefuge()?'Go to goal':(won('king')&&!won('unisphere'))?'Go to goal':P.done?'Replay scene':'Go to goal';
  const mainEntries=[
   ['Map',()=>openUI('map')],['Bag',()=>openUI('bag')],['Equipment',()=>openGear()],
   ['Journal',()=>openUI('journal')],['Stats',()=>openUI('stats')],['How to play',()=>openUI('help')],
@@ -267,15 +271,15 @@ function overlay(){
 }
 let journalTab=1;
 function setJournalTab(n){
- journalTab=clamp(n,1,7);selected=0;inputList=[];buttons=[];sfx('tap');
+ journalTab=clamp(n,1,8);selected=0;inputList=[];buttons=[];sfx('tap');
  const ch=chapters[journalTab-1];
  announce('Chapter '+ch.number+'. '+ch.title+'. '+(chapterUnlocked(journalTab)?chapterPercent(journalTab)+' percent complete.':'Locked.'))
 }
 function journalView(){
  const n=journalTab,ch=chapters[n-1],open=chapterUnlocked(n),pct=open?chapterPercent(n):0;
- const {x,y,w,h}=modal(open?'Journal   /   '+pct+'% complete':'Journal   /   Locked',338,244);
- const tight=h<234,ty=y+30,th=tight?16:19,tw=floor((w-24+3)/7);
- for(let i=1;i<=7;i++){
+ const {x,y,w,h}=modal(open?'Journal   /   '+pct+'% complete':'Journal   /   Locked',346,244);
+ const tight=h<234,ty=y+30,th=tight?16:19,tw=floor((w-24+3)/8);
+ for(let i=1;i<=8;i++){
   const bx=x+12+(i-1)*tw,on=n===i,avail=chapterUnlocked(i),done=chapterCleared(i);
   const hot=button(bx,ty,tw-3,th,()=>setJournalTab(i),'Chapter '+i);
   cut(bx,ty,tw-3,th,on?'#255f78':hot?EDGE:avail?'#313e63':'#252c4a',2);
@@ -293,8 +297,8 @@ function journalView(){
  if(!open){
   const cy=round((top+by)/2);
   mid('Chapter '+ch.number+'   /   '+ch.title,W/2,cy-18,GOLD,1,1);
-  mid(n===2?'Defeat The Phantom A in Chapter 1':n===3?'Defeat S.S. Overdraft in Chapter 2':n===4?'Defeat The Clopen King in Chapter 3':n===5?'Defeat King Tide in Chapter 4':n===6?'Defeat The Grand Galloper in Chapter 5':'Defeat The Headliner in Chapter 6',W/2,cy-2,MILK);
-  mid(n===2?'to cross Addabbo Bridge.':n===3?'to unlock Stop & Shop.':n===4?'to open the Rockaway Bridge.':n===5?'to open Forest Park north.':n===6?'to open the Forest Hills Gate.':'to open Astoria west of Austin St.',W/2,cy+11,FADE);
+  mid(n===2?'Defeat The Phantom A in Chapter 1':n===3?'Defeat S.S. Overdraft in Chapter 2':n===4?'Defeat The Clopen King in Chapter 3':n===5?'Defeat King Tide in Chapter 4':n===6?'Defeat The Grand Galloper in Chapter 5':n===7?'Defeat The Headliner in Chapter 6':'Defeat Hell Gate Colossus in Chapter 7',W/2,cy-2,MILK);
+  mid(n===2?'to cross Addabbo Bridge.':n===3?'to unlock Stop & Shop.':n===4?'to open the Rockaway Bridge.':n===5?'to open Forest Park north.':n===6?'to open the Forest Hills Gate.':n===7?'to open Astoria west of Austin St.':'to open Flushing & The Unisphere.',W/2,cy+11,FADE);
   simpleList([['Map',()=>openUI('map')],['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,3);
   return
  }
@@ -384,7 +388,7 @@ function journalView(){
   mid(goalText,W/2,by-13,won('headliner')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
   const act=inHills()?['Neighbors',()=>openUI('neighbors')]:won('headliner')?['Replay',()=>showChapterEnd(6)]:['Go to goal',()=>{if(inForest())toNPC(forestNorth);else openUI('map')}];
   simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
- }else{
+ }else if(n===7){
   label('Chapter 7 / Astoria & Hell Gate',l,top,ICE,1,1);
   checkRow(0,'Moving Image / Dimitri',!!P.dimitri,P.dimitri?'Joined':'35th Ave');
   checkRow(1,'Ditmars N/W Subway',told('kostas')||!!P.enteredAstoria,told('kostas')||!!P.enteredAstoria?'Open':'Ditmars');
@@ -394,10 +398,24 @@ function journalView(){
   label('Astoria patrols',l+1,div+6);label(astoriaWins()+' / '+astoriaPatrols.length,r,div+6,GOLD,1,1,'right');
   const pals=astoriaFolk.filter(f=>f!==astoriaDimitri);
   label('Neighbors met',l+1,div+6+step);label(pals.filter(f=>told(f.id)).length+' / '+pals.length,r,div+6+step,GOLD,1,1,'right');
-  label('Flushing Gate (FH)',l+1,div+6+2*step,MILK);label('Chapter 8',r,div+6+2*step,GOLD,1,1,'right');
-  const goalText=won('hellgate')?'Chapter 7 complete!   Hell Gate Collar':inAstoria()?astoriaGoal()[0]:'Head west from Austin St or ride Subway';
+  label('Flushing Gate (FH)',l+1,div+6+2*step,MILK);label(won('hellgate')?'Open!':'Locked',r,div+6+2*step,won('hellgate')?MINT:GOLD,1,1,'right');
+  const goalText=won('hellgate')?'Chapter 7 complete!   Flushing Open!':inAstoria()?astoriaGoal()[0]:'Head west from Austin St or ride Subway';
   mid(goalText,W/2,by-13,won('hellgate')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
   const act=inAstoria()?['Neighbors',()=>openUI('neighbors')]:won('hellgate')?['Replay',()=>showChapterEnd(7)]:['Go to goal',()=>{if(inHills())toNPC(hillsAstoria);else openUI('map')}];
+  simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
+ }else{
+  label('Chapter 8 / Flushing & The Unisphere',l,top,ICE,1,1);
+  checkRow(0,'Main St 7 Train',told('mei')||!!P.enteredFlushing,told('mei')||!!P.enteredFlushing?'Open':'Main St');
+  checkRow(1,'Citi Field & Pavilion',told('danny')||told('clara'),told('danny')||told('clara')?'Visited':'Meadows');
+  checkRow(2,'The Unisphere',won('unisphere'),won('unisphere')?'THE END':'Final Boss');
+  const div=top+16+3*step;
+  box(l,div,w-26,1,EDGE);
+  label('Flushing patrols',l+1,div+6);label(flushingWins()+' / '+flushingPatrols.length,r,div+6,GOLD,1,1,'right');
+  label('Neighbors met',l+1,div+6+step);label(flushingFolk.filter(f=>told(f.id)).length+' / '+flushingFolk.length,r,div+6+step,GOLD,1,1,'right');
+  label('Queens status',l+1,div+6+2*step,MILK);label(won('unisphere')?'Back to normal!':'Final Battle',r,div+6+2*step,won('unisphere')?MINT:GOLD,1,1,'right');
+  const goalText=won('unisphere')?'Queens is saved! Watch credits anytime.':inFlushing()?flushingGoal()[0]:'Cross Flushing Gate (FH) or ride 7 Train';
+  mid(goalText,W/2,by-13,won('unisphere')?MINT:GOLD,1,measure(goalText,1,1)<=w-20?1:0);
+  const act=won('unisphere')?['Credits',startCredits]:inFlushing()?['Neighbors',()=>openUI('neighbors')]:['Go to goal',()=>{if(inHills())toNPC(hillsFlushing);else openUI('map')}];
   simpleList([['Map',()=>openUI('map')],act,['Bestiary',openBestiary],['Close',closeUI]],x+12,by,w-24,22,3,4)
  }
 }
@@ -467,6 +485,7 @@ function visitStop(n){
 }
 const crossingHint=()=>bridgeOpen()?'Cross Addabbo Bridge to the refuge.':'Beat the Phantom A to open Addabbo Bridge.';
 function mapView(){
+ if(flushingMapOpen){flushingMap();return}
  if(astoriaMapOpen){astoriaMap();return}
  if(hillsMapOpen){hillsMap();return}
  if(forestMapOpen){forestMap();return}
@@ -556,7 +575,8 @@ function continueEnd(){
  else if(finished===4&&!won('carousel'))notify('Chapter 5   /   Forest Park north of Howard Beach!');
  else if(finished===5&&!won('headliner'))notify('Chapter 6   /   Forest Hills & Austin St open!');
  else if(finished===6&&!won('hellgate'))notify('Chapter 7   /   Astoria open west of Austin St!');
- else if(finished===7)notify('Chapter 7 complete!   All 10 notes found!')
+ else if(finished===7&&!won('unisphere'))notify('Final Chapter   /   Flushing Gate & 7 Train open!');
+ else if(finished===8)startCredits()
 }
 function endView(){
  const ch=chapters[endChapter-1]||chapters[0],t=titleMotion.matches?0:time;
@@ -676,8 +696,8 @@ function endView(){
  mid(ch.teaser,x,h-65,INK);mid(ch.teaser,x,h-66,MILK);
  const notice=ch.unlock,bold=measure(notice,1,1)<W-28?1:0;
  const half=round(measure(notice,1,bold)/2)+8;
- cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,ch.number===7?MINT:GOLD,1,bold);
- const btn=ch.number===1&&!won('tug')?'Begin Chapter 2':ch.number===2&&!won('king')?'Begin Chapter 3':ch.number===3&&!won('kraken')?'Begin Chapter 4':ch.number===4&&!won('carousel')?'Begin Chapter 5':ch.number===5&&!won('headliner')?'Begin Chapter 6':ch.number===6&&!won('hellgate')?'Begin Chapter 7':'Keep exploring';
+ cut(x-half,h-54,half*2,17,'#211e42ed',4);mid(notice,x,h-50,ch.number===8?MINT:GOLD,1,bold);
+ const btn=ch.number===1&&!won('tug')?'Begin Chapter 2':ch.number===2&&!won('king')?'Begin Chapter 3':ch.number===3&&!won('kraken')?'Begin Chapter 4':ch.number===4&&!won('carousel')?'Begin Chapter 5':ch.number===5&&!won('headliner')?'Begin Chapter 6':ch.number===6&&!won('hellgate')?'Begin Chapter 7':ch.number===7&&!won('unisphere')?'Begin Final Chapter':'Keep exploring';
  choice(btn,x-76,H-32,152,22,0,continueEnd,true);inputList=[continueEnd]
 }
 function resetGame(){
@@ -687,7 +707,7 @@ const arrows=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'];
 function navMenu(k){
  let n=inputList.length;if(n<2)return;
  let off=({arrowup:-cols,w:-cols,arrowdown:cols,s:cols,a:-1,arrowleft:-1,d:1,arrowright:1})[k];
- if(mode==='journal'&&abs(off)===cols){setJournalTab(mod(journalTab-1+Math.sign(off),7)+1);return}
+ if(mode==='journal'&&abs(off)===cols){setJournalTab(mod(journalTab-1+Math.sign(off),8)+1);return}
  if(mode==='home')selected=mod(selected+Math.sign(off),n);
  else if(mode==='battle'&&(movePicking(battle)||sub==='aim')&&abs(off)===cols)selected=selected>=cols?selected-cols:min(n-1,selected+cols);
  else if(mode==='battle'&&n===3&&abs(off)===2)selected=selected===2?0:2;
@@ -716,12 +736,14 @@ function navMenu(k){
  if(mode==='carousel')announce(won('carousel')?'Keep exploring':selected?'Step back':'Pull the lever and fight');
  if(mode==='stadium')announce(won('headliner')?'Keep exploring':selected?'Step back':'Take the stage and fight');
  if(mode==='hellgate')announce(won('hellgate')?'Keep exploring':selected?'Step back':'Challenge titan');
+ if(mode==='unisphere')announce(won('unisphere')?(selected?'Keep exploring':'Watch credits'):selected?'Step back':'Confront Unisphere');
  if(mode==='phantom')announce(selected?'Leave the platform':'Play the chime and fight');
  if(mode==='home')announce(homeOptions()[selected][0]);
  if(mode==='title')announce(titleOptions()[selected][0])
  if(mode==='confirm')announce(selected?'Start over. Replaces your saved game.':'Cancel. Keep your saved game.')
  if(mode==='neighbors')announce(neighborLabel(localNeighbors()[selected]))
  if(mode==='map'){
+  if(flushingMapOpen){announce(flushingStops[selected][0]);return}
   if(astoriaMapOpen){announce(astoriaStops[selected][0]);return}
   if(hillsMapOpen){announce(hillsStops[selected][0]);return}
   if(forestMapOpen){announce(forestStops[selected][0]);return}
@@ -748,7 +770,7 @@ function navMenu(k){
 window.addEventListener('keydown',ev=>{
  let k=ev.key.toLowerCase();
  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
- if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','t','u','k','x','z','1','2','3','4','5','6','7'].includes(k))return;
+ if(!arrows.includes(k)&&![' ','enter','e','escape','m','b','v','shift','j','c','g','f','p','r','n','t','u','k','x','z','1','2','3','4','5','6','7','8'].includes(k))return;
  ev.preventDefault();if(ev.repeat)return;
  audioStart();focusMouse=false;hoverX=hoverY=-1;
  if(k==='v'){soundToggle();return}
@@ -768,9 +790,10 @@ window.addEventListener('keydown',ev=>{
  }
  if(mode==='talk'){if([' ','enter','e','z'].includes(k))advance();return}
  if(mode==='win'||mode==='lose'){if([' ','enter','e','z'].includes(k))finishBattle();return}
+ if(mode==='credits'){if([' ','enter','e','z'].includes(k))finishCredits();return}
  if(mode==='end'){if([' ','enter','e','z'].includes(k))continueEnd();return}
- if(mode==='journal'&&['1','2','3','4','5','6','7'].includes(k)){setJournalTab(+k);return}
- if(mode==='bestiary'&&['1','2','3','4','5','6','7'].includes(k)){setBestiaryTab(+k-1);return}
+ if(mode==='journal'&&['1','2','3','4','5','6','7','8'].includes(k)){setJournalTab(+k);return}
+ if(mode==='bestiary'&&['1','2','3','4','5','6','7','8'].includes(k)){setBestiaryTab(+k-1);return}
  if(k==='t'&&(P.rosa||P.nick||P.anna||P.dimitri)){
   if(mode==='party')closeUI();
   else if(mode==='world'||mode==='menu')openPartyMenu();

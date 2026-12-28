@@ -281,16 +281,26 @@ function drawHills(actors){
    mid('< ASTORIA',89,580,GOLD,1,1);
    if(mode==='world'&&!P.enteredAstoria)balloon(62,566,'!')
   }
-  // North-East Flushing Gate closed roadblock (Chapter 7 teaser!).
-  frame(1192,86,126,12,INK,'#fff1c1');
-  for(let x=1195;x<1310;x+=16)poly('#dc5844',x,87,x+7,87,x+14,96,x+7,96);
-  for(const dx of [-58,58]){
-   roadCone(1255+dx,102);
-   if(sin(t*4+dx)>0)oval(1255+dx,90,3,3,GOLD)
+  // North-East Flushing Gate (opens for Final Chapter 8 once Astoria is cleared!).
+  if(!flushingOpen()){
+   frame(1192,86,126,12,INK,'#fff1c1');
+   for(let x=1195;x<1310;x+=16)poly('#dc5844',x,87,x+7,87,x+14,96,x+7,96);
+   for(const dx of [-58,58]){
+    roadCone(1255+dx,102);
+    if(sin(t*4+dx)>0)oval(1255+dx,90,3,3,GOLD)
+   }
+   cut(1190,62,130,18,INK,3);cut(1192,64,126,14,'#7a2638',2);
+   mid('^ FLUSHING (CH. 8)',1255,68,GOLD,1,1);
+   if(mode==='world'&&dist(P,hillsFlushing)<84)balloon(1255,60,'!',false)
+  }else{
+   for(const dx of [-62,62]){
+    roadCone(1255+dx,98);
+    if(sin(t*4)>0)oval(1255+dx,86,3,3,MINT)
+   }
+   cut(1194,62,122,18,INK,3);cut(1196,64,118,14,'#1a5c46',2);
+   mid('^ FLUSHING',1255,68,GOLD,1,1);
+   if(mode==='world'&&!P.enteredFlushing)balloon(1255,58,'!')
   }
-  cut(1190,62,130,18,INK,3);cut(1192,64,126,14,'#7a2638',2);
-  mid('^ FLUSHING (CH. 8)',1255,68,GOLD,1,1);
-  if(mode==='world'&&dist(P,hillsFlushing)<84)balloon(1255,60,'!',false);
   // Animated fountain splash in Forest Hills Gardens.
   const fx=1200,fy=956;
   for(let i=0;i<5;i++){

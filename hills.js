@@ -37,7 +37,7 @@ const hillsTessa={...hillsPoint('tessa','Tessa',270,354),place:'Forest Hills Sta
 ]};
 const hillsKenny={...hillsPoint('kenny','Kenny',1168,148),place:'Queens Blvd Overpass',lines:[
  ["Whoa there! Road north to Flushing is closed while Queens DOT clears a mountain of stray tennis balls off the overpass.",
-  "Flushing is Chapter 8—dumplings, the Unisphere, and Citi Field! Meanwhile, Chapter 7 heads west down Austin Street to Astoria!"],
+  flushingOpen()?"Road north to Flushing is wide open! Head straight up to Main Street and the Unisphere for the grand finale!":"Flushing is Chapter 8—dumplings, the Unisphere, and Citi Field! Meanwhile, Chapter 7 heads west down Austin Street to Astoria!"],
  "Until then, Austin Street's right behind you and Forest Hills Stadium is roaring to the west!"
 ]};
 const hillsFolk=[hillsGideon,hillsClothes,hillsWeapons,hillsPets,hillsFood,hillsAgent,hillsMilo,hillsTessa,hillsKenny];
@@ -104,7 +104,8 @@ function hillsGoal(){
  if(!told('gideon'))return ['Visit Gideon at Station Square',1];
  if(!won('headliner'))return ['Challenge The Headliner at FH Stadium',7];
  if(!won('hellgate'))return ['Head west down Austin St to Astoria',8];
- return ['Explore Forest Hills',-1]
+ if(!won('unisphere'))return ['Head north through Flushing Gate (Ch. 8)',9];
+ return ['Queens is at peace!',-1]
 }
 const hillsWins=()=>wild.filter(e=>e.index>=hillsStart&&won(e.id)).length;
 function hillsWarp(enter){
@@ -139,9 +140,10 @@ function hillsEvent(n){
   ]);return
  }
  if(n===hillsFlushing){
+  if(flushingOpen()){flushingWarp(true);return}
   talk('Flushing Gate',[
    "Orange-and-white Queens road barricades seal the overpass heading north toward Flushing.",
-   "The sign reads: FLUSHING & FLUSHING MEADOWS — CHAPTER 8 COMING SOON! Head west on Austin Street for Astoria (Chapter 7)!"
+   "Defeat The Hell Gate Colossus in Astoria (Chapter 7) to open the road north to Flushing & The Unisphere (Chapter 8)!"
   ]);return
  }
 }
@@ -309,7 +311,7 @@ function hillsMap(){
    if(!n)return;
    const u=clamp(X(n.x),left+7,left+mw-8),v=clamp(Y(n.y),top+7,top+mh-8);
    const hot=button(u-7,v-7,15,15,()=>visitHillsStop(i),'Walk to '+name);
-   const col=hot||i===selected?GOLD:n===hillsStadium?(won('headliner')?MINT:ROSE):n===hillsAstoria?(astoriaOpen()?MINT:ROSE):n===hillsFlushing?ROSE:n===hillsAgent||n.storeName?MINT:MILK;
+   const col=hot||i===selected?GOLD:n===hillsStadium?(won('headliner')?MINT:ROSE):n===hillsAstoria?(astoriaOpen()?MINT:ROSE):n===hillsFlushing?(flushingOpen()?MINT:ROSE):n===hillsAgent||n.storeName?MINT:MILK;
    cut(u-6,v-6,13,13,INK,2);cut(u-5,v-5,11,11,col,2);mid(i+1,u,v-3,NAVY,1,1)
   });
   if(inHills()){
@@ -319,6 +321,6 @@ function hillsMap(){
  const bx=stack?x+11:x+w-130,by=stack?top+mh+7:top;
  const entries=hillsStops.map(([name],i)=>[(i<10?i+1+'  ':'')+name,()=>visitHillsStop(i)]);
  simpleList(entries,bx,by,stack?w-22:119,row-2,2,stack?2:1);
- const hints=['Walk south back to Forest Park','Station Square   /   Meet Gideon','Austin Style   /   Ch.6 apparel','Tudor Strings   /   Top-tier weapons','Continental Paws   /   Chumley collars',"Martha's Country Bakery   /   Cakes & pastries",'71st Ave Subway   /   Fast travel',won('headliner')?'FH Stadium   /   Boss 6 cleared':'FH Stadium   /   Boss 6 (The Headliner)',astoriaOpen()?'Astoria Gate   /   Head west to Ch.7!':'Beat The Headliner to open Astoria','Flushing Gate   /   Closed for Ch.8','Show Forest Park map'];
+ const hints=['Walk south back to Forest Park','Station Square   /   Meet Gideon','Austin Style   /   Ch.6 apparel','Tudor Strings   /   Top-tier weapons','Continental Paws   /   Chumley collars',"Martha's Country Bakery   /   Cakes & pastries",'71st Ave Subway   /   Fast travel',won('headliner')?'FH Stadium   /   Boss 6 cleared':'FH Stadium   /   Boss 6 (The Headliner)',astoriaOpen()?'Astoria Gate   /   Head west to Ch.7!':'Beat The Headliner to open Astoria',flushingOpen()?'Flushing Gate   /   Final Chapter Open!':'Beat Hell Gate Colossus to open Flushing','Show Forest Park map'];
  mid(hints[selected]||hillsGoal()[0],W/2,y+h-17,GOLD,1,1)
 }

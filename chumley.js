@@ -56,7 +56,13 @@ const collars=[
  {id:'hellgatevip',astoria:true,name:'Ditmars Jet Collar',price:215,color:'#e6a82e',edge:'#6b3c1c',light:'#fff6b8',attack:11,speed:22,dodge:45,
   detail:'+11 ATK, +22 SPD, 45% dodge',info:'Lightning reflexes built for Astoria Park sprints.'},
  {id:'hellgatecollar',reward:true,name:'Hell Gate Collar',color:'#d9323e',edge:'#451226',light:'#fff08a',attack:12,defense:16,pep:2,endure:true,
-  detail:'+12 ATK, +16 DEF, full Pep, endure',info:'Hell Gate Colossus trophy collar. Legendary power, full Pep and endure.'}
+  detail:'+12 ATK, +16 DEF, full Pep, endure',info:'Hell Gate Colossus trophy collar. Legendary power, full Pep and endure.'},
+ {id:'worldsfaircollar',flushing:true,name:"World's Fair Collar",price:245,color:'#2678d9',edge:'#142e6b',light:'#ffe878',attack:15,defense:18,
+  detail:'+15 ATK, +18 DEF',info:'1964 stainless-and-cobalt collar from Main Street. Ultimate bite & armor.'},
+ {id:'express7collar',flushing:true,name:'7-Express Collar',price:275,color:'#a8329e',edge:'#471654',light:'#ffd6ff',attack:14,speed:28,dodge:50,
+  detail:'+14 ATK, +28 SPD, 50% dodge',info:'Purple Express 7 speed! Dodge half of all incoming attacks.'},
+ {id:'unispherecollar',reward:true,name:'Unisphere Collar',color:'#70b8ff',edge:'#1d366b',light:'#ffffff',attack:16,defense:20,pep:2,endure:true,
+  detail:'+16 ATK, +20 DEF, full Pep, endure',info:'Champion of Queens trophy collar. Unmatched power, full Pep and endure.'}
 ];
 const wornCollar=()=>collars.find(c=>c.id===pup().collar&&pup().owned.includes(c.id))||null;
 function dogStats(c=wornCollar(),lv=dogLevel()){

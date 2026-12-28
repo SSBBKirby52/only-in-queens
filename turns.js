@@ -116,7 +116,7 @@ function consumeEffect(f,k){
  if(--f.effects[k]===0)delete f.effects[k];
  return true
 }
-const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag','viper','gyro'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel','viper','gargoyle','headliner','gyro','riveter','hellgate'];
+const dazeOnFirst=['bass','case','radio','pigeon','ball','bucket','stag','viper','gyro'],dazeOnBig=['broc','buoy','train','radio','case','hydrant','cart','shark','bucket','stag','carousel','viper','gargoyle','headliner','gyro','riveter','hellgate','homerun','unisphere'];
 const trainCharged=f=>f.kind==='train'&&f.second;
 function foeDamage(b,f,big){
  let d=big?f.pow*2+3:f.pow+int(-1,1);
@@ -135,7 +135,9 @@ function enemyMove(b,f){
  b.acting=f;b.phase='enemy';b.note='';b.lunge=false;b.actionAt=time;b.foeCrit=false;b.trick='';
  let attacked=false;
  const paralyzed=consumeEffect(f,'paralysis');
- if(f.kind==='hellgate'&&special){
+ if(f.kind==='unisphere'&&special){
+  unisphereAttack(b,f)
+ }else if(f.kind==='hellgate'&&special){
   hellGateAttack(b,f)
  }else if(f.kind==='headliner'&&special){
   headlinerAttack(b,f)

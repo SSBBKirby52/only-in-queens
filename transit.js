@@ -6,10 +6,11 @@ const railStops=[
  {agent:bcAgent,name:'Broad Channel',short:'Broad Ch.'},
  {agent:rockAgent,name:'Rockaway Beach',short:'Rockaway'},
  {agent:hillsAgent,name:'Forest Hills',short:'Forest Hills'},
- {agent:astoriaAgent,name:'Astoria',short:'Astoria N/W'}
+ {agent:astoriaAgent,name:'Astoria',short:'Astoria N/W'},
+ {agent:flushingAgent,name:'Flushing',short:'Flushing 7'}
 ];
 const railOpen=()=>won('tug');
-const activeRailStops=()=>astoriaOpen()?railStops:hillsOpen()?railStops.slice(0,4):rockOpen()?railStops.slice(0,3):railStops.slice(0,2);
+const activeRailStops=()=>flushingOpen()?railStops:astoriaOpen()?railStops.slice(0,5):hillsOpen()?railStops.slice(0,4):rockOpen()?railStops.slice(0,3):railStops.slice(0,2);
 const isStation=n=>activeRailStops().some(stop=>stop.agent===n);
 const ticketPrice=3,rideSeconds=2.8;
 let ticket=null;
@@ -61,6 +62,7 @@ function boardTrain(quote,dest=quote?.to){
  if(to.agent===rockAgent)P.enteredRockaway=true;
  if(to.agent===hillsAgent)P.enteredHills=true;
  if(to.agent===astoriaAgent)P.enteredAstoria=true;
+ if(to.agent===flushingAgent)P.enteredFlushing=true;
  dog={x:P.x-24,y:P.y+2,step:0,face:0};
  scatterEnemies(3);
  // Store the fare and the new location together, even if the page
@@ -92,7 +94,7 @@ function fareView(){
  const q=ticket,{from,to,options,total,passengers}=q,grid=options.length>2,tallGrid=options.length>3;
  const {x,y,w,h}=modal('     From '+from.name,356,tallGrid?322:grid?306:288);
  const l=x+12,r=x+w-12,span=w-24,cx=x+round(w/2);
- const badge=from.agent===astoriaAgent?'N':from.agent===hillsAgent?'F':'A',bCol=from.agent===astoriaAgent?'#f5c236':from.agent===hillsAgent?'#f27a24':'#2863d1';
+ const badge=from.agent===flushingAgent?'7':from.agent===astoriaAgent?'N':from.agent===hillsAgent?'F':'A',bCol=from.agent===flushingAgent?'#a8329e':from.agent===astoriaAgent?'#f5c236':from.agent===hillsAgent?'#f27a24':'#2863d1';
  oval(x+21,y+15,9,9,bCol);mid(badge,x+21,y+12,from.agent===astoriaAgent?NAVY:MILK,1,1);
  const top=y+30,sceneH=h-(tallGrid?192:grid?176:154);
  frame(l-1,top-1,span+2,sceneH+2,INK,INK);

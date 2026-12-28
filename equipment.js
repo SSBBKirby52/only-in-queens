@@ -92,7 +92,19 @@ const gearStock=[
  {id:'olympuspike',astoria:true,nick:true,slot:'weapon',name:'Olympus Frost Pike',price:345,power:35,stats:{defense:12,intelligence:12},colors:['#1b4587','#52e3ff','#ffffff'],notes:[71,78,83,90,95]},
  {id:'astoriaaxe',astoria:true,anna:true,slot:'weapon',name:'Bohemian SG',price:350,power:33,stats:{intelligence:14,guts:12},colors:['#6b1d32','#e64258','#ffe878'],notes:[64,68,71,76,80,88]},
  {id:'zephyrpole',astoria:true,dimitri:true,slot:'weapon',name:'Zephyr Bo Staff',price:280,power:28,stats:{speed:12,guts:8},colors:['#19594b','#38d6a3','#d6ffeb'],notes:[67,71,74,79,86]},
- {id:'hellgatestaff',astoria:true,dimitri:true,slot:'weapon',name:'Hell Gate Halberd',price:360,power:35,stats:{offense:10,speed:14},colors:['#7d1c2b','#e63b4b','#ffe878'],notes:[64,69,74,79,86,91]}
+ {id:'hellgatestaff',astoria:true,dimitri:true,slot:'weapon',name:'Hell Gate Halberd',price:360,power:35,stats:{offense:10,speed:14},colors:['#7d1c2b','#e63b4b','#ffe878'],notes:[64,69,74,79,86,91]},
+ // Flushing stock (Main St Style & Main St Armory — Ultimate Endgame Gear!).
+ {id:'queencrownboots',flushing:true,slot:'foot',name:'Queens Crown Boots',price:215,stats:{defense:20,guts:14},immune:'poison',colors:['#214b8c','#4a96e8','#e6f7ff']},
+ {id:'mainstkicks',flushing:true,slot:'foot',name:'Main St High Tops',price:225,stats:{speed:26,luck:15},immune:'cold',colors:['#78246e','#d94ab8','#fff2b8']},
+ {id:'flushingcoat',flushing:true,slot:'body',name:'Flushing Silk Coat',price:240,stats:{defense:20,intelligence:16},immune:'paralysis',colors:['#8f1f30','#e6424a','#ffe885']},
+ {id:'metsjacket',flushing:true,slot:'body',name:'Citi Field Jacket',price:250,stats:{offense:22,speed:16},colors:['#163878','#2968d9','#ff7729']},
+ {id:'worldsfaircap',flushing:true,slot:'head',name:"World's Fair Cap",price:220,stats:{intelligence:20,guts:14},immune:'sleep',colors:['#1b4585','#52b2ff','#fff5b8']},
+ {id:'unishades',flushing:true,slot:'head',name:'Unisphere Shades',price:235,stats:{offense:18,speed:18},immune:'daze',colors:['#263452','#7cc8f2','#ffffff']},
+ {id:'queencrownstar',flushing:true,slot:'weapon',name:'Queens Crown Star',price:420,power:44,stats:{guts:18,speed:14},colors:['#1f3f85','#7cd8ff','#ffffff'],notes:[60,67,72,76,79,84,91]},
+ {id:'worldsfairlamp',flushing:true,rosa:true,slot:'weapon',name:"World's Fair Lamp",price:410,power:38,stats:{intelligence:22},colors:['#9e263c','#ff852e','#ffffb8']},
+ {id:'coronalance',flushing:true,nick:true,slot:'weapon',name:'Corona Glacier Lance',price:430,power:45,stats:{defense:16,intelligence:16},colors:['#184285','#7af2ff','#ffffff'],notes:[72,79,84,91,96]},
+ {id:'sheaaxe',flushing:true,anna:true,slot:'weapon',name:'Shea Custom SG',price:435,power:43,stats:{intelligence:18,guts:16},colors:['#1b3b85','#ff6e24','#fff4b8'],notes:[64,68,71,76,80,88,92]},
+ {id:'unispherepike',flushing:true,dimitri:true,slot:'weapon',name:'Unisphere Gale Pike',price:445,power:46,stats:{offense:14,speed:18},colors:['#185c4f','#52f2c2','#ffffff'],notes:[67,71,74,79,86,91,95]}
 ];
 const gearById=Object.fromEntries(gearStock.map(item=>[item.id,item]));
 const ownsGear=item=>!!P.ownedGear?.includes(item.id);
@@ -150,7 +162,7 @@ function openGear(store=null,rosa=false){
  const slot=store?gearSlots.indexOf(store.slots[0]):0;
  fitting={store,slot,rosa:!!(P.rosa&&rosa===true),nick:!!(P.nick&&rosa==='nick'),anna:!!(P.anna&&rosa==='anna'),dimitri:!!(P.dimitri&&rosa==='dimitri'),page:store?'shop':'overview',notice:'',item:null,returnTo:backMode};
  openUI('gear');
- announce(store?.island||store?.rock||store?.forest||store?.hills||store?.astoria?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
+ announce(store?.island||store?.rock||store?.forest||store?.hills||store?.astoria||store?.flushing?store.storeName+'. Choose an item to compare.':store===weaponClerk?'Starline Weapons. Choose a weapon to compare.':
   store?'Bay Gear. Foot equipment. Left and right change categories.':'Equipment. Choose Foot, Body, Head or Weapon.')
 }
 function gearTabs(page=fitting.page){
@@ -166,7 +178,7 @@ function gearPage(page,slot=fitting.slot,index=0,notice=''){
 }
 function gearList(){
  const {page,slot}=fitting;
- const tier=x=>x?.astoria?'astoria':x?.hills?'hills':x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
+ const tier=x=>x?.flushing?'flushing':x?.astoria?'astoria':x?.hills?'hills':x?.forest?'forest':x?.rock?'rock':x?.island?'island':'town';
  const wOwner=item=>item.dimitri?'dimitri':item.anna?'anna':item.nick?'nick':!!item.rosa;
  return gearStock.filter(item=>item.slot===gearSlots[slot]&&(item.slot!=='weapon'||wOwner(item)===activeWearer())&&(page==='shop'?item.price>0&&tier(item)===tier(fitting.store):ownsGear(item)))
 }

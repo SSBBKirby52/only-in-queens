@@ -30,11 +30,20 @@ function sfx(n){
 }
 function music(){
  if(!audio||audio.state!=='running'||P.mute||document.hidden)return;
- let track=mode==='home'?'home':atTitle()?'title':mode==='battle'?(battle.kind==='hellgate'?'hellgate':battle.kind==='headliner'?'headliner':battle.kind==='carousel'?'carousel':battle.kind==='kraken'?'kraken':battle.kind==='king'?'king':battle.kind==='tug'?'tug':['train','osprey'].includes(battle.kind)?'train':'battle'):mode==='win'||mode==='lose'||mode==='end'?'end':inAstoria()?'astoria':inHills()?'hills':inForest()?'forest':inRockaway()?'rock':inMarket()?'store':inChannel()?'island':inRefuge()?'marsh':'street';
+ let track=mode==='credits'?'credits':mode==='home'?'home':atTitle()?'title':mode==='battle'?(battle.kind==='unisphere'?'unisphere':battle.kind==='hellgate'?'hellgate':battle.kind==='headliner'?'headliner':battle.kind==='carousel'?'carousel':battle.kind==='kraken'?'kraken':battle.kind==='king'?'king':battle.kind==='tug'?'tug':['train','osprey'].includes(battle.kind)?'train':'battle'):mode==='win'||mode==='lose'||mode==='end'?'end':inFlushing()?'flushing':inAstoria()?'astoria':inHills()?'hills':inForest()?'forest':inRockaway()?'rock':inMarket()?'store':inChannel()?'island':inRefuge()?'marsh':'street';
  if(air!==track){air=track;beat=0;nextBeat=audio.currentTime+.14}
  if(track==='end')return;
  if(nextBeat<audio.currentTime)nextBeat=audio.currentTime+.02;
  while(nextBeat<audio.currentTime+.12){
+ if(track==='credits'){
+  creditsMusic(beat%32,nextBeat-audio.currentTime);nextBeat+=.24;beat++;continue
+ }
+ if(track==='flushing'||track==='unisphere'){
+  const t=nextBeat-audio.currentTime;
+  if(track==='unisphere'){const hot=!!battle.foes[0].second;unisphereMusic(beat%32,t,hot);nextBeat+=hot?.114:.140}
+  else{flushingMusic(beat%32,t);nextBeat+=.166}
+  beat++;continue
+ }
  if(track==='astoria'||track==='hellgate'){
   const t=nextBeat-audio.currentTime;
   if(track==='hellgate'){const hot=!!battle.foes[0].second;hellGateMusic(beat%32,t,hot);nextBeat+=hot?.118:.144}
@@ -119,11 +128,11 @@ function openUI(name){
  if(mode==='world')halt();if(name!=='neighbors')backMode=mode;
  mode=name;sub='';selected=0;inputList=[];buttons=[];toastTime=0;sfx('select');
  if(name==='bag')bagRosa=false;
- if(name==='journal')journalTab=inAstoria()?7:inHills()?6:inForest()?5:inRockaway()?4:inMarket()?3:inRefuge()||inChannel()?2:currentChapter().number;
+ if(name==='journal')journalTab=inFlushing()?8:inAstoria()?7:inHills()?6:inForest()?5:inRockaway()?4:inMarket()?3:inRefuge()||inChannel()?2:currentChapter().number;
  if(name==='map'){
-  astoriaMapOpen=inAstoria();hillsMapOpen=inHills();forestMapOpen=inForest();rockMapOpen=inRockaway();channelMapOpen=inChannel();trailMapOpen=inRefuge();
+  flushingMapOpen=inFlushing();astoriaMapOpen=inAstoria();hillsMapOpen=inHills();forestMapOpen=inForest();rockMapOpen=inRockaway();channelMapOpen=inChannel();trailMapOpen=inRefuge();
   const stop=objective()[1];
-  selected=astoriaMapOpen?max(0,astoriaGoal()[1]):hillsMapOpen?max(0,hillsGoal()[1]):forestMapOpen?max(0,forestGoal()[1]):rockMapOpen?max(0,rockGoal()[1]):inMarket()?storeGoal()[1]:stop==='market'?12:channelMapOpen?max(0,stop):trailMapOpen?refugeGoal()[1]:stop===10||stop===13?stop:stop>5?mapStops.length:max(0,stop)
+  selected=flushingMapOpen?max(0,flushingGoal()[1]):astoriaMapOpen?max(0,astoriaGoal()[1]):hillsMapOpen?max(0,hillsGoal()[1]):forestMapOpen?max(0,forestGoal()[1]):rockMapOpen?max(0,rockGoal()[1]):inMarket()?storeGoal()[1]:stop==='market'?12:channelMapOpen?max(0,stop):trailMapOpen?refugeGoal()[1]:stop===10||stop===13?stop:stop>5?mapStops.length:max(0,stop)
  }
  if(name==='medicine'||name==='pharmacy')selected=firstRemedy();
  announce(name==='map'?objective()[0]+'. Choose a stop to walk there.':name==='menu'?'Game menu. '+objective()[0]:
@@ -145,10 +154,8 @@ function advance(){
  if(++a.index>=a.pages.length){conversation=null;a.after();return}
  announce(a.pages[a.index]);sfx('tap')
 }
-function pet(){
- talk('Chumley',pick(["Chumley stops to sniff a very specific patch of sidewalk. He has been looking forward to this all day.","You scratch Chumley behind the ears. He sighs like a man whose mortgage is finally paid off.","You mention going home. Chumley sits on your shoe. Five more minutes, then.","Chumley has the energy to chase exactly one pigeon. He's waiting for the right pigeon."]));sfx('pet')
-}
 function speak(n){
+ if(n===flushingSouth||n===flushingBoss){flushingEvent(n);return}
  if(n===astoriaEast||n===astoriaBoss){astoriaEvent(n);return}
  if(n===astoriaDimitri){dimitriQuest();return}
  if(n===hillsSouth||n===hillsAstoria||n===hillsFlushing||n===hillsStadium){hillsEvent(n);return}
@@ -167,6 +174,7 @@ function speak(n){
  see(id);
  if(refugeFolk.includes(n))return refugeTalk(id,first);
  if(chat)return talk(N,chat);
+ if(flushingFolk.includes(n))return flushingShop(n);
  if(astoriaFolk.includes(n))return astoriaShop(n);
  if(hillsFolk.includes(n))return hillsShop(n);
  if(forestFolk.includes(n))return forestShop(n);
@@ -226,10 +234,9 @@ function speak(n){
 function interact(){
  if(route.length){halt();return}
  let a=nearest();if(a){speak(a);return}
- if(dist(P,dog)<36){pet();return}
  notify(objective()[0])
 }
-const N=5,NC=floor(DW/N),NR=floor((ASY+ASH+40)/N);
+const N=5,NC=floor(DW/N),NR=floor((FLY+FLH+40)/N);
 let nav=null,navBridgeOpen,navRockOpen,navForestOpen;
 function graph(){
  const pass=new Uint8Array(NC*NR);
@@ -274,6 +281,8 @@ function go(x,y,who=null){
 function toNPC(n){
  if(n===bridgeOfficer&&byBarricade()){speak(n);return}
  if(dist(P,n)<(n.id==='chef'?66:39)&&(!n.kind||clearStreet(P,n))){speak(n);return}
+ if(n===flushingSouth){go(FLX+860,FLY+1130,n);return}
+ if(n===flushingBoss){go(FLX+770,FLY+362,n);return}
  if(n===astoriaEast){go(ASX+1612,ASY+616,n);return}
  if(n===astoriaBoss){go(ASX+290,ASY+326,n);return}
  if(n===hillsAstoria){go(HX+60,HY+584,n);return}
@@ -298,16 +307,17 @@ function tapMap(x,y){
  if(route.length&&Math.hypot(P.x-x,P.y-y)<14){halt();return}
  let all=[...folk.filter(n=>(n!==glassArtist||!P.rosa)&&(n!==forestAnna||!P.anna)&&(n!==astoriaDimitri||!P.dimitri)),...wild.filter(e=>e.active)];
  let n=all.find(a=>abs(a.x-x)<(a.id==='nell'?23:19)&&y-a.y<=7&&a.y-y<=(a.kind?40:residentHeight(a)+26));
+ if(inFlushing()&&!n)n=flushingTap(x,y);
  if(inAstoria()&&!n)n=astoriaTap(x,y);
  if(inHills()&&!n)n=hillsTap(x,y);
  if(inForest()&&!n)n=forestTap(x,y);
  if(inMarket()&&!n)n=shopStops.find(a=>abs(x-a.x)<(a===kingLane?58:a===frontDoors?64:29)&&y>=a.y-(a===kingLane?94:52)&&y<=a.y+14);
  if(inRockaway()&&!n)n=rockTap(x,y);
- if(!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=724&&x<=874&&y>=88&&y<=160)n=forestGateTrigger;
- if(!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=550&&x<=709&&y>=981&&y<=1098)n=marketDoor;
+ if(!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=724&&x<=874&&y>=88&&y<=160)n=forestGateTrigger;
+ if(!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&!n&&x>=550&&x<=709&&y>=981&&y<=1098)n=marketDoor;
  if(!n&&tapBridgeSign(x,y))n=bridgeOfficer;
- if(!n&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=channelStart)n=channelTap(x,y);
- else if(!n&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=refugeStart)n=trailTap(x,y);
+ if(!n&&!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=channelStart)n=channelTap(x,y);
+ else if(!n&&!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&y>=refugeStart)n=trailTap(x,y);
  if(!n&&atHome(x,y))n=brendanHome;
  if(!n&&atPetco(x,y))n=petcoClerk;
  if(!n&&x>=908&&x<=1054&&y>=841&&y<=932)n=pharmacist;
@@ -322,7 +332,6 @@ function tapMap(x,y){
  if(annaActive()){const r=companionPos('anna');if(Math.hypot(x-r.x,y-r.y+20)<14){openAnna();return}}
  if(nickActive()){const r=companionPos('nick');if(Math.hypot(x-r.x,y-r.y+20)<14){openNick();return}}
  if(rosaActive()){const r=companionPos('rosa');if(Math.hypot(x-r.x,y-r.y+20)<14){openRosa();return}}
- if(pupOut()){const r=companionPos('pup');if(Math.hypot(x-r.x,y-r.y+11)<14){pet();return}}
  if(abs(x-P.x)<10&&y<P.y+3&&y>P.y-34){interact();return}
  let a=spots.find(([u,v],i)=>!P.tokens.includes(i)&&Math.hypot(x-u,y-v+9)<15);
  if(a)go(...a);else go(x,y)
@@ -340,20 +349,22 @@ function moveBy(dx,dy,auto=false){
  while(trail.length>1&&trail[1].d<walk-92)trail.shift();
  if(walk>=30&&trail[0]){let a=trail.findLast(p=>p.d<=walk-30)||trail[0];dog.x=a.x;dog.y=a.y;dog.face=a.face}
  dog.step=step;checkSteps(len);
- if(mode==='world'&&!inAstoria()&&!inHills()&&!inForest()&&!inRockaway()&&!inMarket()&&!inChannel()&&!inRefuge()&&forestOpen()&&P.y<=136&&abs(P.x-CB)<76){forestWarp(true);return false}
+ if(mode==='world'&&!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inRockaway()&&!inMarket()&&!inChannel()&&!inRefuge()&&forestOpen()&&P.y<=136&&abs(P.x-CB)<76){forestWarp(true);return false}
  if(mode==='world'&&inForest()&&P.y>=FY+1066&&abs(P.x-(FX+800))<74){forestWarp(false);return false}
  if(mode==='world'&&inForest()&&hillsOpen()&&P.y<=FY+106&&abs(P.x-(FX+800))<74){hillsWarp(true);return false}
  if(mode==='world'&&inHills()&&P.y>=HY+1086&&abs(P.x-(HX+840))<78){hillsWarp(false);return false}
  if(mode==='world'&&inHills()&&astoriaOpen()&&P.x<=HX+46&&abs(P.y-(HY+584))<52){astoriaWarp(true);return false}
+ if(mode==='world'&&inHills()&&flushingOpen()&&P.y<=HY+114&&abs(P.x-(HX+1255))<74){flushingWarp(true);return false}
+ if(mode==='world'&&inFlushing()&&P.y>=FLY+1116&&abs(P.x-(FLX+860))<78){flushingWarp(false);return false}
  if(mode==='world'&&inAstoria()&&P.x>=ASX+1616&&abs(P.y-(ASY+616))<52){astoriaWarp(false);return false}
  if(mode==='world'&&inChannel()&&rockOpen()&&P.y>=6040&&abs(P.x-CB)<76){rockWarp(true);return false}
  if(mode==='world'&&inRockaway()&&P.y<=RY+96&&abs(P.x-(RX+780))<72){rockWarp(false);return false}
- if(mode==='world'&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&startY!==P.y)refugeStep(startY);
+ if(mode==='world'&&!inFlushing()&&!inAstoria()&&!inHills()&&!inForest()&&!inMarket()&&!inRockaway()&&startY!==P.y)refugeStep(startY);
  return mode==='world'
 }
 function update(dt){
  if(mode==='officer'){if(!document.hidden)officerTick(dt);return}
- if(mode==='world'&&won('tug')&&!P.shopKey&&!inMarket()&&!inRockaway()&&!inForest()&&!inHills()&&!inAstoria()){sendOfficer();return}
+ if(mode==='world'&&won('tug')&&!P.shopKey&&!inMarket()&&!inRockaway()&&!inForest()&&!inHills()&&!inAstoria()&&!inFlushing()){sendOfficer();return}
  if(mode==='intro'){if(!document.hidden)tickIntro(dt);return}
  if(mode==='ride'){if(!document.hidden)rideTick(dt);return}
  music();

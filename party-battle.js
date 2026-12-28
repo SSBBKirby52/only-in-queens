@@ -83,8 +83,8 @@ function dogMove(b,action){
   }
   case 'Big Bark':{
    const scale=areaScale(b),damage=scaledHit(barkPower(s),scale),foes=living(b);let confused=0;
-   const answer=wakeDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b)||hellGateDue(b);
-   if(answer){b.barkTurn=b.turn;b.note=hellGateDue(b)?'Chumley barked into the Hell Gate Surge!':headlinerDue(b)?'Chumley out-barked the amps!':carouselDue(b)?'Chumley barks off the beat!':tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
+   const answer=wakeDue(b)||tideDue(b)||carouselDue(b)||headlinerDue(b)||hellGateDue(b)||unisphereDue(b);
+   if(answer){b.barkTurn=b.turn;b.note=unisphereDue(b)?'Chumley barked through Planetary Convergence!':hellGateDue(b)?'Chumley barked into the Hell Gate Surge!':headlinerDue(b)?'Chumley out-barked the amps!':carouselDue(b)?'Chumley barks off the beat!':tideDue(b)?'Chumley barks into the swell!':'Chumley drowns out the foghorn!'}
    if(scale<1)b.note=noWakeHint;
    for(const foe of foes){
     hitFoe(b,foe,damage);

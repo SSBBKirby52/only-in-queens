@@ -2,6 +2,7 @@
 // Each boss changes its pattern once, between actions. The first new
 // move always waits for a fresh command menu so the party can react.
 const phaseData={
+ unisphere:{title:"World's Fair Overdrive",line:'The Unisphere rings spin at blinding speed!',tip:'Gale Counter or Riff Break cancels Convergence! Ice Lock halves it.',speed:138,move:'Planetary Convergence'},
  hellgate:{title:'Red Arch Overdrive',line:'The Hell Gate arch surges with lightning!',tip:'Dimitri Gale Counter cancels Hell Gate Surge! Riff Break halves it.',speed:124,move:'Hell Gate Surge'},
  headliner:{title:'Encore Overload',line:'Forest Hills Stadium goes to eleven!',tip:'Riff Break cancels Stadium Feedback! Ice Lock halves it.',speed:102,move:'Stadium Feedback'},
  carousel:{title:'Final Lap',line:'The 1903 band organ hits overdrive!',tip:'Riff Break stops Merry-Go-Roundhouse! Ice Lock softens it.',speed:88,move:'Merry-Go-Roundhouse'},
@@ -27,7 +28,7 @@ const willSolo=(b,f)=>f.kind==='bass'&&!b.opening&&!b.soloThrough&&living(b).len
 const boosted=(b,f)=>f.kind!=='bass'&&b.turn<=b.soloThrough&&living(b).some(e=>e.kind==='bass');
 const noWake=b=>living(b).length>1&&living(b).some(f=>f.kind==='buoy');
 const noWakeHint='No Wake Zone! Focus on the buoy.';
-const electricScale=f=>f.kind==='eel'?.4:1;
+const electricScale=f=>f.kind==='eel'||f.kind==='neonsign'?.4:1;
 const areaScale=b=>noWake(b)?.3:1;
 const scaledHit=(d,scale)=>max(1,round(d*scale));
 const calling=(b,f)=>f.kind==='goose'&&!b.called&&!b.opening&&living(b).length<3;
@@ -36,7 +37,7 @@ function bossChange(b){
  if(!f)return false;
  const data=phaseData[f.boss];
  f.second=true;f.speed=data.speed;f.specialAt=b.turn+1;
- f.period=['train','tug','king','kraken','carousel','headliner','hellgate'].includes(f.boss)?2:3;
+ f.period=['train','tug','king','kraken','carousel','headliner','hellgate','unisphere'].includes(f.boss)?2:3;
  if(f.kind==='gull')f.hp=min(f.max,f.hp+8);
  if(f.kind==='osprey')f.tailwind=true;
  b.phase='shift';b.shiftAt=time;b.acting=f;b.line=data.line;b.note=data.tip;
@@ -87,9 +88,10 @@ function onEnemyHit(b,f,aim,big){
  if(b.opening||!b.lunge)return;
  const dog=aim==='Chumley',rosa=aim==='Rosa',nick=aim==='Nicholas',anna=aim==='Anna',dimitri=aim==='Dimitri';
  if(dog?b.dogGuard||b.dogStay:dimitri?b.dimitriGuard:anna?b.annaGuard:nick?b.nickGuard:rosa?b.rosaGuard:b.guarding)return;
- if((f.kind==='waffle'||f.kind==='bistro')&&(dog?pupUp():dimitri?dimitriUp():anna?annaUp():nick?nickUpActive():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
+ if((f.kind==='waffle'||f.kind==='bistro'||f.kind==='boba')&&(dog?pupUp():dimitri?dimitriUp():anna?annaUp():nick?nickUpActive():rosa?rosaUp():P.hp)){syrupHit(b,f,aim,big);return}
  if(f.kind==='squirrel'||f.kind==='pelican'||f.kind==='coyote'||f.kind==='gyro'){takeSnack(b);return}
  if(dog||!(dimitri?dimitriUp():anna?annaUp():nick?nickUpActive():rosa?rosaUp():P.hp))return;
+ if(f.kind==='neonsign'&&big)siphon(b,aim,9);
  if(f.kind==='reelghost'&&big)siphon(b,aim,8);
  if(f.kind==='espresso'&&big)siphon(b,aim,6);
  if(f.kind==='cobra'&&big)siphon(b,aim,7);
@@ -115,6 +117,9 @@ function expressRush(b,f){
  tone(41,0,.43,.14,'sawtooth',-16);tone(66,.12,.34,.09,'triangle',-14)
 }
 function tacticHint(b){
+ if(b.kind==='unisphere')return b.foes[0].second?'Gale Counter or Riff Break cancels Convergence!':'Final Boss! Weak to Spark, Wind & Sound. Guard Orbital Slam.';
+ if(living(b).some(f=>f.kind==='fairdroid'))return 'Chrome armor cuts physical 40%. Try Spark or Fire!';
+ if(living(b).some(f=>f.kind==='boba'))return 'Sticky boba skips a turn! Guard or use Thaw.';
  if(b.kind==='hellgate')return b.foes[0].second?'Gale Counter cancels Hell Gate Surge! Weak to Wind/Spark.':'Weak to Wind and Lab Spark! Guard Crimson Rivet Slam.';
  if(living(b).some(f=>f.kind==='amphora'))return 'Ceramic armor cuts physical 40%. Try Wind or Spark!';
  if(living(b).some(f=>f.kind==='piano'))return 'Fire torches Steinway Phantom (+40%)!';
@@ -142,6 +147,8 @@ function tacticHint(b){
  return ''
 }
 function tacticMoveHint(b,name,tip){
+ if(['Gale Counter','Riff Break'].includes(name)&&unisphereDue(b))return 'Goes first. Cancels Planetary Convergence!';
+ if(['Ice Lock','Big Bark'].includes(name)&&unisphereDue(b))return 'Goes first. Cuts Planetary Convergence in half!';
  if(name==='Gale Counter'&&hellGateDue(b))return 'Goes first. Cancels Hell Gate Surge!';
  if(['Riff Break','Ice Lock','Big Bark'].includes(name)&&hellGateDue(b))return 'Goes first. Cuts Hell Gate Surge in half!';
  if(name==='Riff Break'&&headlinerDue(b))return 'Goes first. Cancels Stadium Feedback!';
@@ -151,13 +158,13 @@ function tacticMoveHint(b,name,tip){
  if(name==='Ice Lock'&&tideDue(b))return 'Goes first. Freezes Tidal Surge solid!';
  if(name==='Big Bark'&&tideDue(b))return 'Goes first. Splits Tidal Surge in half!';
  if(name==='Ice Lock'&&scanDue(b))return 'Goes first. Stops Red Scan for all!';
- if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc','bucket','stag','stump','viper','bistro','piano'].includes(f.kind)))return 'Fire deals 40% more to this foe!';
+ if(['Cinder','Heat Wave','Fireball','Sunburst'].includes(name)&&living(b).some(f=>['snow','broc','bucket','stag','stump','viper','bistro','piano','boba','fairdroid'].includes(f.kind)))return 'Fire deals 40% more to this foe!';
  if(b.kind==='tug'){
   if(name==='Big Bark'&&wakeDue(b))return 'Goes first. Cancels Ghost Wake!';
   if(physicalSkill(name))return 'Armored hull takes 40% less damage.'
  }
  if(noWake(b)&&['Static Storm','Heat Wave','Big Bark','Blizzard','Amp Blast','Cyclone Spin'].includes(name))return 'No Wake Zone cuts area damage by 70%.';
- if(boltSkill(name)&&living(b).some(f=>f.kind==='eel'))return 'Surge Eel takes 60% less electric damage.';
+ if(boltSkill(name)&&living(b).some(f=>f.kind==='eel'||f.kind==='neonsign'))return 'Surge Eel takes 60% less electric damage.';
  if(physicalSkill(name)&&living(b).some(f=>airborne(b,f)))return 'Out of reach! Use Lab Spark or Bark.';
  return tip
 }

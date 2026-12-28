@@ -29,6 +29,11 @@ function chapterPercent(num=currentChapter().number){
   const completion=Number(!!P.dimitri)+astoriaWins()+pals.filter(n=>told(n.id)).length+Number(won('hellgate'));
   return floor(100*completion/(2+astoriaPatrols.length+pals.length))
  }
+ if(num===8){
+  if(won('unisphere'))return 100;
+  const completion=Number(!!P.enteredFlushing)+flushingWins()+flushingFolk.filter(n=>told(n.id)).length;
+  return floor(100*completion/(2+flushingPatrols.length+flushingFolk.length))
+ }
  const completion=notes()+Number(bridgeOpen())+min(streetWins(),streetGoal)+P.tokens.length+Number(!!P.read)+Number(told('reward'))+Number(told('bestdog'));
  return floor(100*completion/(15+streetGoal))
 }
@@ -53,7 +58,7 @@ function resumeChapter(){
  if(P.wokeAtHome){openHome();return}
  if(P.ending){
   const num=P.ending===true?1:P.ending;
-  if(num===1)finale();else showChapterEnd(num);
+  if(num===1)finale();else if(num===8)startCredits();else showChapterEnd(num);
   return
  }
  roam();sfx('select');sendOfficer()

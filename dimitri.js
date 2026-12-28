@@ -98,7 +98,8 @@ function planDimitri(b,hero,dog=null,rosa=null,nick=null,anna=null){
 }
 function dimitriChoices(b){
  const moves=dimitriSkills();
- if(hellGateDue(b))moves[2][1]='Goes first. Cancels Hell Gate Surge!';
+ if(unisphereDue(b))moves[2][1]='Goes first. Cancels Planetary Convergence!';
+ else if(hellGateDue(b))moves[2][1]='Goes first. Cancels Hell Gate Surge!';
  else if(headlinerDue(b)||carouselDue(b))moves[2][1]='Goes first. Halves the big arena move!';
  return [...moves,b.plannedAnna||b.plannedNick||b.plannedRosa||b.plannedDog||b.heroPlan?['Back','Change the previous move.']:['Run','Leave this battle.']]
 }
@@ -156,7 +157,7 @@ function dimitriMove(b,{cmd,cost,target}){
   const boost=b.dimitriBoost?1.45:1;b.dimitriBoost=false;
   const dmg=strike?attackPower(s,b.staff):round(s.intelligence*(big?2.05:all?.74:counter?.90:.68))+(b.staff?.power||0)+(big?28:8);
   const damage=targets.map(f=>{
-   const mod=strike?1:['reelghost','amphora','hellgate','owl','vinyl'].includes(f.kind)?1.3:1;
+   const mod=strike?1:['reelghost','amphora','hellgate','owl','vinyl','neonsign','unisphere'].includes(f.kind)?1.3:1;
    return scaledHit((dmg+int(0,3)-(strike?shellPenalty(f,'Strike'):0))*(b.critical?1.5:1)*(b.dimitriDaze?.75:1)*boost*mod,all?areaScale(b):1)
   });
   b.dimitriDaze=false;
@@ -175,9 +176,9 @@ function dimitriImpact(b){
  }else{
   a.targets.forEach((f,i)=>hitFoe(b,f,a.damage[i]));
   b.line=b.dimitriCmd+' hit for '+a.damage.join(', ')+'!';
-  if(a.counter&&(hellGateDue(b)||headlinerDue(b)||carouselDue(b))){
+  if(a.counter&&(unisphereDue(b)||hellGateDue(b)||headlinerDue(b)||carouselDue(b))){
    b.galeTurn=b.turn;
-   b.note=hellGateDue(b)?'Updraft dispersed the Hell Gate Surge!':'Updraft deflected half the arena blast!'
+   b.note=unisphereDue(b)?'Updraft dispersed Planetary Convergence!':hellGateDue(b)?'Updraft dispersed the Hell Gate Surge!':'Updraft deflected half the arena blast!'
   }else if(a.counter){
    b.target.chill=3;b.target.chilledOn=b.turn;b.note='Gale updraft halved foe speed for 3 rounds!'
   }else if(a.all&&noWake(b))b.note=noWakeHint;

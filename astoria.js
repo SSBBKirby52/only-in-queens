@@ -2,7 +2,7 @@
 // Chapter 7: Astoria, Queens (Astoria Park, Hell Gate Bridge, Ditmars Blvd,
 // 30th Ave, Steinway Street & Museum of the Moving Image).
 const ASX=200,ASY=11700,ASW=1680,ASH=1160;
-const inAstoria=()=>P.y>=ASY;
+const inAstoria=()=>P.y>=ASY&&P.y<FLY;
 const astoriaOpen=()=>won('headliner');
 const astoriaPoint=(id,name,x,y)=>({id,name,x:ASX+x,y:ASY+y});
 const astoriaKinds=['gyro','reelghost','piano','amphora','riveter'];
@@ -99,7 +99,8 @@ function astoriaLocation(){
 function astoriaGoal(){
  if(!P.dimitri)return ['Meet Dimitri at Moving Image',6];
  if(!won('hellgate'))return ['Stop The Hell Gate Colossus',7];
- return ['Explore Astoria',-1]
+ if(!won('unisphere'))return ['Ride N/W Train to Flushing (Ch. 8)!',1];
+ return ['Queens is at peace!',-1]
 }
 const astoriaWins=()=>wild.filter(e=>e.index>=astoriaStart&&won(e.id)).length;
 function astoriaWarp(enter){

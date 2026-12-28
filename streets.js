@@ -17,9 +17,13 @@ const rockStart=marketStart+shopPatrols.length;
 const forestStart=rockStart+rockPatrols.length;
 const hillsStart=forestStart+forestPatrols.length;
 const astoriaStart=hillsStart+hillsPatrols.length;
-const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols,...hillsPatrols,...astoriaPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
+const flushingStart=astoriaStart+astoriaPatrols.length;
+const wild=[...patrolHomes,...refugePatrols,...channelPatrols,...shopPatrols,...rockPatrols,...forestPatrols,...hillsPatrols,...astoriaPatrols,...flushingPatrols].map(([kind,x,y,axis='x'],i)=>({id:'wild'+i,kind,home:{x,y},axis,index:i}));
 // A group patrols, counts toward the Journal and respawns as one street stop.
 const patrolPairs={
+ [flushingStart+4]:['neonsign','Chrome meets neon along Flushing Meadows!','Both power down quietly.'],
+ [flushingStart+5]:['boba','Soup dumplings and brown sugar boba team up!','Order up—check cleared.'],
+ [flushingStart+6]:['dumpling','Main Street lunch rush hits full steam!','The sidewalk opens up again.'],
  [astoriaStart+4]:['amphora','Dinner and a classical Greek showdown on Ditmars!','Opa! Both step aside.'],
  [astoriaStart+5]:['piano','Iron rivets meet concert grand chords!','Astoria Park quiets down.'],
  [astoriaStart+6]:['reelghost','Silent film meets live piano accompaniment!','The credits roll.'],
@@ -49,6 +53,9 @@ const patrolPairs={
 };
 // The two southern patrols are the first formations with three enemies.
 const patrolTrios={
+ [flushingStart+7]:['fairdroid','neonsign',"World's Fair & Citi Field all-star lineup!",'Three outs—inning over.'],
+ [flushingStart+8]:['dumpling','boba','Main Street dinner rush triple threat!','Table cleared.'],
+ [flushingStart+9]:['homerun','neonsign','Unisphere Plaza final honor guard!','The reflecting pool path is clear.'],
  [astoriaStart+7]:['gyro','piano','Astoria Park evening triple feature!','Standing ovation on the lawn.'],
  [astoriaStart+8]:['gyro','riveter','31st Street elevated rush-hour brawl!','The N train rolls smoothly past.'],
  [astoriaStart+9]:['amphora','reelghost','Hell Gate Bridge guard squad!','The waterfront promenade is clear.'],
@@ -90,6 +97,7 @@ const streetWins=()=>wild.filter(e=>e.index<townPatrols&&won(e.id)).length;
 const trailWins=()=>wild.filter(e=>e.index>=townPatrols&&e.index<channelPatrolStart&&won(e.id)).length;
 // Sight distance, running speed and patrol distance in world pixels.
 const habits={
+ dumpling:[150,188,34],boba:[122,134,26],homerun:[134,158,30],neonsign:[144,176,32],fairdroid:[124,138,26],
  gyro:[148,186,34],reelghost:[136,162,30],piano:[124,140,28],amphora:[120,132,26],riveter:[118,128,24],
  espresso:[142,178,34],gargoyle:[118,128,24],viper:[138,172,32],vinyl:[130,152,30],bistro:[112,122,24],
  stag:[136,162,32],shroom:[114,124,24],owl:[138,168,34],stump:[108,118,22],coyote:[140,174,34],
@@ -111,7 +119,7 @@ function prepareStreets(){
  invuln=1.25;
  for(const e of wild){
   placeEnemy(e);
-  if(P.respawns[e.id])e.active=false;
+  if(won('unisphere')||P.respawns[e.id])e.active=false;
   // Older saves may open right on top of a new patrol.
   if(dist(e,P)<60)e.avoid=true
  }
@@ -174,10 +182,11 @@ function pursue(e,target,dt,speed){
  strideTo(e,point,dt*speed);return true
 }
 function updateStreets(dt){
+ if(won('unisphere'))return;
  invuln=max(0,invuln-dt);
  for(const e of wild){
-  const isAstoria=e.index>=astoriaStart,isHills=e.index>=hillsStart&&e.index<astoriaStart,isForest=e.index>=forestStart&&e.index<hillsStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
-  if(isAstoria!==inAstoria()||isHills!==inHills()||isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
+  const isFlushing=e.index>=flushingStart,isAstoria=e.index>=astoriaStart&&e.index<flushingStart,isHills=e.index>=hillsStart&&e.index<astoriaStart,isForest=e.index>=forestStart&&e.index<hillsStart,isRock=e.index>=rockStart&&e.index<forestStart,isShop=e.index>=marketStart&&e.index<rockStart;
+  if(isFlushing!==inFlushing()||isAstoria!==inAstoria()||isHills!==inHills()||isForest!==inForest()||isRock!==inRockaway()||isShop!==inMarket())continue;
   if(e.index>=townPatrols&&!bridgeOpen())continue;
   if(!e.active){
    // Wait for an open sidewalk. Never materialize under the player.
