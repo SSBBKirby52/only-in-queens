@@ -104,7 +104,7 @@ function annaView(){
  const small=h<282,z=small?42:52,l=x+12,tx=l+z+7,end=x+w-12;
  annaPortrait(l,y+32,z);
  label('Lv.'+annaLevel(),tx,y+33,GOLD,1,1);
- label(isOut('anna')?'ACTIVE':'STANDBY',tx+44,y+33,isOut('anna')?MINT:FADE,1,1);
+ label(isOut('anna')?'ACTIVE':'STANDBY',tx+50,y+33,isOut('anna')?MINT:FADE,1,1);
  label(a.xp+' XP',end,y+33,FADE,1,0,'right');
  for(const [i,n,cur,cap,c] of [[0,'HP',a.hp,annaMax(),MINT],[1,'SP',a.sp,annaSP(),ICE]]){
   const cy=y+44+i*11;label(n,tx,cy,c,1,1);bar(tx+20,cy,end-tx-70,cur,cap,c,EDGE);label(cur+'/'+cap,end,cy,MILK,1,0,'right')

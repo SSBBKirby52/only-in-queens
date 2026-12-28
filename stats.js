@@ -1,6 +1,6 @@
 'use strict';
 // Cumulative XP. The first level costs 16 XP, then each step costs 8 more.
-const levelXP=Array.from({length:80},(_,i)=>4*i*(i+3));
+const levelXP=Array.from({length:100},(_,i)=>4*i*(i+3));
 const xpVersion=2;
 function levelIndex(xp,thresholds){
  let i=0;
