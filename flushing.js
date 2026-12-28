@@ -19,39 +19,27 @@ const flushingAgent={...flushingPoint('mei','Mei',608,594),place:'Main St 7 Trai
  ()=>won('unisphere')?"Every single train in Queens is running right on schedule again! You really did it, Brendan!":"A Neon Sign Spirit tried to ride on the roof of the 7 Express. Even the express couldn't outrun it."
 ]};
 const flushingKevin={...flushingPoint('kevin','Kevin',1268,594),place:'New World Mall',lines:[
- ()=>won('unisphere')?"The food court is back to normal—no more runaway Boba Slimes stealing straws! Thanks for saving Queens!":
-  ["Welcome to Main Street & New World Mall! Best dumplings, boba, and bakery buns in the five boroughs.",
-   "Careful out here though—Boba Slimes sling sticky tapioca pearls that skip your turn unless you Guard or use Nicholas's Thaw!"],
+ ()=>won('unisphere')?"The food court is back to normal—no more runaway Boba Slimes stealing straws! Thanks for saving Queens!":"Welcome to Main Street & New World Mall! Watch out—Boba Slimes sling sticky tapioca pearls that skip your turn unless you Guard or use Nicholas's Thaw!",
  "Hit Boba Slimes with Rosa's Fire, and chill those steaming Dumpling Dragons with Ice!"
 ]};
 const flushingJin={...flushingPoint('jin','Auntie Jin',1525,594),place:'Kissena Tea House',lines:[
- ()=>won('unisphere')?"What a peaceful evening! Pour yourself a cup of jasmine tea—Queens owes your whole crew a toast.":
-  ["Everything across Queens—from Howard Beach to Astoria—has been echoing straight back to Flushing Meadows.",
-   "Neon Sign Spirits soak up electric bolts, so hit 'em with Dimitri's Wind or Anna's Guitar!"],
+ ()=>won('unisphere')?"What a peaceful evening! Pour yourself a cup of jasmine tea—Queens owes your whole crew a toast.":"Everything across Queens—from Howard Beach to Astoria—has been echoing straight back to Flushing Meadows. Neon Sign Spirits soak up volts, so hit 'em with Wind or Guitar!",
  "Chumley has the calm spirit of a true champion. Give him the best collar from Flushing Paws before heading north!"
 ]};
 const flushingDanny={...flushingPoint('danny','Danny',1375,330),place:'Citi Field Plaza',lines:[
- ()=>won('unisphere')?"Let's Go Mets! The Home Run Apple is safely back in center field and the lights at Citi Field are glowing gold!":
-  ["Citi Field! Usually the Home Run Apple only pops up when the Mets go deep—today it hopped right out of the stadium!",
-   "Watch out for its power swings! Hit Home Run Apples with Lab Spark or Ice before they clear the bases."],
+ ()=>won('unisphere')?"Let's Go Mets! The Home Run Apple is safely back in center field and the lights at Citi Field are glowing gold!":"Citi Field! Usually the Home Run Apple only pops up when the Mets go deep—today it hopped right out of the stadium! Hit it with Lab Spark or Ice!",
  "If your squad is geared up from Main St Armory, head west across the plaza to the Unisphere!"
 ]};
 const flushingClara={...flushingPoint('clara','Clara',252,316),place:'NY State Pavilion',lines:[
- ()=>won('unisphere')?"Look at the 1964 Towers gleaming in the sunset! The World's Fair spirit is shining peacefully over Queens again.":
-  ["These Observation Towers and the Tent of Tomorrow were built for the 1964 World's Fair!",
-   "World's Fair Droids have chrome plating that cuts physical hits by 40%—melt 'em with Lab Spark or Rosa's Fire!"],
+ ()=>won('unisphere')?"Look at the 1964 Towers gleaming in the sunset! The World's Fair spirit is shining peacefully over Queens again.":"These Observation Towers and the Tent of Tomorrow were built for the 1964 World's Fair! World's Fair Droids cut physical hits by 40%—melt 'em with Lab Spark or Fire!",
  "The Unisphere just east of here is where all eleven chime notes have been converging since the Phantom A first rolled into Howard Beach."
 ]};
 const flushingRaymond={...flushingPoint('raymond','Raymond',385,725),place:'Willow Lake',lines:[
- ()=>won('unisphere')?"Even the ducks on Willow Lake are celebrating! Everything in Queens finally feels right again.":
-  ["I came to Flushing Meadows to sketch the cherry blossoms by Willow Lake and saw the Unisphere start spinning like a top!",
-   "All six of you made it this far together—stop by Nan Xiang Dumplings on Roosevelt Ave to stock up before the final showdown!"],
+ ()=>won('unisphere')?"Even the ducks on Willow Lake are celebrating! Everything in Queens finally feels right again.":"I came to Flushing Meadows to sketch the cherry blossoms by Willow Lake and saw the Unisphere start spinning like a top! Stock up at Nan Xiang Dumplings before the final fight!",
  "Press T anytime to tune your final 4-hero lineup before stepping up to the reflecting pool."
 ]};
 const flushingEvelyn={...flushingPoint('evelyn','Curator Evelyn',540,345),place:'Unisphere Plaza',lines:[
- ()=>won('unisphere')?"The chime is whole and Queens is finally at peace. Thank you, Brendan—and thank you to Chumley and your entire crew!":
-  ["This is it—the 1964 Unisphere, the heart of Flushing Meadows and the center of the entire Queens anomaly!",
-   "The eleventh and final chime note is resonating inside its steel core. Defeat The Unisphere and everything across Queens will finally return to normal!"],
+ ()=>won('unisphere')?"The chime is whole and Queens is finally at peace. Thank you, Brendan—and thank you to Chumley and your entire crew!":"This is it—the 1964 Unisphere! The eleventh and final chime note is resonating inside its steel core. Defeat The Unisphere to bring all of Queens back to normal!",
  "Level 72+ recommended! In Phase 2, Dimitri's Gale Counter or Anna's Riff Break can completely cancel Planetary Convergence—Ice Lock or Big Bark halves it!"
 ]};
 const flushingFolk=[flushingAgent,flushingFood,flushingKevin,flushingJin,flushingClothes,flushingWeapons,flushingPets,flushingDanny,flushingClara,flushingRaymond,flushingEvelyn];

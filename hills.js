@@ -36,8 +36,7 @@ const hillsTessa={...hillsPoint('tessa','Tessa',270,354),place:'Forest Hills Sta
  ()=>P.anna?"Anna's Riff Break can harmonize right through its Phase 2 Stadium Feedback! Level 45 or above recommended.":"You'll want to be Level 45 or higher before opening the stadium gate. Guard those feedback waves!"
 ]};
 const hillsKenny={...hillsPoint('kenny','Kenny',1168,148),place:'Queens Blvd Overpass',lines:[
- ["Whoa there! Road north to Flushing is closed while Queens DOT clears a mountain of stray tennis balls off the overpass.",
-  flushingOpen()?"Road north to Flushing is wide open! Head straight up to Main Street and the Unisphere for the grand finale!":"Flushing is Chapter 8—dumplings, the Unisphere, and Citi Field! Meanwhile, Chapter 7 heads west down Austin Street to Astoria!"],
+ ()=>flushingOpen()?"Road north to Flushing is wide open! Head straight up to Main Street and the Unisphere for the grand finale!":"Whoa there! Road north to Flushing is closed while Queens DOT clears stray tennis balls off the overpass. Beat Hell Gate Colossus in Astoria (Ch. 7) to open it!",
  "Until then, Austin Street's right behind you and Forest Hills Stadium is roaring to the west!"
 ]};
 const hillsFolk=[hillsGideon,hillsClothes,hillsWeapons,hillsPets,hillsFood,hillsAgent,hillsMilo,hillsTessa,hillsKenny];
